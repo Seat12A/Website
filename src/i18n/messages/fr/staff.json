@@ -550,7 +550,13 @@
       "severity": "Gravité",
       "publisher": "Éditeur",
       "url": "Lien",
-      "rating": "Note"
+      "rating": "Note",
+      "answer": "Réponse",
+      "citations_valid": "Citations retrouvées",
+      "language_ok": "Langue correcte",
+      "length_ok": "Longueur correcte",
+      "sensitive": "Sujet sensible",
+      "needs_second_opinion": "Second avis nécessaire"
     },
     "metaTitle": "Brouillon · Seat 12A",
     "metaDescription": "Un brouillon de fact-check en attente de relecture."

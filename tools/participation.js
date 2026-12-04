@@ -146,6 +146,7 @@ await page.getByRole('dialog', { name: 'Configurer l’application' }).waitFor()
 await page.locator('#totp-code').pressSequentially('123456');
 await page.getByRole('button', { name: 'Activer l’application' }).click();
 await page.getByText('Vos codes de secours').waitFor();
+await page.waitForTimeout(600);
 await page.screenshot({ path: path.join(out, 'participation-codes.png') });
 await page.getByRole('button', { name: 'J’ai enregistré mes codes' }).click();
 step('sécurité : session sécurisée ouverte avec un code de secours, application activée, dix codes affichés');

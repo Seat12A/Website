@@ -550,7 +550,13 @@
       "severity": "Severity",
       "publisher": "Publisher",
       "url": "Link",
-      "rating": "Rating"
+      "rating": "Rating",
+      "answer": "Answer",
+      "citations_valid": "Quotes found",
+      "language_ok": "Language correct",
+      "length_ok": "Length correct",
+      "sensitive": "Sensitive topic",
+      "needs_second_opinion": "Second opinion needed"
     },
     "metaTitle": "Draft · Seat 12A",
     "metaDescription": "A fact-check draft waiting for review."

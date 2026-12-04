@@ -155,7 +155,7 @@ function DraftView({ id }: { id: string }) {
               <dl className="flex flex-col gap-4">
                 {d.group && <Term label={t("staff.draft.groupLabel")}>{t("staff.draft.groupValue", { level: d.group.level, count: d.group.members })}</Term>}
                 {d.reusable_verdict && <Term label={t("staff.draft.reusable")}><VerdictBadge veracity={d.reusable_verdict.veracity} /></Term>}
-                {d.reference_fact && <Term label={t("staff.draft.referenceFact")}>{d.reference_fact.label}{" "}<span className="tabular-nums">{d.reference_fact.value} {d.reference_fact.unit}</span>{" "}<span className="text-muted-foreground">{d.reference_fact.territory}, {f.date(d.reference_fact.period_start)} {f.date(d.reference_fact.period_end)}</span></Term>}
+                {d.reference_fact && <Term label={t("staff.draft.referenceFact")}>{d.reference_fact.label}{" "}<span className="tabular-nums">{d.reference_fact.value} {d.reference_fact.unit}</span>{" "}<span className="text-muted-foreground">{d.reference_fact.territory}, {t("staff.facts.period", { from: f.date(d.reference_fact.period_start), to: f.date(d.reference_fact.period_end) })}</span></Term>}
                 {d.band && <Term label={t("staff.draft.band")}>{d.band.label}<span className="ms-2 text-muted-foreground">{d.band.band}</span></Term>}
                 {d.external_factchecks && d.external_factchecks.length > 0 && <Term label={t("staff.draft.external")}><Generic value={d.external_factchecks} /></Term>}
               </dl>
