@@ -12,6 +12,9 @@
 const API = (process.env.TOWER_API_URL || import.meta.env.TOWER_API_URL || 'https://api.seat12a.org').replace(/\/+$/, '');
 const TIMEOUT_MS = 8000;
 
+/* The address the browser uses for the calls that need a signed-in person (src/lib/tower-browser.ts). */
+export const TOWER_URL = API;
+
 export class ApiError extends Error {
   constructor(status, body) {
     super(body?.error?.message ?? `HTTP ${status}`);
@@ -72,7 +75,28 @@ export function caseDetails(caseId) {
   return get(`/v1/cases/${encodeURIComponent(caseId)}/details`, { lang: 'fr' });
 }
 
+/** The discussion of a published case (§3.5), oldest message first. */
+export function caseDiscussion(caseId) {
+  return get(`/v1/cases/${encodeURIComponent(caseId)}/discussion`, { limit: 200 });
+}
+
+/** The published verdict of the instruction circuit (§3.6): correction kind and reason, `under_investigation`. */
+export function caseVerdict(caseId) {
+  return get(`/v1/cases/${encodeURIComponent(caseId)}/verdict`);
+}
+
+/** The public correction log (§3.6), newest first; `before` = id of the last entry seen. */
+export function corrections(params) {
+  return get('/v1/corrections', params);
+}
+
 /* ---------- A post ---------- */
+
+/** unverified, in_progress or verified for a content (§4.1); `case` is only given when verified. */
+export function factcheckStatus(platform, externalId) {
+  return get('/v1/factcheck/status', { platform, external_id: externalId });
+}
+
 
 /** Current verdicts on a post (§4). Throws ApiError TWR-FCK-013 when the post has none. */
 export function postVerdict(platform, externalId) {

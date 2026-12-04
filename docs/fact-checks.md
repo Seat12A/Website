@@ -9,14 +9,25 @@ Ajoutées le 25/11/2026. Elles lisent l'API publique de Tower (`api-tower.md`). 
 |---|---|---|
 | `/fact-checks` | `src/pages/fact-checks/index.astro` | Recherche, filtres en chips (verdict, type, pays, date), ordre, lignes groupées par mois, colonne de répartition, pages |
 | `/fact-checks/{short_id}` | `src/pages/fact-checks/[id].astro` | L'affirmation, le verdict, la note, ce qui manque, « En savoir plus », les sources, le post (chargé tout seul), les détails, l'historique |
-| `/post/x/{id}` | `src/pages/post/[platform]/[id].astro` | « Ce post a-t-il été vérifié ? » : on y arrive en collant un lien X dans la recherche |
+| `/post/x/{id}` | `src/pages/post/[platform]/[id].astro` | « Ce post a-t-il été vérifié ? » : on y arrive en collant un lien X dans la recherche ; sans verdict en vigueur, l'état du post (en cours, ancienne vérification) et un lien pour demander une vérification |
+| `/corrections` | `src/pages/corrections.astro` | Le journal public des corrections (lien dans l'en-tête de la liste) |
+| `/demander` | `src/pages/demander.astro` + `components/account/RequestCheck.tsx` | Coller un lien X : état du post, puis demande de vérification (compte connecté) |
+| `/connexion` | `src/pages/connexion.astro` + `components/account/SignIn.tsx` | Méthodes ouvertes dans Tower : clé d'accès, lien par e-mail, fournisseurs |
+| `/compte` | `src/pages/compte.astro` + `components/account/Account.tsx` | Nom, limites du jour, méthodes de connexion (lier, ajouter une clé, retirer), sessions, déconnexion |
 
-Les liens « Fact-checks » (menu), « Voir les fact-checks » (accueil, deux fois) y mènent. Le reste du menu est encore en `data-soon`.
+Les liens « Fact-checks » (menu), « Voir les fact-checks » (accueil, deux fois) y mènent ; « Demander » mène à
+`/demander`. « Méthode » et « À propos » sont encore en `data-soon`. Sur les pages autres que l'accueil, l'en-tête a un
+lien « Se connecter », remplacé par le nom de la personne (vers `/compte`) quand Tower la connaît.
 
 ## Comment c'est rendu
 
 - **Rendu côté serveur** (adaptateur `@astrojs/vercel`, `export const prerender = false`) ; l'accueil et la 404 restent
-  statiques. **Le navigateur n'appelle jamais Tower** : pas de CORS, rien d'exposé.
+  statiques. **Lectures publiques sur le serveur ; tout ce qui demande d'être connecté dans le navigateur.** Le cookie
+  de session de Tower est posé sur l'hôte de l'API (`HttpOnly`) : le serveur du site ne le voit jamais. Le navigateur
+  appelle donc Tower directement, avec les cookies (`src/lib/tower-browser.ts`, adresse lue dans
+  `<meta name="tower-api">`), pour : savoir qui est connecté, se connecter, le compte, écrire et signaler dans une
+  discussion, demander une vérification. Tower ne l'accepte que depuis `https://seat12a.org` (CORS et contrôle de
+  l'`Origin`) : **sur une prévisualisation Vercel, ces fonctions échouent** (« ne répond pas depuis cette adresse »).
 - **La liste** (`/fact-checks`) : premier rendu sur le serveur avec les filtres de l'adresse (`src/lib/factchecks.js`),
   puis la recherche et les filtres tournent dans le navigateur (îlot React `FactCheckBrowser.tsx`, `client:load`). Chaque
   changement appelle **`/api/fact-checks`** (`src/pages/api/fact-checks.ts`, même code serveur, même cache) et met à
@@ -26,7 +37,8 @@ Les liens « Fact-checks » (menu), « Voir les fact-checks » (accueil, deux fo
   `yesterday`, `thisWeek`, `last7`, `last30`, `thisMonth`) ou `since`/`until` (AAAA-MM-JJ, jours inclus ; converti en
   `until` exclu pour l'API), `sort`, `page`. L'ordre des paramètres = l'ordre des chips. Les préréglages sont calculés
   sur le serveur, en jours de Paris.
-- Les pages d'un fact-check et d'un post n'envoient **aucun React** au navigateur (pas de `client:*`).
+- La page d'un post n'envoie aucun React. Celle d'un fact-check n'en envoie que pour la discussion
+  (`client:visible` : chargée quand on y arrive) ; le fil est rendu sur le serveur et se lit sans JavaScript.
 - **Cache** : `Cache-Control: public, max-age=0, s-maxage=300, stale-while-revalidate=3600` (5 minutes au CDN de Vercel) ;
   60 s pour une 404 ; rien pour une erreur. Réglage dans `src/lib/tower.js`.
 - **Erreurs** : case inconnu ou non publié → vraie 404 ; Tower ne répond pas → 503 avec un message simple (`Alert`).
@@ -111,15 +123,32 @@ SOMBRE=1 node tools/pages.js                          # ordinateur en mode sombr
 REEL=1 node tools/pages.js /fact-checks                # la vraie API
 node tools/filtres.js                                  # clique dans les filtres en chips, captures et erreurs
 REEL=1 ATTENTE=7000 node tools/pages.js /fact-checks/… # laisser le temps à l'embed X de s'afficher
+CONNECTE=1 node tools/pages.js /compte                 # connecté (faux cookie de session, faux Tower seulement)
+node tools/participation.js                            # publie, répond, signale, demande, se déconnecte
 ```
 
 `tools/pages.js` lance `astro dev` et, sauf avec `REEL=1`, un faux Tower local (`tools/tower-mock.js`). Ses
 fact-checks sont **inventés pour la mise en page** (les exemples de la doc de l'API) et ne sont jamais servis aux
 visiteurs. Pas besoin de `npm run build` avant.
 
+## La discussion
+
+`src/components/fc/Discussion.tsx`, en bas de la colonne de gauche d'un fact-check (`#discussion`). Composants
+shadcn/ui officiels, demandés par Jules : **`Message` et `Bubble`** pour chaque message (avatar à initiales, en-tête
+avec le nom, les marques « Équipe Seat 12A » et « Auteur du post », le type et la date ; bulle grise ; bulle teintée
+pour la réponse de l'équipe ; bulle à contour pour un message masqué), **`Tabs`** (variante `line`) pour filtrer par
+type (pas les chips de la liste : refusées ici par Jules), **`Select`** pour le type et la langue, **`Field`**,
+**`Checkbox`** (« préparé avec une IA »), **`Dialog` + `RadioGroup`** pour signaler, **`Spinner`** pendant l'envoi.
+
+Le texte d'introduction explique la règle de Tower (la discussion nourrit la vérification sans la décider, pas de
+votes). Un visiteur voit « Se connecter pour participer ». Une réponse à une réponse s'attache au message de départ
+(règle de Tower). Les erreurs de Tower sont traduites dans `labels.js` (`ERRORS`).
+
 ## Pas encore fait
 
 - Badges (légende, vérifier un compte, demander un badge, signaler un badge erroné) : l'API est prête (§ 5).
+- La connexion par clé d'accès n'a pas pu être testée en vrai (pas de clé dans le navigateur de test) : à essayer par
+  Jules sur seat12a.org avec une clé déjà enregistrée.
 - Derniers fact-checks et chiffres sur l'accueil, page de statistiques (`/stats`).
 - Le formulaire « Un doute ? Posez la question » de l'accueil ne fait toujours rien : il est prévu pour le chatbot. On
   pourrait l'envoyer vers `/fact-checks?q=…` (un lien collé y mène au verdict du post), mais alors son texte (« On

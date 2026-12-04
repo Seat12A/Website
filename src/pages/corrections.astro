@@ -1,0 +1,83 @@
+---
+/*
+ * The public log of corrections (GET /v1/corrections, docs/api-tower.md §3.6): every corrected version of a published
+ * verdict, newest first, with its public reason. `?avant=` = id of the last entry of the previous page.
+ */
+export const prerender = false;
+
+import Page from '../layouts/Page.astro';
+import { VerdictBadge } from '../components/fc/VerdictBadge';
+import { Badge } from '../components/ui/badge';
+import { buttonVariants } from '../components/ui/button';
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '../components/ui/empty';
+import { ArrowOutwardIcon } from '../components/icons';
+import { corrections, CACHE_NONE, CACHE_OK } from '../lib/tower.js';
+import { CORRECTION_KINDS, longDate } from '../lib/labels.js';
+
+const PER_PAGE = 50;
+const before = /^[0-9a-f-]{36}$/i.test(Astro.url.searchParams.get('avant') ?? '') ? Astro.url.searchParams.get('avant') : null;
+let items = [], failed = false;
+try {
+  items = await corrections({ limit: PER_PAGE, before });
+} catch {
+  failed = true;
+}
+Astro.response.status = failed ? 503 : 200;
+Astro.response.headers.set('Cache-Control', failed ? CACHE_NONE : CACHE_OK);
+const next = items.length === PER_PAGE ? items[items.length - 1].id : null;
+---
+<Page title="Corrections · Seat 12A" description="Toutes les vérifications corrigées par Seat 12A, avec la raison de chaque correction." current="/fact-checks" noindex={Boolean(before)}>
+  <div class="min-h-[calc(100svh-var(--top))]">
+    <header class="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 border-b px-4 py-3 md:px-6">
+      <h1 class="text-lg font-semibold tracking-tight">Corrections</h1>
+      {!failed && <p class="text-sm text-muted-foreground tabular-nums">{items.length === 0 ? 'Aucune correction publiée' : `${items.length}${next ? '+' : ''} correction${items.length > 1 ? 's' : ''}`}</p>}
+    </header>
+    <div class="px-4 md:px-6">
+      <p class="max-w-3xl border-b py-6 text-[15px] leading-relaxed text-muted-foreground">
+        Quand une vérification publiée change, la nouvelle version est publiée avec sa raison publique, et l’ancienne est
+        conservée. Une précision ou une correction de fond gardent le même verdict ; un changement de verdict change
+        l’issue.
+      </p>
+
+      {failed && <p class="py-8 text-base text-muted-foreground">Le journal des corrections n’est pas disponible pour le moment. Réessayez dans quelques minutes.</p>}
+
+      {!failed && items.length === 0 && (
+        <Empty className="py-20">
+          <EmptyHeader>
+            <EmptyTitle>Aucune vérification n’a été corrigée pour l’instant.</EmptyTitle>
+            <EmptyDescription>Chaque correction apparaîtra ici, avec sa raison.</EmptyDescription>
+          </EmptyHeader>
+        </Empty>
+      )}
+
+      {items.length > 0 && (
+        <ol class="flex flex-col divide-y">
+          {items.map((e) => (
+            <li class="flex flex-col gap-2 py-5">
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+                <Badge variant="secondary">{CORRECTION_KINDS[e.kind] ?? e.kind}</Badge>
+                {e.date && <time class="text-muted-foreground" datetime={e.date}>{longDate(e.date)}</time>}
+                <span class="text-muted-foreground">· version {e.version}</span>
+              </div>
+              <p class="text-[15px] leading-relaxed">{e.reason}</p>
+              {e.previous_veracity !== e.veracity && (
+                <p class="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                  Verdict <VerdictBadge veracity={e.previous_veracity} /> devenu <VerdictBadge veracity={e.veracity} />
+                </p>
+              )}
+              <a href={`/fact-checks/${e.case}`} class="inline-flex w-fit items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline">
+                Voir la vérification <ArrowOutwardIcon />
+              </a>
+            </li>
+          ))}
+        </ol>
+      )}
+
+      {next && (
+        <div class="border-t py-6">
+          <a class={buttonVariants({ variant: 'outline' })} href={`/corrections?avant=${next}`}>Corrections plus anciennes</a>
+        </div>
+      )}
+    </div>
+  </div>
+</Page>

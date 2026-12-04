@@ -3,7 +3,7 @@
  */
 export const NAV = [
   { href: '/fact-checks', label: 'Fact-checks' },
-  { href: null, label: 'Demander' },
+  { href: '/demander', label: 'Demander' },
   { href: null, label: 'Méthode' },
   { href: null, label: 'À propos' },
 ];

@@ -201,6 +201,10 @@ complété au passage en bêta puis le 25/11/2026 (textes, illustrations, bouton
   plus foncé que d'habitude ; jamais les cartes à contour de base.
   Détails : `fact-checks.md`.
 - L'affirmation vérifiée toujours entre guillemets : sinon le titre se lit comme une affirmation de Seat 12A.
+- **Discussion, connexion, compte, demande** (04/12/2026) : Jules demande des **composants shadcn/ui**, notamment pour
+  la discussion, avec le **composant `message`** (`Message`, `Bubble`), et **pas les boutons de filtre en chips**
+  de la liste pour filtrer la discussion (onglets `Tabs` à la place). Les composants ajoutés par le CLI importent
+  lucide : remplacé par Material Symbols (`icons.tsx`), et leurs textes anglais traduits (« Fermer », « Chargement »).
 
 ## Points à valider avec Jules ou l'équipe
 

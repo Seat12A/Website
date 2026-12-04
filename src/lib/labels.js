@@ -141,3 +141,86 @@ export const title = (text) => { const t = String(text ?? '').trim(); return [..
 
 /* Only http(s) links are rendered as links. */
 export const safeUrl = (url) => (/^https?:\/\//i.test(String(url ?? '')) ? url : null);
+
+/* ---------- Discussions, corrections, accounts (docs/api-tower.md §3.5 to §3.8) ---------- */
+
+/* Kinds of a discussion message, in the order the composer offers them. `answer`: the team must answer it. */
+export const MESSAGE_KINDS = {
+  question: { label: 'Question', hint: 'Une question sur la vérification ou sur ses sources.' },
+  refutes: { label: 'Élément contre', hint: 'Une source qui contredit l’affirmation du post.' },
+  supports: { label: 'Élément pour', hint: 'Une source qui va dans le sens de l’affirmation du post.' },
+  method_objection: { label: 'Objection de méthode', hint: 'Un problème dans la façon de vérifier. L’équipe doit y répondre.', answer: true },
+  correction_request: { label: 'Demande de correction', hint: 'Une erreur dans la vérification. L’équipe doit y répondre.', answer: true },
+  comment: { label: 'Commentaire', hint: 'Une remarque.' },
+};
+
+export const RESPONSES = {
+  pending: 'En attente d’une réponse de l’équipe',
+  accepted: 'Acceptée par l’équipe',
+  rejected: 'Refusée par l’équipe',
+};
+
+export const REPORT_REASONS = {
+  attack: 'Attaque contre une personne',
+  off_topic: 'Hors sujet',
+  spam: 'Spam ou publicité',
+  camp_call: 'Appel à venir en nombre',
+  other: 'Autre raison',
+};
+
+export const CORRECTION_KINDS = {
+  clarification: 'Précision',
+  substantive: 'Correction de fond',
+  verdict_change: 'Changement de verdict',
+};
+
+/* Daily quotas a person can see on their account page (GET /v1/me/quotas). */
+export const QUOTAS = {
+  'cases.create': 'Demandes de vérification',
+  'discussions.post': 'Messages dans les discussions',
+  'contributions.submit': 'Éléments de preuve proposés',
+  'factcheck.ai_request': 'Enquêtes automatiques demandées',
+  'mcp.calls': 'Appels depuis un assistant (MCP)',
+  'citations.check': 'Vérifications de citations',
+};
+
+/* Sign-in methods (GET /v1/auth/providers, GET /v1/auth/methods). */
+export const SIGNIN_METHODS = {
+  passkey: 'Clé d’accès',
+  email: 'E-mail',
+  x: 'X',
+  discord: 'Discord',
+  google: 'Google',
+  github: 'GitHub',
+  apple: 'Apple',
+};
+
+/* What the visitor reads when Tower refuses something, by stable code. Unknown codes fall back to a generic sentence. */
+export const ERRORS = {
+  'TWR-AUTH-005': 'Votre compte n’a pas le droit de faire cela.',
+  'TWR-AUTH-007': 'Vous n’êtes plus connecté. Reconnectez-vous.',
+  'TWR-AUTH-008': 'Cette méthode de connexion n’est pas disponible.',
+  'TWR-AUTH-009': 'La connexion avec ce service a échoué. Réessayez.',
+  'TWR-AUTH-010': 'Ce lien ou cette demande a expiré, ou a déjà servi. Recommencez.',
+  'TWR-AUTH-011': 'Cette clé d’accès n’est pas reconnue.',
+  'TWR-AUTH-012': 'Trop d’essais. Réessayez plus tard.',
+  'TWR-AUTH-013': 'Cette identité est déjà liée à un autre compte. Connectez-vous avec elle.',
+  'TWR-AUTH-014': 'C’est votre dernière méthode de connexion : elle ne peut pas être retirée.',
+  'TWR-AUTH-015': 'Pour cela, il faut vous être connecté il y a moins de dix minutes. Reconnectez-vous, puis recommencez.',
+  'TWR-AUTH-016': 'Cette page n’est pas autorisée à agir sur votre compte.',
+  'TWR-AUTH-017': 'Les adresses e-mail jetables ne sont pas acceptées.',
+  'TWR-AUTH-018': 'Trop de comptes ont été créés depuis ce réseau aujourd’hui. Réessayez demain.',
+  'TWR-ACC-007': 'Ce compte est banni.',
+  'TWR-DSC-001': 'Le message n’est pas valide : vérifiez sa longueur et le lien de la source.',
+  'TWR-DSC-002': 'Ce message n’existe plus.',
+  'TWR-DSC-003': 'La discussion est fermée pour le moment. Les demandes de correction restent possibles.',
+  'TWR-DSC-004': 'La discussion est en mode lent : attendez un peu avant d’écrire à nouveau.',
+  'TWR-DSC-005': 'On ne peut pas répondre à ce message.',
+  'TWR-DSC-007': 'Vous ne pouvez pas signaler votre propre message.',
+  'TWR-DSC-009': 'Vous avez déjà signalé ce message.',
+  'TWR-DSC-012': 'Connectez-vous pour écrire dans la discussion.',
+  'TWR-DOS-001': 'Cette vérification n’existe pas ou n’est pas publiée.',
+  'TWR-QTA-001': 'Vous avez atteint votre limite du jour pour cette action. Elle se renouvelle chaque jour.',
+  'TWR-GEN-004': 'Trop de demandes d’un coup. Réessayez dans un instant.',
+};
+export const errorText = (code) => ERRORS[code] ?? 'Ça n’a pas marché. Réessayez dans quelques minutes.';

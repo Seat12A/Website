@@ -147,6 +147,7 @@ export function FactCheckBrowser({ initial, data: initialData }: { initial: Init
             <p className="text-sm text-muted-foreground tabular-nums" aria-live="polite">
               {countLine}{debouncedQ && searched && data.total > 0 && <> pour {quote(debouncedQ)}</>}
             </p>
+            <a href="/corrections" className="ml-auto text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">Corrections</a>
           </header>
 
           <div className="sticky top-(--top) z-20 flex flex-col gap-2.5 border-b bg-background px-4 py-2.5 md:px-6">

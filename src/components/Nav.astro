@@ -2,7 +2,8 @@
 /*
  * The navigation bar of the whole site (one component, styles in styles/chrome.css). On the home page it floats over
  * the flight and turns solid when you scroll (main.js); on the other pages it is solid from the start (`solid`), since
- * there is no sky behind it, and as wide as the page (`page`). Links marked data-soon point to pages that do not exist yet: a click does nothing.
+ * there is no sky behind it, and as wide as the page (`page`). Only there, a sign-in link becomes « Mon compte » once
+ * Tower knows the visitor (layouts/Page.astro). Links marked data-soon point to pages that do not exist yet: a click does nothing.
  */
 import Logo from './Logo.astro';
 import { NAV } from '../lib/links.js';
@@ -17,5 +18,6 @@ const { solid = false, page = false, current } = Astro.props;
       ? <a href={l.href} aria-current={current === l.href ? 'page' : undefined}>{l.label}</a>
       : <a href="#" data-soon>{l.label}</a>)}
   </div>
+  {page && <a class="nav-account" href="/connexion" id="nav-account" aria-current={current === '/compte' || current === '/connexion' ? 'page' : undefined}>Se connecter</a>}
   <a class="btn small" href="#" data-soon>Ajouter l'extension</a>
 </nav>

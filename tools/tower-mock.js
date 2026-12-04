@@ -2,8 +2,12 @@
  * A small stand-in for the public API of Tower, for checking the fact-check pages locally (tools/pages.js). It answers
  * the routes the site uses with the shapes of docs/api-tower.md.
  *
- * TEST DATA ONLY: these fact-checks are made up to fill the layout (taken from the examples of the API documentation).
- * They are never served to visitors: the site reads the real Tower unless TOWER_API_URL points here.
+ * TEST DATA ONLY: these fact-checks, messages and corrections are made up to fill the layout (taken from the examples
+ * of the API documentation). They are never served to visitors: the site reads the real Tower unless TOWER_API_URL
+ * points here.
+ *
+ * Signed-in pages: the browser calls this mock directly, with cookies, like Tower (CORS with credentials). A cookie
+ * `t12a_session=mock` (set by tools/pages.js with CONNECTE=1) stands for a session; there is no real sign-in.
  */
 import http from 'node:http';
 
@@ -56,6 +60,39 @@ function details(c) {
   };
 }
 
+/* ---------- discussion, corrections, accounts ---------- */
+const at = (d, h, m = 0) => `2026-11-${String(d).padStart(2, '0')}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:00Z`;
+const msg = (id, o) => ({
+  id: `5d1c0000-0000-4000-8000-0000000000${String(id).padStart(2, '0')}`, parent_id: null, kind: 'comment', body: '', lang: 'fr',
+  source_url: null, ai_assisted: false, author_id: '900', author_name: 'Camille D.', post_author: false, team: false,
+  status: 'visible', moderation_reason: null, response: null, response_text: null, responded_at: null, evidence_id: null,
+  created_at: at(25, 9), ...o,
+});
+const MESSAGES = {};
+MESSAGES[CASES[0].short_id] = [
+  msg(1, { kind: 'question', body: 'Le chiffre de France Travail compte-t-il les personnes en formation ?', created_at: at(25, 9, 12) }),
+  msg(2, { parent_id: msg(1).id, kind: 'comment', author_id: '7', author_name: 'Équipe de test', team: true, body: 'Non : la catégorie A ne les compte pas. C’est l’une des raisons pour lesquelles les deux chiffres diffèrent.', created_at: at(25, 10, 3) }),
+  msg(3, { kind: 'refutes', author_id: '901', author_name: 'Nora B.', body: 'La série de l’Insee montre un taux stable sur un an.', source_url: 'https://www.insee.fr/fr/statistiques/serie/001688526', evidence_id: '11111111-1111-4111-8111-111111111111', created_at: at(25, 11, 40) }),
+  msg(4, { kind: 'method_objection', author_id: '902', author_name: 'Hugo L.', body: 'La comparaison mélange un trimestre et une moyenne annuelle.', response: 'rejected', response_text: 'Les deux chiffres cités portent sur le même trimestre : la note le précise dans sa deuxième phrase.', responded_at: at(26, 8), created_at: at(25, 14, 5) }),
+  msg(5, { kind: 'correction_request', author_id: '903', author_name: null, body: 'La date de la période est fausse dans les détails.', response: 'pending', created_at: at(26, 9, 30), ai_assisted: true }),
+  msg(6, { kind: 'comment', author_id: '904', author_name: 'Léo P.', body: null, status: 'hidden', moderation_reason: 'attaque contre une personne', created_at: at(26, 10) }),
+];
+const thread = (id) => {
+  const messages = MESSAGES[id] ?? [];
+  const answerable = messages.filter((m) => m.response);
+  return { case: id, slow_mode_s: 0, closed: false, closed_until: null, reason: null,
+    summary: { pending: answerable.filter((m) => m.response === 'pending').length, handled: answerable.filter((m) => m.response && m.response !== 'pending').length }, messages };
+};
+const CORRECTIONS = [
+  { id: 'c0c0c0c0-0000-4000-8000-000000000001', case: CASES[1].short_id, version: 2, kind: 'clarification', reason: 'La note précise que la phrase citée vient d’une interview et non d’un discours.', previous_veracity: 'misleading', veracity: 'misleading', date: at(24, 15) },
+  { id: 'c0c0c0c0-0000-4000-8000-000000000002', case: CASES[3].short_id, version: 2, kind: 'verdict_change', reason: 'Le décret publié le 22 novembre confirme une hausse de 10 % : le verdict passe de « Trompeur » à « Plutôt vrai ».', previous_veracity: 'misleading', veracity: 'mostly_true', date: at(23, 11) },
+];
+const ME = { id: '900', display_name: 'Camille D.', status: 'active', discord_id: null, is_owner: false, rank: 0, roles: [], allowed: [], denied: [],
+  effective_permissions: ['discussions:read', 'discussions:post', 'cases:create', 'cases:read_public'], restricted_until: null, created_at: at(2, 10),
+  actor_permissions: ['discussions:read', 'discussions:post', 'cases:create', 'cases:read_public'] };
+const signedIn = (req) => /(?:^|;\s*)t12a_session=mock/.test(req.headers.cookie ?? '');
+const readBody = (req) => new Promise((resolve) => { let b = ''; req.on('data', (c) => { b += c; }); req.on('end', () => { try { resolve(JSON.parse(b || '{}')); } catch { resolve({}); } }); });
+
 function search(qs) {
   const q = (qs.get('q') ?? '').toLowerCase(), ver = qs.getAll('veracity'), type = qs.get('claim_type'), juris = qs.get('jurisdiction');
   let items = CASES.filter((c) => (!q || c.title.toLowerCase().includes(q)) && (!ver.length || ver.includes(c.veracity))
@@ -71,9 +108,14 @@ function count(items, key) {
 }
 
 export function startTowerMock(port = 0) {
-  const server = http.createServer((req, res) => {
+  const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://mock');
-    const send = (status, body) => { res.writeHead(status, { 'content-type': 'application/json' }); res.end(JSON.stringify(body)); };
+    const cors = req.headers.origin ? { 'access-control-allow-origin': req.headers.origin, 'access-control-allow-credentials': 'true', vary: 'Origin' } : {};
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204, { ...cors, 'access-control-allow-methods': 'GET, POST, PUT, PATCH, DELETE', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '600' });
+      return res.end();
+    }
+    const send = (status, body, headers = {}) => { res.writeHead(status, { 'content-type': 'application/json', ...cors, ...headers }); res.end(body === undefined ? '' : JSON.stringify(body)); };
     const error = (status, code) => send(status, { error: { code, message: code, details: {}, request_id: 'mock' } });
     const p = url.pathname;
     if (p === '/v1/cases/search') {
@@ -84,7 +126,68 @@ export function startTowerMock(port = 0) {
       const all = search(url.searchParams);
       return send(200, { total: all.length, by_kind: count(all, 'kind'), by_veracity: count(all, 'veracity'), by_claim_type: count(all, 'claim_type'), by_lang: count(all, 'claim_lang'), by_jurisdiction: count(all, 'jurisdictions'), by_status: null, interval: 'month', timeline: [{ period: '2026-11-01', count: all.length }], generated_at: new Date().toISOString() });
     }
-    let m = p.match(/^\/v1\/cases\/([^/]+)\/details$/);
+    const me = signedIn(req);
+    const post = req.method === 'POST';
+
+    /* accounts and sessions */
+    if (p === '/v1/auth/providers') return send(200, { methods: ['passkey', 'email', 'discord'] });
+    if (p === '/v1/auth/email' && post) return send(202, { status: 'sent' });
+    if (p === '/v1/me') return me ? send(200, ME) : error(403, 'TWR-AUTH-005');
+    if (!me && /^\/v1\/(me\/|auth\/(methods|sessions|logout|session))/.test(p)) return error(401, 'TWR-AUTH-007');
+    if (p === '/v1/me/quotas') return send(200, { items: [
+      { quota: 'cases.create', limit: 5, used: 1, remaining: 4, resets_at: '2026-12-05T00:00:00Z' },
+      { quota: 'discussions.post', limit: 50, used: 3, remaining: 47, resets_at: '2026-12-05T00:00:00Z' },
+    ] });
+    if (p === '/v1/auth/methods') return send(200, [{ kind: 'email', id: '1', label: 'camille@example.org', created_at: at(2, 10) }, { kind: 'passkey', id: '2', label: null, created_at: at(3, 18) }]);
+    if (p === '/v1/auth/sessions') return send(200, [
+      { id: '41', kind: 'web', method: 'passkey', factor: null, client_id: null, user_agent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 Version/18.0 Safari/605.1.15', created_at: at(30, 9), last_seen_at: '2026-12-04T09:30:00Z', expires_at: '2026-12-30T09:00:00Z', current: true },
+      { id: '38', kind: 'web', method: 'email', factor: null, client_id: null, user_agent: 'Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36', created_at: at(20, 9), last_seen_at: at(28, 21), expires_at: '2026-12-20T09:00:00Z', current: false },
+    ]);
+    if (p === '/v1/auth/logout' && post) return send(204, undefined, { 'set-cookie': 't12a_session=; Max-Age=0; Path=/' });
+
+    /* fact-check state of a post, requests */
+    if (p === '/v1/factcheck/status') {
+      const ext = url.searchParams.get('external_id') ?? '', c = CASES.find((x) => x.external_id === ext);
+      if (c) return send(200, { status: 'verified', case: c.short_id, veracity: null });
+      return send(200, { status: ext.endsWith('77') ? 'in_progress' : 'unverified', case: null, veracity: null });
+    }
+    if (p === '/v1/cases' && post) {
+      if (!me) return error(401, 'TWR-AUTH-007');
+      const b = await readBody(req);
+      return send(201, { short_id: 'abcd1234', public_id: 'abcd1234-0000-4000-8000-000000000000', kind: b.kind, status: 'requested', x_post_id: b.x_post_id, title: null, priority: 0, assigned_to: null, published_url: null, version: 1, created_at: new Date().toISOString(), updated_at: new Date().toISOString() });
+    }
+
+    /* corrections and the verdict of the instruction circuit */
+    if (p === '/v1/corrections') return send(200, CORRECTIONS);
+    let m = p.match(/^\/v1\/cases\/([^/]+)\/verdict$/);
+    if (m) {
+      const c = CASES.find((x) => x.short_id === m[1] || x.public_id === m[1]);
+      if (!c) return error(404, 'TWR-DOS-001');
+      const corr = CORRECTIONS.find((x) => x.case === c.short_id);
+      return send(200, { case: c.short_id, open: null, reviews: [], premortem_suggested: false, under_investigation: false,
+        published: corr ? { public_id: 'v', version: corr.version, status: 'published', veracity: corr.veracity, published_at: corr.date, correction_kind: corr.kind, correction_reason: corr.reason } : null });
+    }
+
+    /* discussions */
+    m = p.match(/^\/v1\/cases\/([^/]+)\/discussion(\/messages)?$/);
+    if (m) {
+      const c = CASES.find((x) => x.short_id === m[1] || x.public_id === m[1]);
+      if (!c) return error(404, 'TWR-DOS-001');
+      if (!m[2]) return send(200, thread(c.short_id));
+      if (!me) return error(401, 'TWR-DSC-012');
+      const b = await readBody(req);
+      if (!b.body?.trim() || b.body.length > 4000 || !(b.kind in { question: 1, refutes: 1, supports: 1, method_objection: 1, correction_request: 1, comment: 1 })) return error(422, 'TWR-DSC-001');
+      const list = (MESSAGES[c.short_id] ??= []);
+      const root = b.parent_id ? list.find((x) => x.id === b.parent_id) : null;
+      const created = msg(50 + list.length, { ...b, parent_id: root ? (root.parent_id ?? root.id) : null, source_url: b.source_url ?? null, author_id: ME.id, author_name: ME.display_name,
+        response: ['method_objection', 'correction_request'].includes(b.kind) ? 'pending' : null, created_at: new Date().toISOString() });
+      list.push(created);
+      return send(201, { id: created.id, kind: created.kind, created_at: created.created_at, response: created.response, post_author: false, team: false });
+    }
+    m = p.match(/^\/v1\/discussion\/messages\/([^/]+)\/reports$/);
+    if (m && post) return me ? send(201, { id: 'r1' }) : error(401, 'TWR-DSC-012');
+
+    m = p.match(/^\/v1\/cases\/([^/]+)\/details$/);
     if (m) {
       if (!/^(?:[0-9a-f]{8,32}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/.test(m[1])) return error(422, 'TWR-GEN-001');
       const c = CASES.find((x) => x.short_id === m[1] || x.public_id === m[1]);   // exact match, never by prefix

@@ -1,7 +1,7 @@
 ---
 /*
  * The page of one fact-check: the claim, the verdict, the context note, what the post leaves out, the detailed sheet,
- * the sources (left), the post (loaded automatically), the facts of the claim and its history (right column). Rendered on the server (cached 5 minutes
+ * the sources and the discussion (left), the post (loaded automatically), the facts of the claim and its history (right column). Rendered on the server (cached 5 minutes
  * by Vercel's CDN) from GET /v1/cases/{case_id}/details?lang=fr (docs/api-tower.md §3.2). Unknown or unpublished:
  * a real 404. The address carries the short id; an older link with the full UUID (or capitals) is redirected to it.
  *
@@ -14,15 +14,16 @@ import PostEmbed from '../../components/PostEmbed.astro';
 import BackLink from '../../components/fc/BackLink.astro';
 import PanelHeader from '../../components/fc/PanelHeader.astro';
 import { Sources } from '../../components/fc/Sources';
+import { Discussion } from '../../components/fc/Discussion';
 import { VerdictBadge } from '../../components/fc/VerdictBadge';
 import { Alert, AlertDescription, AlertTitle } from '../../components/ui/alert';
 import { Badge } from '../../components/ui/badge';
 import { Button, buttonVariants } from '../../components/ui/button';
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '../../components/ui/empty';
 import { CopyIcon, OpenInNewIcon } from '../../components/icons';
-import { ApiError, CASE_ID, caseDetails, isNotFound, CACHE_NONE, CACHE_NOT_FOUND, CACHE_OK } from '../../lib/tower.js';
+import { ApiError, CASE_ID, caseDetails, caseDiscussion, caseVerdict, isNotFound, CACHE_NONE, CACHE_NOT_FOUND, CACHE_OK } from '../../lib/tower.js';
 import {
-  CLAIM_TYPES, CONTEXT_NEED, CONTEXT_TYPES, STATUSES, VERACITY, clock, jurisdiction, language, longDate, period, quote,
+  CLAIM_TYPES, CORRECTION_KINDS, CONTEXT_NEED, CONTEXT_TYPES, STATUSES, VERACITY, clock, jurisdiction, language, longDate, period, quote,
   safeUrl, shortDate,
 } from '../../lib/labels.js';
 
@@ -40,6 +41,14 @@ else {
       console.error('Tower unavailable for a fact-check', e instanceof ApiError ? `${e.status} ${e.code} ${e.requestId}` : e);
     }
   }
+}
+/* the discussion and the correction note: optional, the page shows without them if Tower does not answer */
+let thread = null, review = null;
+if (c?.short_id) {
+  [thread, review] = await Promise.all([
+    caseDiscussion(c.short_id).catch(() => null),
+    caseVerdict(c.short_id).catch(() => null),
+  ]);
 }
 if (c?.short_id && c.short_id !== id) {
   return new Response(null, { status: 301, headers: { Location: `/fact-checks/${c.short_id}`, 'Cache-Control': CACHE_OK } });
@@ -132,6 +141,18 @@ const description = note?.text ? (note.text.length > 155 ? `${note.text.slice(0,
               <AlertDescription>Elle date du {shortDate(verdict?.validated_at ?? c.published_at)}{'\u00A0'}: la situation a pu changer depuis.</AlertDescription>
             </Alert>
           )}
+          {review?.published?.correction_kind && (
+            <Alert className="mt-8">
+              <AlertTitle>{CORRECTION_KINDS[review.published.correction_kind] ?? 'Correction'}{review.published.published_at ? ` du ${shortDate(review.published.published_at)}` : ''}</AlertTitle>
+              <AlertDescription>{review.published.correction_reason ?? 'Cette vérification a été corrigée.'} <a class="font-medium text-primary underline-offset-4 hover:underline" href="/corrections">Toutes les corrections</a></AlertDescription>
+            </Alert>
+          )}
+          {review?.under_investigation && (
+            <Alert className="mt-8">
+              <AlertTitle>Vérification en cours de réexamen</AlertTitle>
+              <AlertDescription>L'équipe la reprend{'\u00A0'}: le verdict affiché peut changer.</AlertDescription>
+            </Alert>
+          )}
           {state === 'superseded' && (
             <Alert className="mt-8">
               <AlertTitle>Ce verdict a été mis à jour</AlertTitle>
@@ -170,6 +191,13 @@ const description = note?.text ? (note.text.length > 155 ? `${note.text.slice(0,
             <section class={section}>
               <h2 class={h2Main}>Sources <span class="font-normal text-muted-foreground tabular-nums">{sources.length}</span></h2>
               <Sources links={sources} />
+            </section>
+          )}
+
+          {c.short_id && (
+            <section class={section} id="discussion">
+              <h2 class={h2Main}>Discussion {thread?.messages?.length > 0 && <span class="font-normal text-muted-foreground tabular-nums">{thread.messages.length}</span>}</h2>
+              <Discussion client:visible caseId={c.short_id} initial={thread} />
             </section>
           )}
         </div>
