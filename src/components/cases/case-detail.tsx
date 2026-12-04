@@ -260,7 +260,7 @@ function Loaded(p: Props & { d: CaseDetails }) {
             </TabsList>
 
             <div ref={content} className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
-              <div className="w-full max-w-180 px-4 py-6 md:px-6 lg:px-8">
+              <div className={cn("w-full px-4 py-6 md:px-6 lg:px-8", current === "instruction" ? "max-w-240" : "max-w-180")}>
                 <TabsContent value="overview">
                   <Overview d={d} info={info} sources={sources.length} hasSheet={hasSheet} messages={messages} onJump={(x) => onTab(x)} />
                 </TabsContent>

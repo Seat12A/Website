@@ -5,7 +5,6 @@
  */
 import * as React from "react"
 import { CheckIcon } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { useSession } from "@/components/app/session"
 import { useI18n } from "@/i18n/react"
@@ -68,12 +67,15 @@ export function InstructionTab({ caseId, onChanged }: { caseId: string; onChange
             <ToggleGroupItem key={s.topic} value={s.topic} className="gap-1.5">
               {t(`staff.nav.${s.topic}`)}
               {s.count ? <span className="text-muted-foreground tabular-nums">{s.count}</span> : null}
-              {s.pending > 0 && <Badge variant="secondary" className="h-4 px-1.5">{t("staff.nav.pending", { count: s.pending })}</Badge>}
+              {s.pending > 0 && (
+                <span className="size-1.5 rounded-full bg-primary" role="img" aria-label={t("staff.nav.pending", { count: s.pending })} />
+              )}
               {(s.topic === "framing" || s.topic === "validation") && s.done && <CheckIcon aria-label={t("staff.overview.done")} />}
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
       </nav>
+      <div>
       {current === "overview" && <Overview ctx={ctx} steps={steps} go={go} />}
       {current === "framing" && <FramingSection key={key} ctx={ctx} defaultEditing={intent === "edit"} />}
       {current === "elements" && <EvidenceSection key={key} ctx={ctx} defaultOpen={intent === "add"} />}
@@ -81,6 +83,7 @@ export function InstructionTab({ caseId, onChanged }: { caseId: string; onChange
       {current === "verdict" && <VerdictSection key={key} ctx={ctx} defaultEditing={intent === "edit"} />}
       {current === "review" && <ReviewsSection ctx={ctx} />}
       {current === "validation" && <ValidationSection ctx={ctx} />}
+      </div>
     </div>
   )
 }
