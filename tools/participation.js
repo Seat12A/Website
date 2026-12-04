@@ -1,6 +1,7 @@
 /*
  * Clicks through the signed-in features against the local stand-in for Tower (tools/tower-mock.js, test data only):
- * post a message in a discussion, reply, report, ask for a fact-check, account page, sign out. Prints what happened and
+ * post a message in a discussion (Markdown, a mention), reply, react, moderate (hide, restore, close), ask for a fact-check,
+ * account page, sign out. The session is a moderator (MOCK_MODERATOR=1). Prints what happened and
  * any console error; screenshots go to tools/captures/.
  *
  * Usage: node tools/participation.js
@@ -8,7 +9,8 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import { MOCK_CASES, startTowerMock } from './tower-mock.js';
+process.env.MOCK_MODERATOR = '1';
+const { MOCK_CASES, startTowerMock } = await import('./tower-mock.js');
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -41,13 +43,16 @@ await page.locator('#discussion').scrollIntoViewIfNeeded();
 await page.getByText('Participer à la discussion').waitFor();
 step(`connecté : en-tête « ${await page.locator('#nav-account').textContent()} »`);
 
-await page.getByRole('combobox', { name: 'Type de message' }).click();
-await page.getByRole('option', { name: 'Élément pour' }).click();
-await page.getByLabel('Votre message').fill('Un message de test, avec une source.');
-await page.getByLabel('Lien vers une source').fill('https://example.org/source');
+const composer = page.getByLabel('Votre message');
+await composer.fill('Un **message** de test, pour ');
+await composer.pressSequentially('@No');
+await page.getByRole('option', { name: /Nora B\./ }).waitFor();
+await composer.press('Enter');
+await composer.pressSequentially('merci.');
 await page.getByRole('button', { name: 'Publier' }).click();
-await page.getByText('Un message de test, avec une source.').waitFor();
-step('message publié et affiché dans le fil');
+const posted = page.locator('[data-slot=message-group]').filter({ hasText: 'Un message de test' });
+await posted.getByText('@Nora B.').waitFor();
+step(`message publié : gras ${await posted.locator('strong').count() === 1 ? 'rendu' : 'NON rendu'}, mention @Nora B. affichée`);
 
 await page.getByRole('button', { name: 'Répondre' }).first().click();
 await page.getByLabel('Votre réponse').fill('Une réponse de test.');
@@ -55,17 +60,30 @@ await page.locator('form').filter({ has: page.getByLabel('Votre réponse') }).ge
 await page.getByText('Une réponse de test.').waitFor();
 step('réponse publiée sous le premier message');
 
-await page.getByRole('button', { name: 'Signaler' }).first().click();
-await page.getByRole('dialog').waitFor();
-await page.screenshot({ path: path.join(out, 'participation-signaler.png') });
-await page.getByLabel('Hors sujet').click();
-await page.getByRole('dialog').getByRole('button', { name: 'Signaler' }).click();
-await page.getByText('le message a été signalé').waitFor();
-step('signalement envoyé');
+await posted.getByRole('button', { name: 'Réagir' }).click();
+await page.getByRole('button', { name: '❤️', exact: true }).click();
+await posted.getByRole('button', { name: /❤️ : 1, dont vous/ }).waitFor();
+await posted.getByRole('button', { name: /❤️ : 1/ }).click();
+await posted.getByRole('button', { name: /❤️/ }).waitFor({ state: 'detached' });
+step('réaction ajoutée puis retirée');
 
-await page.getByRole('tab', { name: /Question/ }).click();
-step(`onglet « Question » : ${await page.locator('#discussion article, #discussion [data-slot=message-group]').count()} messages visibles`);
+await posted.getByRole('button', { name: 'Masquer' }).click();
+await page.getByLabel('Motif public').fill('Test de modération');
+await page.screenshot({ path: path.join(out, 'participation-masquer.png') });
+await page.getByRole('dialog').getByRole('button', { name: 'Masquer' }).click();
+await posted.getByText('Message masqué par la modération : Test de modération').waitFor();
+await posted.getByRole('button', { name: 'Rétablir' }).click();
+await posted.getByText('Message masqué par la modération').waitFor({ state: 'detached' });
+step('message masqué puis rétabli');
+
+await page.getByRole('button', { name: 'Fermer la discussion' }).click();
+await page.getByLabel('Motif affiché (facultatif)').fill('Trop de messages hors sujet');
+await page.getByRole('dialog').getByRole('button', { name: 'Fermer la discussion' }).click();
+await page.getByRole('button', { name: 'Rouvrir la discussion' }).waitFor();
 await page.locator('#discussion').screenshot({ path: path.join(out, 'participation-discussion.png') });
+await page.getByRole('button', { name: 'Rouvrir la discussion' }).click();
+await page.getByRole('button', { name: 'Fermer la discussion' }).waitFor();
+step('discussion fermée puis rouverte');
 
 /* ask for a fact-check of a post being checked */
 await page.goto(`${base}/demander?post=1850000000000000077`, { waitUntil: 'networkidle' });

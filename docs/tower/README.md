@@ -11,11 +11,9 @@ non copiées ici renvoient à `seat12a/tower/docs/`.
 décrit l'API **complète** de la refonte (une partie n'est peut-être pas encore déployée :
 vérifier sur `https://api.seat12a.org`).
 
-> **Attention, discussions** : `src/components/fc/Discussion.tsx` et `../api-tower.md` (§3.5)
-> suivent encore l'ancienne version des discussions (types de message, signalements,
-> compteurs, mode lent), retirée de Tower le 2026-12-04. Avec la nouvelle API, l'envoi
-> d'un message avec `kind` est refusé (422) et `summary` / `slow_mode_s` n'existent plus.
-> À adapter selon [discussions.md](discussions.md) avant de déployer ce Tower.
+> **Discussions** : le site suit la version simplifiée (2026-12-04) depuis
+> `Discussion.tsx` du même jour. Il n'est **pas** compatible avec l'ancien Tower (qui exige
+> `kind`) : déployer le nouveau Tower d'abord, puis le site juste après.
 
 | Page | Utile pour |
 |---|---|

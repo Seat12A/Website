@@ -63,33 +63,31 @@ function details(c) {
 /* ---------- discussion, corrections, accounts ---------- */
 const at = (d, h, m = 0) => `2026-11-${String(d).padStart(2, '0')}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:00Z`;
 const msg = (id, o) => ({
-  id: `5d1c0000-0000-4000-8000-0000000000${String(id).padStart(2, '0')}`, parent_id: null, kind: 'comment', body: '', lang: 'fr',
-  source_url: null, ai_assisted: false, author_id: '900', author_name: 'Camille D.', post_author: false, team: false,
-  status: 'visible', moderation_reason: null, response: null, response_text: null, responded_at: null, evidence_id: null,
+  id: `5d1c0000-0000-4000-8000-0000000000${String(id).padStart(2, '0')}`, parent_id: null, body: '', lang: 'fr', ai_assisted: false,
+  author_id: '900', author_name: 'Camille D.', mentions: [], case_mentions: [], status: 'visible', moderation_reason: null, reactions: [],
   created_at: at(25, 9), ...o,
 });
 const MESSAGES = {};
 MESSAGES[CASES[0].short_id] = [
-  msg(1, { kind: 'question', body: 'Le chiffre de France Travail compte-t-il les personnes en formation ?', created_at: at(25, 9, 12) }),
-  msg(2, { parent_id: msg(1).id, kind: 'comment', author_id: '7', author_name: 'Équipe de test', team: true, body: 'Non : la catégorie A ne les compte pas. C’est l’une des raisons pour lesquelles les deux chiffres diffèrent.', created_at: at(25, 10, 3) }),
-  msg(3, { kind: 'refutes', author_id: '901', author_name: 'Nora B.', body: 'La série de l’Insee montre un taux stable sur un an.', source_url: 'https://www.insee.fr/fr/statistiques/serie/001688526', evidence_id: '11111111-1111-4111-8111-111111111111', created_at: at(25, 11, 40) }),
-  msg(4, { kind: 'method_objection', author_id: '902', author_name: 'Hugo L.', body: 'La comparaison mélange un trimestre et une moyenne annuelle.', response: 'rejected', response_text: 'Les deux chiffres cités portent sur le même trimestre : la note le précise dans sa deuxième phrase.', responded_at: at(26, 8), created_at: at(25, 14, 5) }),
-  msg(5, { kind: 'correction_request', author_id: '903', author_name: null, body: 'La date de la période est fausse dans les détails.', response: 'pending', created_at: at(26, 9, 30), ai_assisted: true }),
-  msg(6, { kind: 'comment', author_id: '904', author_name: 'Léo P.', body: null, status: 'hidden', moderation_reason: 'attaque contre une personne', created_at: at(26, 10) }),
+  msg(1, { body: 'Le chiffre de **France Travail** compte-t-il les personnes en formation ?', created_at: at(25, 9, 12),
+    reactions: [{ emoji: '🤔', count: 3, mine: false }, { emoji: '👀', count: 1, mine: true }] }),
+  msg(2, { parent_id: msg(1).id, author_id: '7', author_name: 'Équipe de test', mentions: ['900'], body: '<@900> Non : la catégorie A ne les compte pas. C’est l’une des raisons pour lesquelles les deux chiffres diffèrent.', created_at: at(25, 10, 3),
+    reactions: [{ emoji: '👍', count: 4, mine: true }] }),
+  msg(3, { author_id: '901', author_name: 'Nora B.', case_mentions: [CASES[1].short_id], body: `La série de l’Insee montre un taux stable sur un an :\n\n- [série 001688526](https://www.insee.fr/fr/statistiques/serie/001688526)\n- voir aussi <#${CASES[1].short_id}>`, created_at: at(25, 11, 40) }),
+  msg(4, { author_id: '902', author_name: 'Hugo L.', body: 'La comparaison mélange un trimestre et une moyenne annuelle ?', created_at: at(25, 14, 5), ai_assisted: true }),
+  msg(5, { author_id: '904', author_name: 'Léo P.', body: null, status: 'hidden', moderation_reason: 'attaque contre une personne', created_at: at(26, 10) }),
 ];
-const thread = (id) => {
-  const messages = MESSAGES[id] ?? [];
-  const answerable = messages.filter((m) => m.response);
-  return { case: id, slow_mode_s: 0, closed: false, closed_until: null, reason: null,
-    summary: { pending: answerable.filter((m) => m.response === 'pending').length, handled: answerable.filter((m) => m.response && m.response !== 'pending').length }, messages };
-};
+const CLOSURES = {};
+const thread = (id) => ({ case: id, closed: !!CLOSURES[id], closed_until: null, reason: CLOSURES[id]?.reason ?? null, messages: MESSAGES[id] ?? [] });
+const findMessage = (id) => Object.values(MESSAGES).flat().find((x) => x.id === id);
 const CORRECTIONS = [
   { id: 'c0c0c0c0-0000-4000-8000-000000000001', case: CASES[1].short_id, version: 2, kind: 'clarification', reason: 'La note précise que la phrase citée vient d’une interview et non d’un discours.', previous_veracity: 'misleading', veracity: 'misleading', date: at(24, 15) },
   { id: 'c0c0c0c0-0000-4000-8000-000000000002', case: CASES[3].short_id, version: 2, kind: 'verdict_change', reason: 'Le décret publié le 22 novembre confirme une hausse de 10 % : le verdict passe de « Trompeur » à « Plutôt vrai ».', previous_veracity: 'misleading', veracity: 'mostly_true', date: at(23, 11) },
 ];
+const MODERATOR = process.env.MOCK_MODERATOR === '1';   // the session gets discussions:moderate
 const ME = { id: '900', display_name: 'Camille D.', status: 'active', discord_id: null, is_owner: false, rank: 0, roles: [], allowed: [], denied: [],
-  effective_permissions: ['discussions:read', 'discussions:post', 'cases:create', 'cases:read_public'], restricted_until: null, created_at: at(2, 10),
-  actor_permissions: ['discussions:read', 'discussions:post', 'cases:create', 'cases:read_public'] };
+  effective_permissions: ['discussions:read', 'discussions:post', 'cases:create', 'cases:read_public', ...(MODERATOR ? ['discussions:moderate'] : [])], restricted_until: null, created_at: at(2, 10),
+  actor_permissions: ['discussions:read', 'discussions:post', 'cases:create', 'cases:read_public', ...(MODERATOR ? ['discussions:moderate'] : [])] };
 const signedIn = (req) => /(?:^|;\s*)t12a_session=mock/.test(req.headers.cookie ?? '');
 const readBody = (req) => new Promise((resolve) => { let b = ''; req.on('data', (c) => { b += c; }); req.on('end', () => { try { resolve(JSON.parse(b || '{}')); } catch { resolve({}); } }); });
 
@@ -169,23 +167,57 @@ export function startTowerMock(port = 0) {
     }
 
     /* discussions */
-    m = p.match(/^\/v1\/cases\/([^/]+)\/discussion(\/messages)?$/);
+    m = p.match(/^\/v1\/cases\/([^/]+)\/discussion(\/messages|\/closure)?$/);
     if (m) {
       const c = CASES.find((x) => x.short_id === m[1] || x.public_id === m[1]);
       if (!c) return error(404, 'TWR-DOS-001');
-      if (!m[2]) return send(200, thread(c.short_id));
+      if (!m[2]) {
+        const t = thread(c.short_id);
+        return send(200, { ...t, messages: t.messages.map((x) => (x.status === 'visible' || MODERATOR && me ? x : { ...x, body: null, mentions: [], case_mentions: [], reactions: [] })) });
+      }
       if (!me) return error(401, 'TWR-DSC-012');
       const b = await readBody(req);
-      if (!b.body?.trim() || b.body.length > 4000 || !(b.kind in { question: 1, refutes: 1, supports: 1, method_objection: 1, correction_request: 1, comment: 1 })) return error(422, 'TWR-DSC-001');
+      if (m[2] === '/closure') {
+        if (!MODERATOR) return error(403, 'TWR-AUTH-005');
+        if (b.closed) CLOSURES[c.short_id] = { reason: b.reason ?? null }; else delete CLOSURES[c.short_id];
+        return send(200, { closed: !!b.closed, until: null, reason: b.reason ?? null });
+      }
+      if (CLOSURES[c.short_id] && !MODERATOR) return error(409, 'TWR-DSC-003');
+      if (!b.body?.trim() || b.body.length > 4000 || !/^[a-z]{2}$/.test(b.lang ?? '') || Object.keys(b).some((k) => !['body', 'lang', 'parent_id', 'ai_assisted'].includes(k))) return error(422, 'TWR-DSC-001');
       const list = (MESSAGES[c.short_id] ??= []);
       const root = b.parent_id ? list.find((x) => x.id === b.parent_id) : null;
-      const created = msg(50 + list.length, { ...b, parent_id: root ? (root.parent_id ?? root.id) : null, source_url: b.source_url ?? null, author_id: ME.id, author_name: ME.display_name,
-        response: ['method_objection', 'correction_request'].includes(b.kind) ? 'pending' : null, created_at: new Date().toISOString() });
+      if (b.parent_id && (!root || root.status !== 'visible')) return error(422, 'TWR-DSC-005');
+      const people = [...b.body.matchAll(/<@(\d+)>/g)].map((x) => x[1]).filter((x) => list.some((y) => y.author_id === x) || x === ME.id);
+      const cases = [...b.body.matchAll(/<#([0-9a-f]{6,8})>/gi)].map((x) => x[1].toLowerCase()).filter((x) => CASES.some((y) => y.short_id === x));
+      const created = msg(50 + list.length, { body: b.body, lang: b.lang, ai_assisted: !!b.ai_assisted, parent_id: root ? (root.parent_id ?? root.id) : null,
+        author_id: ME.id, author_name: ME.display_name, mentions: [...new Set(people)], case_mentions: [...new Set(cases)], created_at: new Date().toISOString() });
       list.push(created);
-      return send(201, { id: created.id, kind: created.kind, created_at: created.created_at, response: created.response, post_author: false, team: false });
+      return send(201, { id: created.id, parent_id: created.parent_id, mentions: created.mentions, case_mentions: created.case_mentions, created_at: created.created_at });
     }
-    m = p.match(/^\/v1\/discussion\/messages\/([^/]+)\/reports$/);
-    if (m && post) return me ? send(201, { id: 'r1' }) : error(401, 'TWR-DSC-012');
+    m = p.match(/^\/v1\/discussion\/messages\/([^/]+)\/reactions\/([^/]+)$/);
+    if (m) {
+      if (!me) return error(401, 'TWR-DSC-012');
+      const x = findMessage(m[1]), emoji = decodeURIComponent(m[2]);
+      if (!x || x.status !== 'visible') return error(404, 'TWR-DSC-002');
+      const r = x.reactions.find((y) => y.emoji === emoji);
+      if (req.method === 'PUT' && !r?.mine) {
+        if (r) { r.count += 1; r.mine = true; } else if (x.reactions.length >= 20) return error(409, 'TWR-DSC-014'); else x.reactions.push({ emoji, count: 1, mine: true });
+      } else if (req.method === 'DELETE' && r?.mine) {
+        r.count -= 1; r.mine = false;
+        x.reactions = x.reactions.filter((y) => y.count > 0);
+      }
+      return send(200, x.reactions);
+    }
+    m = p.match(/^\/v1\/discussion\/messages\/([^/]+)\/(hide|restore)$/);
+    if (m && post) {
+      if (!me) return error(401, 'TWR-DSC-012');
+      if (!MODERATOR) return error(403, 'TWR-AUTH-005');
+      const x = findMessage(m[1]);
+      if (!x) return error(404, 'TWR-DSC-002');
+      const b = await readBody(req);
+      x.status = m[2] === 'hide' ? 'hidden' : 'visible'; x.moderation_reason = m[2] === 'hide' ? b.reason : null;
+      return send(200, { id: x.id, status: x.status, moderation_reason: x.moderation_reason });
+    }
 
     m = p.match(/^\/v1\/cases\/([^/]+)\/details$/);
     if (m) {

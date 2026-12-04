@@ -119,19 +119,23 @@ triées par compte décroissant, catégories à 0 absentes.
 Règles complètes : `docs/discussions.md` du dépôt `seat12a/tower`. Sur le site : section « Discussion » de la page d'un
 fact-check (`src/components/fc/Discussion.tsx`).
 
-- `GET /v1/cases/{case_id}/discussion?limit=200` : public pour un case publié. `{case, slow_mode_s, closed,
-  closed_until, reason, summary: {pending, handled}, messages}`. Message : `id`, `parent_id`, `kind`, `body` (`null`
-  si masqué), `lang`, `source_url`, `ai_assisted`, `author_id`, `author_name`, `post_author`, `team`, `status`
-  (`visible` ou masqué), `moderation_reason` (motif public), `response` (`pending`, `accepted`, `rejected`, pour les
-  objections de méthode et les demandes de correction), `response_text`, `responded_at`, `evidence_id` (versé au
-  case), `created_at`. Ordre chronologique, un seul niveau de réponses.
-- `POST …/discussion/messages` (connecté, `discussions:post`, quota `discussions.post`, 50 par jour par défaut) :
-  `{kind, body (≤ 4 000), lang (2 lettres), source_url?, parent_id?, ai_assisted?}`. `kind` : `question`, `refutes`,
-  `supports`, `method_objection`, `correction_request`, `comment`. Fil fermé : seules les demandes de correction
-  passent. Mode lent : `429 TWR-DSC-004` avec `details.retry_after_s`.
-- `POST /v1/discussion/messages/{id}/reports` (connecté) : `{reason: attack | off_topic | spam | camp_call | other,
-  note?}`, une fois par personne, jamais son propre message.
-- Réservé à l'équipe (pas sur le site) : masquer, rétablir, répondre, verser, traiter les signalements, réglages.
+Simplifiée le 2026-12-04 (décision de Jules) : messages simples en Markdown, réponses, réactions, modération,
+fermeture. Plus de types, de signalements, de réponses de l'équipe ni de mode lent. Référence exacte des champs :
+`docs/tower/api-reference.md` (tag `discussions`).
+
+- `GET /v1/cases/{case_id}/discussion?after&limit=200` : public pour un case publié. `{case, closed, closed_until,
+  reason, messages}`. Message : `id`, `parent_id`, `body` (Markdown, `null` si masqué sauf pour la modération),
+  `lang`, `ai_assisted`, `author_id`, `author_name`, `mentions` (ids de compte), `case_mentions` (ids courts),
+  `status` (`visible` ou `hidden`), `moderation_reason` (motif public), `reactions: [{emoji, count, mine}]`,
+  `created_at`. Ordre chronologique, un seul niveau de réponses.
+- `POST …/discussion/messages` (connecté, `discussions:post`, quota `discussions.post`) : `{body (≤ 4 000), lang
+  (2 lettres), parent_id?, ai_assisted?}` → `201 {id, parent_id, mentions, case_mentions, created_at}`. Tout autre
+  champ est refusé (422). Fil fermé : `409 TWR-DSC-003`, sauf pour la modération.
+- Mentions dans le texte : `<@id_du_compte>` et `<#id_court>` ; Tower ne garde que celles qui existent.
+- `PUT` / `DELETE /v1/discussion/messages/{id}/reactions/{emoji}` (connecté ; emoji encodé dans l'URL, un emoji ou
+  `:code:`) → liste des réactions. 20 emojis différents au plus par message (`TWR-DSC-014`).
+- Modération (`discussions:moderate`) : `POST /v1/discussion/messages/{id}/hide` `{reason}`, `POST …/restore`,
+  `PUT /v1/cases/{case_id}/discussion/closure` `{closed, until?, reason?}`.
 
 ### 3.6 Corrections et verdict de l'instruction
 
@@ -219,7 +223,7 @@ vérifier » demande un nouveau développement dans Tower), et toutes les routes
 |---|---|---|
 | Liste et recherche | `search` + `stats` (mêmes filtres) | `/fact-checks` |
 | Page d'un fact-check | `details?lang=fr` + embed depuis `url` | `/fact-checks/{short_id}` |
-| Discussion d'un fact-check | `discussion` (serveur), écriture et signalement (navigateur) | `/fact-checks/{short_id}` |
+| Discussion d'un fact-check | `discussion` (serveur), écriture, réactions et modération (navigateur) | `/fact-checks/{short_id}` |
 | Corrections publiées | `corrections` ; `verdict` pour la mention sur le fact-check | `/corrections` |
 | Demander une vérification | `factcheck/status`, `POST /v1/cases` | `/demander` |
 | Connexion, compte | §3.7 | `/connexion`, `/compte` |

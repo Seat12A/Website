@@ -44,6 +44,11 @@ import replySvg from '@material-symbols/svg-400/rounded/reply.svg?raw';
 import keyboardArrowUp from '@material-symbols/svg-400/rounded/keyboard_arrow_up.svg?raw';
 import progressActivity from '@material-symbols/svg-400/rounded/progress_activity.svg?raw';
 import scheduleSvg from '@material-symbols/svg-400/rounded/schedule.svg?raw';
+import addReactionSvg from '@material-symbols/svg-400/rounded/add_reaction.svg?raw';
+import visibilitySvg from '@material-symbols/svg-400/rounded/visibility.svg?raw';
+import visibilityOffSvg from '@material-symbols/svg-400/rounded/visibility_off.svg?raw';
+import lockSvg from '@material-symbols/svg-400/rounded/lock.svg?raw';
+import lockOpenSvg from '@material-symbols/svg-400/rounded/lock_open.svg?raw';
 
 export type Icon = (props: React.ComponentProps<'svg'>) => React.JSX.Element;
 
@@ -99,3 +104,8 @@ export const ReplyIcon = make(replySvg, 'ReplyIcon');
 export const ScheduleIcon = make(scheduleSvg, 'ScheduleIcon');
 export const ChevronUpIcon = make(keyboardArrowUp, 'ChevronUpIcon');
 export const SpinnerIcon = make(progressActivity, 'SpinnerIcon');
+export const AddReactionIcon = make(addReactionSvg, 'AddReactionIcon');
+export const VisibilityIcon = make(visibilitySvg, 'VisibilityIcon');
+export const VisibilityOffIcon = make(visibilityOffSvg, 'VisibilityOffIcon');
+export const LockIcon = make(lockSvg, 'LockIcon');
+export const LockOpenIcon = make(lockOpenSvg, 'LockOpenIcon');

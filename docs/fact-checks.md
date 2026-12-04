@@ -133,16 +133,27 @@ visiteurs. Pas besoin de `npm run build` avant.
 
 ## La discussion
 
-`src/components/fc/Discussion.tsx`, en bas de la colonne de gauche d'un fact-check (`#discussion`). Composants
-shadcn/ui officiels, demandés par Jules : **`Message` et `Bubble`** pour chaque message (avatar à initiales, en-tête
-avec le nom, les marques « Équipe Seat 12A » et « Auteur du post », le type et la date ; bulle grise ; bulle teintée
-pour la réponse de l'équipe ; bulle à contour pour un message masqué), **`Tabs`** (variante `line`) pour filtrer par
-type (pas les chips de la liste : refusées ici par Jules), **`Select`** pour le type et la langue, **`Field`**,
-**`Checkbox`** (« préparé avec une IA »), **`Dialog` + `RadioGroup`** pour signaler, **`Spinner`** pendant l'envoi.
+`src/components/fc/Discussion.tsx`, en bas de la colonne de gauche d'un fact-check (`#discussion`), sur l'API
+simplifiée de Tower (2026-12-04). Composants shadcn/ui officiels : **`Message` et `Bubble`** pour chaque message
+(avatar à initiales, nom, « Vous », date ; bulle grise ; bulle à contour pour un message masqué), **`Popover`** pour la
+palette de réactions, **`Dialog`** pour les motifs de modération, **`Select`** pour la langue, **`Field`**,
+**`Checkbox`** (« préparé avec une IA »), **`Spinner`** pendant l'envoi.
 
-Le texte d'introduction explique la règle de Tower (la discussion nourrit la vérification sans la décider, pas de
-votes). Un visiteur voit « Se connecter pour participer ». Une réponse à une réponse s'attache au message de départ
-(règle de Tower). Les erreurs de Tower sont traduites dans `labels.js` (`ERRORS`).
+- **Texte** : `src/components/fc/MessageBody.tsx` rend le Markdown (`react-markdown` + `remark-gfm`, sans HTML brut,
+  liens externes http(s) seulement en `nofollow ugc`, pas d'images, titres ramenés à du gras). Les mentions
+  `<@id>` deviennent une pastille au nom de la personne, `<#id>` un lien vers le fact-check, seulement si Tower les a
+  gardées (`mentions`, `case_mentions`).
+- **Saisie** : `@` propose les participants du fil et insère `<@id>` ; `#` cherche les vérifications
+  (`/v1/cases/search`) et insère `<#id>`. Flèches, Entrée ou Tab, Échap.
+- **Réactions** : pastilles cliquables (ajout ou retrait), celle de la personne en surbrillance ; « Réagir » ouvre la
+  palette. Elles ne changent pas l'ordre du fil.
+- **Modération** (`discussions:moderate`) : Masquer (motif public obligatoire) et Rétablir sur chaque message ;
+  Fermer ou Rouvrir la discussion (motif facultatif). Discussion fermée : encadré pour tous, saisie masquée sauf pour
+  la modération.
+
+Un visiteur voit « Se connecter pour participer ». Une réponse à une réponse s'attache au message de départ (règle de
+Tower). Les erreurs de Tower sont traduites dans `labels.js` (`ERRORS`). Doublure : `tools/tower-mock.js`
+(`MOCK_MODERATOR=1` donne `discussions:moderate`) ; parcours complet : `node tools/participation.js`.
 
 ## Pas encore fait
 
