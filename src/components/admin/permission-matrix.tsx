@@ -26,13 +26,19 @@ export interface PermissionMatrixProps {
   ownerAll?: boolean
   disabledReason?: (permission: string) => string | null
   readOnly?: boolean
+  /** show only these groups (keys of PERMISSION_GROUPS); all by default */
+  groups?: string[]
+  /** show only the permissions this accepts (e.g. the modified ones) */
+  filter?: (permission: string) => boolean
 }
 
-export function PermissionMatrix({ mode, value, onChange, inherited = {}, ownerAll = false, disabledReason, readOnly = false }: PermissionMatrixProps) {
+export function PermissionMatrix({ mode, value, onChange, inherited = {}, ownerAll = false, disabledReason, readOnly = false, groups, filter }: PermissionMatrixProps) {
   const { t, locale } = useI18n()
   return (
     <div className="flex flex-col gap-6">
-      {PERMISSION_GROUPS.map((group) => {
+      {PERMISSION_GROUPS.filter((g) => !groups || groups.includes(g.key)).map((group) => {
+        const rows = filter ? group.permissions.filter(filter) : group.permissions
+        if (rows.length === 0) return null
         const granted = group.permissions.filter((p) => mode === "binary" ? value[p] === "allow" : effective(p, value[p] ?? null, inherited[p], ownerAll)).length
         return (
           <section key={group.key} className="flex flex-col gap-1" aria-labelledby={`pm-${group.key}`}>
@@ -41,7 +47,7 @@ export function PermissionMatrix({ mode, value, onChange, inherited = {}, ownerA
               <span className="text-xs text-muted-foreground tabular-nums">{t("admin.matrix.count", { granted, total: group.permissions.length })}</span>
             </div>
             <ItemGroup className="gap-0">
-              {group.permissions.map((p) => {
+              {rows.map((p) => {
                 const state = value[p] ?? null
                 const reason = readOnly ? null : disabledReason?.(p) ?? null
                 const locked = readOnly || !!reason
@@ -103,3 +109,21 @@ export function effective(_p: string, state: PermState, roles: string[] | undefi
   if (state === "deny") return false
   return state === "allow" || (roles?.length ?? 0) > 0
 }
+
+/* Small selector of permission groups (one group at a time, never all the permissions at once). */
+export function PermissionGroupPicker({ value, onChange, counts }: { value: string; onChange: (key: string) => void; counts?: Record<string, number> }) {
+  const { t, locale } = useI18n()
+  return (
+    <ToggleGroup type="single" variant="outline" size="sm" spacing={1} value={value} onValueChange={(v) => v && onChange(v)} className="flex-wrap justify-start" aria-label={t("admin.matrix.groups")}>
+      {PERMISSION_GROUPS.map((g) => (
+        <ToggleGroupItem key={g.key} value={g.key} className="min-h-11 sm:min-h-8">
+          {valueLabel(t, locale, "permissionGroups", g.key)}
+          {counts && <span className="text-xs text-muted-foreground tabular-nums">{counts[g.key] ?? 0}</span>}
+        </ToggleGroupItem>
+      ))}
+    </ToggleGroup>
+  )
+}
+
+export const groupCount = (value: Record<string, PermState>, want: (s: PermState) => boolean) =>
+  Object.fromEntries(PERMISSION_GROUPS.map((g) => [g.key, g.permissions.filter((p) => want(value[p] ?? null)).length]))

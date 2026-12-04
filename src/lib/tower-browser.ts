@@ -5,7 +5,7 @@
  * credentials, and an `Origin` check on every write): https://seat12a.org, not the Vercel preview domains.
  *
  * Public reads stay on the server (src/lib/tower.js) so that pages render without JavaScript and are cached.
- * The API address comes from <meta name="tower-api"> (layouts/Page.astro), the same as the server's TOWER_API_URL.
+ * The API address comes from <meta name="tower-api"> (layouts/App.astro), the same as the server's TOWER_API_URL.
  */
 
 export class TowerError extends Error {

@@ -206,6 +206,19 @@ complété au passage en bêta puis le 25/11/2026 (textes, illustrations, bouton
   de la liste pour filtrer la discussion (onglets `Tabs` à la place). Les composants ajoutés par le CLI importent
   lucide : remplacé par Material Symbols (`icons.tsx`), et leurs textes anglais traduits (« Fermer », « Chargement »).
 
+## La refonte de décembre 2026 (application avec barre latérale)
+
+- **Demande de Jules (04/12/2026)** : style Linear ; shadcn/ui à la lettre (on revient aux composants officiels et à
+  lucide, l'icône Material est abandonnée) ; plus d'en-tête sauf sur l'accueil, une barre latérale (sidebar-07) ;
+  paramètres en sidebar-13 ; tous les textes en clés i18n, langue automatique ; clair/sombre automatique, réglable
+  connecté ; même interface pour tout le monde, les pages réservées sont invisibles sans la permission ; toutes les
+  fonctionnalités de Tower, y compris celles de l'équipe. Détails : `docs/refonte.md`.
+- **Fact-checks** : un quart de l'écran à gauche pour la liste, la vérification à droite, d'où l'on peut tout faire.
+- **Refusé** (première version de la refonte) : un détail qui empile tout dans une colonne qui défile (« avoir plein
+  d'informations juste en défilant c'est horrible ; fais que tout soit classé sous quelque chose »). Règle : une vue
+  d'ensemble à l'arrivée, puis onglets / sous-onglets, un sujet à la fois.
+- Les préférences (langue, thème) vivent dans un cookie du navigateur : Tower n'en stocke aucune.
+
 ## Points à valider avec Jules ou l'équipe
 
 - Les textes qui décrivent le fonctionnement de Tower (voir `textes.md`) : notamment « un humain relit chaque note »
