@@ -13,7 +13,7 @@
     "noneTitle": "No fact-check yet",
     "noneDescription": "Fact-checks appear here as soon as they are published.",
     "loadMore": "Load more",
-    "searchPlaceholder": "Search a claim",
+    "searchPlaceholder": "Search",
     "searchLabel": "Search a claim or paste an X link",
     "clearSearch": "Clear the search",
     "filters": "Filters",
@@ -109,5 +109,34 @@
     "verdictStatus": "Verdict state",
     "version": "Version",
     "discord": "Discord thread"
+  },
+  "post": {
+    "metaTitle": "A post · Seat 12A",
+    "metaDescription": "Has this post been checked by Seat 12A?",
+    "title": "A post",
+    "verified": {
+      "one": "This post contains {count} checked claim.",
+      "other": "This post contains {count} checked claims."
+    },
+    "inProgress": "A fact-check of this post is under way.",
+    "older": "This post has a published fact-check, with no verdict in force.",
+    "unverified": "This post has not (yet) been checked by Seat 12A.",
+    "unknown": "This link is not recognised.",
+    "failed": "The fact-check of this post is not available right now.",
+    "failedBody": "The service that provides the fact-checks is not answering. Try again in a few minutes.",
+    "inProgressBody": "It will be published here if it succeeds. You can add your request: the number of requests is one of the criteria that order the team’s queue.",
+    "olderBody": "Its verdict may have expired or been replaced: the fact-check page says which.",
+    "unverifiedBody": "Only verdicts in force are shown: an old or replaced fact-check does not appear here. You can request a fact-check, or search the claim with a few words.",
+    "unknownBody": "Paste the full link of an X post, like https://x.com/account/status/1234…",
+    "request": "Request a fact-check",
+    "addRequest": "Add my request",
+    "seeFactCheck": "See the fact-check",
+    "searchLabel": "Search a claim or paste another X link",
+    "search": "Search",
+    "claimTitle": "Checked claim",
+    "inheritedBand": "The same figure has already been checked in another post.",
+    "inheritedSame": "The same claim has already been checked in another post.",
+    "seeOrigin": "See the original post",
+    "postTitle": "The post"
   }
 }

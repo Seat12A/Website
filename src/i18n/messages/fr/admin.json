@@ -2,7 +2,7 @@
   "loadFailed": "Impossible de charger les données",
   "secure": {
     "title": "Session sécurisée requise",
-    "description": "Vos permissions pour cette page sont en veille : elles ne s’activent que dans une session sécurisée. Vous pouvez consulter, mais pas modifier, tant qu’elle n’est pas ouverte.",
+    "description": "Vos permissions pour cette page sont en veille : elles ne s’activent que dans une session sécurisée.",
     "open": "Ouvrir une session sécurisée"
   },
   "gate": {
@@ -358,5 +358,14 @@
       "error": "Erreur",
       "critical": "Critique"
     }
+  },
+  "quotaNames": {
+    "cases_create": "Demandes de vérification",
+    "discussions_post": "Messages dans les discussions",
+    "contributions_submit": "Éléments de preuve proposés",
+    "factcheck_ai_request": "Enquêtes automatiques demandées",
+    "mcp_calls": "Appels depuis un assistant (MCP)",
+    "citations_check": "Vérifications de citations",
+    "signups_ip": "Inscriptions par réseau"
   }
 }

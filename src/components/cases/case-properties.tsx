@@ -2,6 +2,7 @@
 import * as React from "react"
 import { Badge } from "@/components/ui/badge"
 import { VerdictBadge } from "@/components/cases/verdict-badge"
+import { hasKey } from "@/i18n/index"
 import { useI18n } from "@/i18n/react"
 import { jurisdictionName, languageName, valueLabel } from "@/lib/format"
 import type { CaseDetails } from "./types"
@@ -56,7 +57,7 @@ export function CaseProperties({ d, staff }: { d: CaseDetails; staff: boolean })
           {i?.opened_by && <Row label={t("cases.props.openedBy")}>{i.opened_by}</Row>}
           {i?.confidence != null && <Row label={t("cases.props.confidence")}><span className="tabular-nums">{Math.round(i.confidence * 100)} %</span></Row>}
           {i?.level && <Row label={t("cases.props.level")}>{i.level}</Row>}
-          {i?.verdict_status && <Row label={t("cases.props.verdictStatus")}>{valueLabel(t, locale, "verdictState", i.verdict_status)}</Row>}
+          {i?.verdict_status && <Row label={t("cases.props.verdictStatus")}>{valueLabel(t, locale, hasKey(locale, `values.verdictState.${i.verdict_status}`) ? "verdictState" : "caseStatus", i.verdict_status)}</Row>}
           {i && <Row label={t("cases.props.version")}><span className="tabular-nums">{i.version}</span></Row>}
           {i?.discord_thread_id && <Row label={t("cases.props.discord")}><span className="font-mono text-xs">{i.discord_thread_id}</span></Row>}
         </>

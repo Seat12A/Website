@@ -151,7 +151,7 @@ export function BadgeSheet({ account, onClose, onChanged }: { account: AccountRe
               {b.status !== "blocked" && <Button onClick={() => setEditing(true)}><PencilIcon data-icon="inline-start" />{b.status === "revoked" ? t("sources.badges.grantAgain") : t("common.edit")}</Button>}
               {b.status === "blocked" && <Button onClick={() => setAction("unblock")}><UndoIcon data-icon="inline-start" />{t("sources.badges.unblock")}</Button>}
               {b.status === "active" && <Button variant="outline" onClick={() => setAction("revoke")}><ShieldOffIcon data-icon="inline-start" />{t("sources.badges.revoke")}</Button>}
-              {b.status !== "blocked" && <Button variant="outline" className="sm:ml-auto" onClick={() => setAction("block")}><BanIcon data-icon="inline-start" />{t("sources.badges.block")}</Button>}
+              {b.status !== "blocked" && <Button variant="outline" onClick={() => setAction("block")}><BanIcon data-icon="inline-start" />{t("sources.badges.block")}</Button>}
             </SheetFooter>
           )}
         </SheetContent>

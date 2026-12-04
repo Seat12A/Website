@@ -8,7 +8,7 @@
  *   node tools/captures.js 0 0.2 0.55 1                # chosen points (0 = on the ground, 1 = arrival)
  *   LARGEUR=390 HAUTEUR=844 node tools/captures.js 0 0.55   # phone size
  *   PORT=4406 MOBILE=1 DPR=3 LARGEUR=390 HAUTEUR=844 node tools/captures.js 0 0.55   # real phone emulation (touch, DPR 3)
- *   LANGUE=en, PREFIXE=avant- (file name prefix), SOMBRE is not needed (the home page is always dark)
+ *   LANGUE=en, PREFIXE=avant- (file name prefix), REDUIT=1 (reduced motion: frozen clock, for pixel comparisons), SOMBRE is not needed (the home page is always dark)
  *
  * Images go to tools/captures/ (ignored by git). WebGL runs on SwiftShader (software): slow but faithful.
  */
@@ -52,6 +52,7 @@ const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable
 const mobile = process.env.MOBILE === '1';
 const context = await browser.newContext({
   viewport: { width, height }, deviceScaleFactor: Number(process.env.DPR || 1),
+  ...(process.env.REDUIT === '1' ? { reducedMotion: 'reduce' } : {}),   /* fixed time: two runs can be compared pixel by pixel */
   ...(mobile ? { isMobile: true, hasTouch: true } : {}),
 });
 if (process.env.LANGUE) await context.addCookies([{ name: 's12a_lang', value: process.env.LANGUE, url: base }]);

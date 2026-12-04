@@ -214,10 +214,10 @@ function Loaded(p: Props & { d: CaseDetails }) {
 
   const tabs = (
     <TabsList variant="line" className="h-10 w-full justify-start gap-1 overflow-x-auto rounded-none border-b bg-background p-0">
-      <TabsTrigger value="verification">{t("cases.detail.tabs.verification")}</TabsTrigger>
-      <TabsTrigger value="discussion">{t("cases.detail.tabs.discussion")}{count > 0 && <Badge variant="secondary" className="tabular-nums">{count}</Badge>}</TabsTrigger>
-      {staff && <TabsTrigger value="instruction">{t("cases.detail.tabs.instruction")}</TabsTrigger>}
-      {staff && <TabsTrigger value="history">{t("cases.detail.tabs.history")}</TabsTrigger>}
+      <TabsTrigger value="verification" className="flex-none px-3">{t("cases.detail.tabs.verification")}</TabsTrigger>
+      <TabsTrigger value="discussion" className="flex-none px-3">{t("cases.detail.tabs.discussion")}{count > 0 && <Badge variant="secondary" className="tabular-nums">{count}</Badge>}</TabsTrigger>
+      {staff && <TabsTrigger value="instruction" className="flex-none px-3">{t("cases.detail.tabs.instruction")}</TabsTrigger>}
+      {staff && <TabsTrigger value="history" className="flex-none px-3">{t("cases.detail.tabs.history")}</TabsTrigger>}
     </TabsList>
   )
 
@@ -271,7 +271,7 @@ function Loaded(p: Props & { d: CaseDetails }) {
             <div className="mx-auto w-full max-w-180 px-4 py-6 md:px-6 @3xl:px-8">
               <TabsContent value="verification"><CaseVerification d={d} info={info} staff={staff} /></TabsContent>
               <TabsContent value="discussion">
-                <Discussion caseId={d.short_id} state={discussion} className="h-[calc(100dvh-10.5rem)] min-h-96" />
+                <Discussion caseId={d.short_id} state={discussion} className="h-[calc(100dvh-12.75rem)] min-h-96" />
               </TabsContent>
               {staff && <TabsContent value="instruction"><InstructionTab caseId={d.short_id} onChanged={onChanged} /></TabsContent>}
               {staff && <TabsContent value="history"><HistoryTab caseId={d.short_id} /></TabsContent>}

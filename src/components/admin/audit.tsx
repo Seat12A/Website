@@ -26,7 +26,7 @@ export function AuditTable({ items, onSelect, compact = false }: { items: AuditE
   const { t, f } = useI18n()
   return (
     <Table>
-      <TableHeader className="sticky top-0 z-10 bg-background">
+      <TableHeader>
         <TableRow className="hover:bg-transparent">
           <TableHead>{t("admin.audit.columns.when")}</TableHead>
           <TableHead>{t("admin.audit.columns.action")}</TableHead>

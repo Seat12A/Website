@@ -33,7 +33,7 @@ export function InstructionTab({ caseId, onChanged }: { caseId: string; onChange
   }
   return (
     <div className="flex flex-col gap-4">
-      {error && <LoadError error={error} onRetry={reload} />}
+      {error ? <LoadError error={error} onRetry={reload} /> : null}
       <Sections>
         <FramingSection ctx={ctx} />
         <EvidenceSection ctx={ctx} />

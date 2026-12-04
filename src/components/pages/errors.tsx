@@ -84,7 +84,7 @@ function ErrorList() {
         ) : (
           <div className="rounded-2xl border">
             <Table>
-              <TableHeader className="sticky top-0 z-10 bg-background">
+              <TableHeader>
                 <TableRow className="hover:bg-transparent">
                   <TableHead>{t("admin.errors.columns.error")}</TableHead>
                   <TableHead>{t("admin.errors.columns.severity")}</TableHead>

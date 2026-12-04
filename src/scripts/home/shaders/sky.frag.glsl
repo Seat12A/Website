@@ -413,7 +413,7 @@ void main(){
         float wS = max(1. - smoothstep(.05, .32, sy), smoothstep(30000., 60000., zr));
         float dens = dP, lit0 = lP;
         if (wS > 0.) {
-          vec2 sq = vec2(sx * kx * 2.4 + uTravel / 7000. + uTime * .022, sy * 6.5 + uH / 900.);
+          vec2 sq = vec2(sx * kx * kx * 2.4 + uTravel / 7000. + uTime * .022, sy * 6.5 + uH / 900.);
           vec2 sv = vec2(fbm3(sq * .7 + 4.), fbm3(sq * .7 + 9.1));
           float dS = fbm(sq + sv * 1.1) + (.12 - sy) * .5, lS = fbm(sq + vec2(tl.x * 3., .35) + sv * 1.1) + (.12 - sy - .05) * .5;
           dens = mix(dP, dS, wS); lit0 = mix(lP, lS, wS);
@@ -429,6 +429,9 @@ void main(){
           float sunNear = uSun.z > 0. ? exp(-d * d / (uSun.z * uSun.z * 40.)) : 0.;          /* near the sun, clouds brighten and thin out */
           ct += sunNear * .3; a *= 1. - sunNear * .55;
           a *= smoothstep(Hc - 8., Hc - 320., uH);                                       /* it fades while we enter it */
+          /* the layer ends at the horizon (this branch is sy > 0): on a phone, where it would otherwise stop dead along a
+             straight line across the screen, it thins out over the last cells above the horizon */
+          if (uZoom > 1.001) a *= smoothstep(0., .07, sy);
           T = mix(T, ct, a * (1. - far * .3) * (1. - calm * .85));
         }
       }
@@ -449,11 +452,14 @@ void main(){
         float haze = clamp(1. - exp(-z / 13000.) + uH / 3000. * .15, 0., 1.);
         T = mix(T, mix(G(.66), uBot - .16, smoothstep(.6, .99, haze) * .7), haze);  /* far away, the ground melts into the horizon */
         if (haze > .85) emit = 0.;
+        /* the ground is only drawn up to z = 90 km, beyond it comes the bare sky: a hard, straight step across the screen where the
+           two tones differ. On a phone (uZoom > 1) the ground melts into the sky's horizon tone before that limit. */
+        if (uZoom > 1.001) T = mix(T, uBot, smoothstep(30000., 90000., z));
       }
     }
     /* right at the horizon: a bank of haze and distant low clouds, so that no empty band shows */
     if (abs(sy) < .09) {
-      vec2 mq = vec2(sx * kx * 2.6 + uFlightX * .12 + uTime * .006, sy * 16.);
+      vec2 mq = vec2(sx * kx * kx * 2.6 + uFlightX * .12 + uTime * .006, sy * 16.);
       float md = fbm(mq + vec2(fbm3(mq * .7 + 3.), 0.) * .8) - .42 - abs(sy - .012) * 7.;
       if (md > -.04) {
         float lit = clamp((md - (fbm(mq + vec2(.25, .4)) - .42 - abs(sy + .013) * 7.)) * 4. + .5, 0., 1.);

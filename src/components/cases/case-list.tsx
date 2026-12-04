@@ -181,9 +181,9 @@ function FilterMenu({ filters, onFilters, onClear }: { filters: Filters; onFilte
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm" aria-label={t("cases.list.filters")} className="shrink-0">
+        <Button variant="outline" size="sm" className="shrink-0">
           <ListFilterIcon data-icon="inline-start" />
-          {count > 0 ? <span className="tabular-nums">{count}</span> : <span className="max-sm:sr-only">{t("common.filter")}</span>}
+          {count > 0 ? <span className="tabular-nums">{count}</span> : <span className="sr-only">{t("common.filter")}</span>}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">

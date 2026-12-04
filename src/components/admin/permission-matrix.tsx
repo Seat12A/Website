@@ -58,7 +58,7 @@ export function PermissionMatrix({ mode, value, onChange, inherited = {}, ownerA
                   </ToggleGroup>
                 )
                 return (
-                  <Item key={p} size="xs" className="border-b border-border/60 rounded-none last:border-b-0 sm:flex-nowrap">
+                  <Item key={p} size="xs" className="rounded-none border-0 border-b border-border/60 last:border-b-0 sm:flex-nowrap">
                     <ItemContent>
                       <ItemTitle className="flex-wrap">
                         {t(`permissions.${p}.label`)}

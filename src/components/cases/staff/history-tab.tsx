@@ -22,7 +22,7 @@ export function HistoryTab({ caseId }: { caseId: string }) {
   const status = (s: string) => <Badge variant="outline">{valueLabel(t, locale, "caseStatus", s)}</Badge>
   return (
     <div className="flex flex-col gap-4">
-      {history.error && <LoadError error={history.error} onRetry={history.reload} />}
+      {history.error ? <LoadError error={history.error} onRetry={history.reload} /> : null}
       <ol className="flex flex-col">
         {events.map((e, i) => {
           const moved = e.from_status !== null && e.from_status !== e.to_status

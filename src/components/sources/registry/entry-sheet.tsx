@@ -137,7 +137,7 @@ export function EntrySheet({ entry, onClose, canWrite, extraTiers, onChange }: {
                     {seeding ? <Spinner data-icon="inline-start" /> : <SproutIcon data-icon="inline-start" />}{t("sources.registry.seedControl")}
                   </Button>
                   {e.active && (
-                    <Button variant="outline" className="sm:ml-auto" onClick={() => setDeactivating(true)}>
+                    <Button variant="outline" onClick={() => setDeactivating(true)}>
                       <PowerOffIcon data-icon="inline-start" />{t("sources.registry.deactivate")}
                     </Button>
                   )}

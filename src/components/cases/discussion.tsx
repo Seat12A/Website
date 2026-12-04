@@ -151,7 +151,7 @@ export function Discussion({ caseId, state, className }: { caseId: string; state
                 const replies = repliesOf.get(m.id) ?? []
                 return (
                   <MessageScrollerItem key={m.id} messageId={m.id}>
-                    <div className="flex flex-col gap-4">
+                    <div className="flex flex-col gap-4 pb-3">
                       <MessageItem m={m} {...shared} onReply={m.status === "visible" ? () => setReplyTo(replyTo === m.id ? null : m.id) : undefined} />
                       {(replies.length > 0 || replyTo === m.id) && (
                         <div className="ml-4 flex flex-col gap-4 border-l pl-4 sm:ml-10">

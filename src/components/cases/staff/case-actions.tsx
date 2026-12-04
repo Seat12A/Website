@@ -239,7 +239,7 @@ function CorrectionSheet({ c, onClose, onDone }: { c: CaseOut; onClose: () => vo
           <SheetHeader><SheetTitle>{t("staff.actions.correct")}</SheetTitle><SheetDescription>{t("staff.actions.correctionDescription")}</SheetDescription></SheetHeader>
           <div className="flex flex-1 flex-col gap-6 px-4">
             {!published && !verdict.error && <p className="text-sm text-muted-foreground">{t("common.loading")}</p>}
-            {verdict.error && <p className="text-sm text-destructive">{t("staff.common.loadFailed")}</p>}
+            {verdict.error ? <p className="text-sm text-destructive">{t("staff.common.loadFailed")}</p> : null}
             <FieldGroup>
               <Field data-invalid={(touched && kindError) || undefined}>
                 <FieldLabel>{t("staff.actions.correctionKind")}</FieldLabel>

@@ -13,7 +13,7 @@
     "noneTitle": "Aucune vérification pour l’instant",
     "noneDescription": "Les vérifications apparaissent ici dès qu’elles sont publiées.",
     "loadMore": "Charger plus",
-    "searchPlaceholder": "Rechercher une affirmation",
+    "searchPlaceholder": "Rechercher",
     "searchLabel": "Rechercher une affirmation ou coller un lien X",
     "clearSearch": "Effacer la recherche",
     "filters": "Filtres",
@@ -109,5 +109,34 @@
     "verdictStatus": "État du verdict",
     "version": "Version",
     "discord": "Fil Discord"
+  },
+  "post": {
+    "metaTitle": "Un post · Seat 12A",
+    "metaDescription": "Ce post a-t-il été vérifié par Seat 12A ?",
+    "title": "Un post",
+    "verified": {
+      "one": "Ce post contient {count} affirmation vérifiée.",
+      "other": "Ce post contient {count} affirmations vérifiées."
+    },
+    "inProgress": "Une vérification de ce post est en cours.",
+    "older": "Ce post a une vérification publiée, sans verdict en vigueur.",
+    "unverified": "Ce post n’a pas (encore) été vérifié par Seat 12A.",
+    "unknown": "Ce lien n’est pas reconnu.",
+    "failed": "La vérification de ce post n’est pas disponible pour le moment.",
+    "failedBody": "Le service qui fournit les vérifications ne répond pas. Réessayez dans quelques minutes.",
+    "inProgressBody": "Elle sera publiée ici si elle aboutit. Vous pouvez ajouter votre demande : le nombre de demandes fait partie des critères qui ordonnent la file de l’équipe.",
+    "olderBody": "Son verdict a pu expirer ou être remplacé : la page de la vérification dit ce qu’il en est.",
+    "unverifiedBody": "Seuls les verdicts en vigueur sont affichés : une vérification ancienne ou remplacée n’apparaît pas ici. Vous pouvez demander une vérification, ou chercher l’affirmation avec quelques mots.",
+    "unknownBody": "Collez le lien complet d’un post X, du type https://x.com/compte/status/1234…",
+    "request": "Demander une vérification",
+    "addRequest": "Ajouter ma demande",
+    "seeFactCheck": "Voir la fact-check",
+    "searchLabel": "Chercher une affirmation ou coller un autre lien X",
+    "search": "Chercher",
+    "claimTitle": "Affirmation vérifiée",
+    "inheritedBand": "Le même chiffre a déjà été vérifié dans un autre post.",
+    "inheritedSame": "La même affirmation a déjà été vérifiée dans un autre post.",
+    "seeOrigin": "Voir le post d’origine",
+    "postTitle": "Le post"
   }
 }

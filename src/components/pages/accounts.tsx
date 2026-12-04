@@ -116,7 +116,7 @@ function AccountList() {
         ) : (
           <div className="rounded-2xl border">
             <Table>
-              <TableHeader className="sticky top-0 z-10 bg-background">
+              <TableHeader>
                 <TableRow className="hover:bg-transparent">
                   <TableHead>{t("admin.accounts.columns.account")}</TableHead>
                   <TableHead>{t("admin.accounts.columns.role")}</TableHead>

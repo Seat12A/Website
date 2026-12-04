@@ -73,7 +73,7 @@ function QueueTable({ load, offset, setOffset }: { load: ReturnType<typeof useLo
   }
   return (
     <div className="flex flex-col gap-4">
-      {load.error && <LoadError error={load.error} onRetry={load.reload} />}
+      {load.error ? <LoadError error={load.error} onRetry={load.reload} /> : null}
       <div className={FRAME}>
         <Table className="min-w-[44rem] tabular-nums">
           <TableHeader>
@@ -148,7 +148,7 @@ function Preparing({ load }: { load: ReturnType<typeof useLoad<InProgress>> }) {
   }
   return (
     <div className="flex flex-col gap-8">
-      {load.error && <LoadError error={load.error} onRetry={load.reload} />}
+      {load.error ? <LoadError error={load.error} onRetry={load.reload} /> : null}
       <section className="flex flex-col gap-3">
         <div><h2 className="text-base font-semibold">{t("staff.preparing.requests")}</h2><p className="text-sm text-muted-foreground">{t("staff.preparing.requestsHelp")}</p></div>
         {requests.length ? (

@@ -37,8 +37,9 @@ function UsageView() {
   if (usage.error) return <LoadError error={usage.error} onRetry={usage.reload} />
   if (!usage.data) return <PageSkeleton />
   const u = usage.data
-  const money = new Intl.NumberFormat(LOCALE_TAGS[locale], { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 4 })
-  const usd = (micros: number) => money.format(micros / 1_000_000)
+  const fmt = (max: number) => new Intl.NumberFormat(LOCALE_TAGS[locale], { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: max })
+  const [coarse, fine] = [fmt(2), fmt(4)]
+  const usd = (micros: number) => (micros >= 1_000_000 || micros === 0 ? coarse : fine).format(micros / 1_000_000)
   const tokens = (n: number) => t("admin.usage.tokens", { count: n })
 
   return (

@@ -2,7 +2,7 @@
   "loadFailed": "Could not load the data",
   "secure": {
     "title": "Secure session required",
-    "description": "Your permissions for this page are dormant: they only work in a secure session. You can look, but not change anything, until one is open.",
+    "description": "Your permissions for this page are dormant: they only work in a secure session.",
     "open": "Open a secure session"
   },
   "gate": {
@@ -358,5 +358,14 @@
       "error": "Error",
       "critical": "Critical"
     }
+  },
+  "quotaNames": {
+    "cases_create": "Fact-check requests",
+    "discussions_post": "Discussion messages",
+    "contributions_submit": "Evidence submitted",
+    "factcheck_ai_request": "Automatic investigations requested",
+    "mcp_calls": "Assistant calls (MCP)",
+    "citations_check": "Citation checks",
+    "signups_ip": "Sign-ups per network"
   }
 }

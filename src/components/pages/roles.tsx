@@ -26,7 +26,7 @@ import { Switch } from "@/components/ui/switch"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { useI18n } from "@/i18n/react"
-import { valueLabel } from "@/lib/format"
+import { hasKey } from "@/i18n/index"
 import { call } from "@/lib/tower-browser"
 
 export function RolesPage(props: PageProps) {
@@ -137,7 +137,7 @@ function RoleList() {
       </div>
       <div className="rounded-2xl border">
         <Table>
-          <TableHeader className="sticky top-0 z-10 bg-background">
+          <TableHeader>
             <TableRow className="hover:bg-transparent">
               <TableHead className="w-24"><span className="sr-only">{t("admin.roles.columns.order")}</span></TableHead>
               <TableHead>{t("admin.roles.columns.role")}</TableHead>
@@ -388,7 +388,7 @@ function RoleQuotas({ role, locked }: { role: Role; locked: boolean }) {
             {catalog.data.items.map((q) => (
               <Field key={q.quota} orientation="horizontal" data-disabled={locked || undefined} className="items-center">
                 <FieldContent>
-                  <FieldLabel htmlFor={`quota-${q.quota}`}>{valueLabel(t, locale, "quotas", q.quota)}</FieldLabel>
+                  <FieldLabel htmlFor={`quota-${q.quota}`}>{hasKey(locale, `admin.quotaNames.${q.quota.replace(".", "_")}`) ? t(`admin.quotaNames.${q.quota.replace(".", "_")}`) : q.quota}</FieldLabel>
                   <FieldDescription>{t("admin.quotas.default", { count: q.default_limit })}</FieldDescription>
                 </FieldContent>
                 <Input id={`quota-${q.quota}`} type="number" inputMode="numeric" min={0} max={1_000_000} className="w-28 tabular-nums" disabled={locked}
