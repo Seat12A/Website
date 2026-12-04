@@ -1,0 +1,362 @@
+{
+  "loadFailed": "Impossible de charger les données",
+  "secure": {
+    "title": "Session sécurisée requise",
+    "description": "Vos permissions pour cette page sont en veille : elles ne s’activent que dans une session sécurisée. Vous pouvez consulter, mais pas modifier, tant qu’elle n’est pas ouverte.",
+    "open": "Ouvrir une session sécurisée"
+  },
+  "gate": {
+    "visitor": "Cette page est réservée à l’équipe. Connectez-vous avec votre compte.",
+    "noAccess": "Votre compte n’a pas accès à cette page",
+    "noAccessHint": "Il faut la permission « {permission} ». Demandez-la à une personne qui gère les rôles."
+  },
+  "apiErrors": {
+    "TWR-ACC-001": "Ce compte n’existe pas.",
+    "TWR-ACC-002": "Les propriétaires ne peuvent pas être modifiés.",
+    "TWR-ACC-003": "Cette personne ou ce rôle est au même niveau que vous, ou au-dessus : vous ne pouvez pas le gérer.",
+    "TWR-ACC-004": "Ce rôle n’existe pas ou a été supprimé. Rechargez la page.",
+    "TWR-ACC-005": "Un rôle porte déjà ce nom. Choisissez-en un autre.",
+    "TWR-ACC-006": "Les rôles de base et Visiteurs ne peuvent être ni supprimés, ni déplacés, ni attribués. Seules leurs permissions se modifient.",
+    "TWR-ACC-008": "Un des filtres du journal n’est pas valide.",
+    "TWR-STF-006": "Vous ne pouvez accorder, refuser ou retirer que des permissions que vous détenez vous-même.",
+    "TWR-STF-007": "Une permission est inconnue ou ne peut pas être attribuée.",
+    "TWR-AUTH-021": "Cette action demande de confirmer avec votre clé de sécurité. Recommencez.",
+    "TWR-QTA-002": "Un nom de quota est inconnu ou une limite n’est pas valide (entier de 0 à 1 000 000)."
+  },
+  "matrix": {
+    "inherit": "Hérité",
+    "allow": "Accordé",
+    "deny": "Refusé",
+    "critical": "Critique",
+    "count": "{granted} sur {total}",
+    "escalation": "Vous ne détenez pas cette permission : vous ne pouvez ni la donner, ni la refuser, ni la retirer.",
+    "source": {
+      "owner": "Propriétaire : toutes les permissions",
+      "denied": "Refusée à cette personne, même si un rôle l’accorde",
+      "allowed": "Accordée à cette personne",
+      "roles": "Via {roles}",
+      "none": "Aucun rôle ne l’accorde"
+    }
+  },
+  "accounts": {
+    "metaTitle": "Comptes · Seat 12A",
+    "title": "Comptes",
+    "description": "Les personnes qui ont un compte, leur rôle le plus élevé et leur statut. Ouvrez un compte pour gérer ses rôles et ses permissions.",
+    "search": "Rechercher un nom ou un numéro",
+    "filterRole": "Filtrer par rôle",
+    "allRoles": "Tous les rôles",
+    "unnamed": "Compte",
+    "baseRole": "Rôle de base",
+    "more": "Charger la suite",
+    "emptyTitle": "Aucun compte ne correspond",
+    "emptyDescription": "Essayez un autre nom, ou retirez le filtre de rôle. La recherche porte sur les comptes déjà chargés.",
+    "columns": {
+      "account": "Compte",
+      "role": "Rôle",
+      "status": "Statut",
+      "discord": "Discord",
+      "created": "Création"
+    }
+  },
+  "account": {
+    "metaTitle": "Compte · Seat 12A",
+    "crumb": "Détail du compte",
+    "description": "Rôles, permissions personnelles, statut et activité de ce compte.",
+    "id": "Numéro",
+    "you": "Vous",
+    "notFoundTitle": "Ce compte n’existe pas",
+    "notFoundDescription": "Le numéro est peut-être faux, ou le compte n’est pas visible avec vos permissions.",
+    "backToList": "Retour aux comptes",
+    "tabs": {
+      "access": "Accès",
+      "status": "Statut",
+      "activity": "Activité"
+    },
+    "ownerLocked": "C’est un propriétaire : personne ne peut le modifier.",
+    "rankLocked": "Cette personne est au même niveau que votre rôle le plus élevé, ou au-dessus.",
+    "roleAbove": "Ce rôle est au même niveau que votre rôle le plus élevé, ou au-dessus.",
+    "needRoles": "Il faut la permission « Gérer les rôles ».",
+    "needOthers": "Il faut la permission « Modifier les permissions des autres ».",
+    "needSelf": "Il faut la permission « Modifier ses propres permissions » pour agir sur votre propre compte.",
+    "roleAdded": "Rôle {role} ajouté",
+    "roleRemoved": "Rôle {role} retiré",
+    "roles": {
+      "title": "Rôles",
+      "description": "Les permissions de tous les rôles s’additionnent. Un refus personnel l’emporte ensuite.",
+      "baseHint": "Tout compte connecté a ce rôle, sans attribution.",
+      "none": "Aucun autre rôle",
+      "add": "Ajouter un rôle",
+      "remove": "Retirer le rôle {role}",
+      "search": "Chercher un rôle",
+      "noMatch": "Aucun rôle disponible"
+    },
+    "permissions": {
+      "title": "Permissions personnelles",
+      "description": "Hérité suit les rôles. Accordé ajoute la permission, Refusé la retire même si un rôle l’accorde.",
+      "pending": {
+        "one": "{count} modification non enregistrée",
+        "other": "{count} modifications non enregistrées"
+      },
+      "discard": "Annuler les modifications",
+      "save": "Enregistrer les permissions",
+      "saved": "Permissions enregistrées"
+    },
+    "owner": {
+      "title": "Propriétaire",
+      "description": "Un propriétaire a toutes les permissions attribuables, aucun refus ne s’applique et aucun rôle n’est au-dessus de lui."
+    },
+    "activity": {
+      "title": "Activité",
+      "description": "Les dernières actions de ce compte dans le journal.",
+      "empty": "Aucune action enregistrée pour ce compte",
+      "noAccess": "Le journal des actions demande la permission « Consulter le journal des actions ».",
+      "all": "Voir tout dans le journal"
+    }
+  },
+  "status": {
+    "title": "Statut du compte",
+    "description": "Une restriction retire l’écriture (discussions, demandes, contributions) mais laisse la lecture. Un bannissement exclut le compte et ferme ses sessions.",
+    "self": "Vous ne pouvez pas changer le statut de votre propre compte.",
+    "activeHint": "Ce compte peut écrire et participer normalement.",
+    "bannedHint": "Ce compte est exclu de la plateforme.",
+    "restrictedUntil": "Restreint jusqu’au {date}",
+    "restrictedOpen": "Restreint jusqu’à la levée de la restriction",
+    "restrictionEffect": "Une restriction retire les permissions « Écrire dans les discussions », « Contribuer » et « Demander une vérification ».",
+    "reasonRequired": "Indiquez un motif.",
+    "reasonHint": "Le motif est gardé dans le journal des actions.",
+    "until": "Fin de la restriction",
+    "untilHint": "Facultatif, un an au plus. Sans date, la restriction dure jusqu’à sa levée.",
+    "keyNotice": "Pour bannir, Tower demande de confirmer avec votre clé de sécurité. Votre navigateur va vous la demander.",
+    "keyCancelled": "La confirmation par clé a été annulée. Rien n’a été modifié.",
+    "actions": {
+      "restrict": "Restreindre le compte",
+      "lift": "Lever la restriction",
+      "ban": "Bannir le compte",
+      "unban": "Lever le bannissement"
+    },
+    "done": {
+      "restrict": "Compte restreint",
+      "lift": "Restriction levée",
+      "ban": "Compte banni",
+      "unban": "Bannissement levé"
+    },
+    "dialog": {
+      "restrict": {
+        "title": "Restreindre le compte",
+        "description": "{name} ne pourra plus écrire jusqu’à la fin de la restriction."
+      },
+      "lift": {
+        "title": "Lever la restriction",
+        "description": "{name} pourra de nouveau écrire et participer."
+      },
+      "ban": {
+        "title": "Bannir le compte",
+        "description": "{name} sera exclu de la plateforme et perdra toutes ses sessions."
+      },
+      "unban": {
+        "title": "Lever le bannissement",
+        "description": "{name} retrouvera l’accès à son compte."
+      }
+    }
+  },
+  "roles": {
+    "metaTitle": "Rôles · Seat 12A",
+    "title": "Rôles",
+    "description": "Les rôles regroupent des permissions. Plus un rôle est haut dans la liste, plus il est élevé : on ne gère que ce qui est en dessous de son propre rôle.",
+    "count": {
+      "one": "{count} rôle",
+      "other": "{count} rôles"
+    },
+    "create": "Créer un rôle",
+    "createTitle": "Créer un rôle",
+    "createDescription": "Le rôle apparaît en bas des rôles personnalisés. Vous pouvez ensuite le monter dans la liste.",
+    "createAction": "Créer le rôle",
+    "created": "Rôle {role} créé",
+    "name": "Nom du rôle",
+    "nameRequired": "Donnez un nom au rôle.",
+    "publicLabel": "Afficher publiquement",
+    "publicHint": "Le nom du rôle est visible sur le profil des personnes qui le détiennent.",
+    "public": "Public",
+    "permissions": "Permissions",
+    "saved": "Rôle {role} enregistré",
+    "deleted": "Rôle {role} supprimé",
+    "delete": "Supprimer le rôle",
+    "moved": "Rôle {role} déplacé",
+    "deleteTitle": "Supprimer le rôle {role} ?",
+    "deleteDescription": {
+      "zero": "Personne n’a ce rôle. La suppression est définitive.",
+      "one": "{count} personne perdra ce rôle et les permissions qu’il donne. La suppression est définitive.",
+      "other": "{count} personnes perdront ce rôle et les permissions qu’il donne. La suppression est définitive."
+    },
+    "dangerTitle": "Supprimer ce rôle",
+    "dangerDescription": "Les personnes qui le détiennent le perdent. Leurs autres rôles et permissions personnelles ne changent pas.",
+    "sheetDescription": {
+      "zero": "Rôle personnalisé, aucun membre.",
+      "one": "Rôle personnalisé, {count} membre.",
+      "other": "Rôle personnalisé, {count} membres."
+    },
+    "rankLocked": "Ce rôle est au même niveau que votre rôle le plus élevé, ou au-dessus : vous pouvez le consulter, pas le modifier.",
+    "orderHint": "Glissez un rôle personnalisé ou utilisez les flèches pour le déplacer. Les rôles de base et Visiteurs restent en bas.",
+    "moveUp": "Monter le rôle {role}",
+    "moveDown": "Descendre le rôle {role}",
+    "moveAbove": "Vous ne pouvez pas placer un rôle au niveau du vôtre ou au-dessus.",
+    "actionsFor": "Actions pour le rôle {role}",
+    "fixed": "Position fixe",
+    "everyone": "Tous les comptes connectés",
+    "members": {
+      "zero": "Aucun membre",
+      "one": "{count} membre",
+      "other": "{count} membres"
+    },
+    "permissionCount": {
+      "zero": "Aucune permission",
+      "one": "{count} permission",
+      "other": "{count} permissions"
+    },
+    "kind": {
+      "base": "Base",
+      "visitors": "Visiteurs"
+    },
+    "fixedHint": {
+      "base": "Rôle de base : tout compte connecté l’a d’office.",
+      "visitors": "Rôle des personnes non connectées.",
+      "custom": ""
+    },
+    "explain": {
+      "base": "Tout compte connecté détient ce rôle sans attribution. On ne peut ni le supprimer, ni le déplacer, ni l’attribuer : seules ses permissions se modifient.",
+      "visitors": "Ce rôle s’applique aux personnes non connectées. Il reste limité aux lectures et aux demandes ou signalements de badges. On ne peut ni le supprimer, ni le déplacer, ni l’attribuer."
+    },
+    "columns": {
+      "order": "Ordre",
+      "role": "Rôle",
+      "members": "Membres",
+      "permissions": "Permissions",
+      "actions": "Actions"
+    }
+  },
+  "quotas": {
+    "title": "Limites quotidiennes",
+    "description": "Nombre d’actions par compte et par jour. Laissez vide pour la limite par défaut, mettez 0 pour désactiver le quota. Un compte garde la plus haute limite de ses rôles. Enregistrer remplace toutes les limites de ce rôle : Tower n’en renvoie pas la liste actuelle.",
+    "default": "Par défaut : {count}",
+    "save": "Enregistrer les limites",
+    "saved": "Limites du rôle {role} enregistrées",
+    "invalid": "Chaque limite est un entier de 0 à 1 000 000."
+  },
+  "audit": {
+    "metaTitle": "Journal des actions · Seat 12A",
+    "title": "Journal des actions",
+    "description": "Chaque action de l’équipe et chaque tentative refusée, de la plus récente à la plus ancienne. Les entrées critiques sont chaînées : une altération se voit.",
+    "emptyTitle": "Aucune entrée ne correspond",
+    "emptyDescription": "Modifiez ou effacez les filtres pour élargir la recherche.",
+    "older": "Entrées plus anciennes",
+    "account": "Compte {id}",
+    "entryId": "Entrée {id}",
+    "data": "Données",
+    "columns": {
+      "when": "Date",
+      "action": "Action",
+      "actor": "Auteur",
+      "target": "Cible",
+      "outcome": "Résultat"
+    },
+    "fields": {
+      "account": "Compte",
+      "channel": "Canal",
+      "reason": "Motif",
+      "request": "Requête"
+    },
+    "filters": {
+      "account": "Compte (numéro)",
+      "action": "Action",
+      "targetType": "Type de cible",
+      "targetId": "Identifiant de cible"
+    },
+    "outcome": {
+      "all": "Tous les résultats",
+      "done": "Réussi",
+      "denied": "Refusé"
+    }
+  },
+  "usage": {
+    "metaTitle": "Usage et budgets · Seat 12A",
+    "title": "Usage et budgets",
+    "description": "La part gratuite des fournisseurs de modèles et ce qui a été dépensé, par portée.",
+    "period": "Période de facturation",
+    "periodRange": "{start} au {end}",
+    "day": "Jour",
+    "tier": "Palier d’usage",
+    "tokens": {
+      "one": "{count} jeton",
+      "other": "{count} jetons"
+    },
+    "free": {
+      "title": "Allocation gratuite",
+      "description": "Jetons utilisés sur l’allocation gratuite de chaque fournisseur.",
+      "empty": "Aucune allocation gratuite",
+      "provider": "Fournisseur",
+      "group": "Groupe",
+      "used": "Utilisation",
+      "ratio": "{used} sur {allowance} ({percent} %)"
+    },
+    "spend": {
+      "title": "Budgets",
+      "description": "Dépenses en dollars américains par portée. Le réservé correspond aux appels en cours.",
+      "empty": "Aucune portée de budget",
+      "scope": "Portée",
+      "global": "Global",
+      "spent": "Dépensé",
+      "reserved": "Réservé",
+      "cap": "Plafond",
+      "share": "Utilisé",
+      "noCap": "Sans plafond"
+    }
+  },
+  "errors": {
+    "metaTitle": "Erreurs · Seat 12A",
+    "title": "Erreurs",
+    "description": "Les erreurs que Tower a gardées, regroupées par empreinte, avec le nombre d’occurrences. Marquez-les comme résolues une fois traitées.",
+    "filterCode": "Filtrer par code",
+    "allCodes": "Tous les codes",
+    "includeResolved": "Afficher les erreurs résolues",
+    "emptyTitle": "Aucune erreur à traiter",
+    "emptyDescription": "Les erreurs gardées par Tower apparaîtront ici avec leur trace.",
+    "open": "À traiter",
+    "resolved": "Résolue",
+    "yes": "Oui",
+    "no": "Non",
+    "sheetTitle": "Détail de l’erreur",
+    "hint": "Piste",
+    "lastMessage": "Dernier message",
+    "context": "Dernier contexte",
+    "trace": "Trace",
+    "noTrace": "Aucune trace gardée.",
+    "resolvedOn": "Résolue le {date}",
+    "noNote": "Aucune note.",
+    "note": "Note de résolution",
+    "notePlaceholder": "Ce qui a été fait",
+    "noteHint": "Facultatif. La note reste attachée à l’erreur.",
+    "resolve": "Marquer comme résolue",
+    "resolvedToast": "Erreur marquée comme résolue",
+    "columns": {
+      "error": "Erreur",
+      "severity": "Gravité",
+      "process": "Processus",
+      "occurrences": "Occurrences",
+      "lastSeen": "Dernière fois",
+      "status": "État"
+    },
+    "fields": {
+      "process": "Processus",
+      "location": "Emplacement",
+      "exception": "Exception",
+      "firstSeen": "Première fois",
+      "retryable": "Peut être relancée"
+    },
+    "severity": {
+      "info": "Info",
+      "warning": "Alerte",
+      "error": "Erreur",
+      "critical": "Critique"
+    }
+  }
+}

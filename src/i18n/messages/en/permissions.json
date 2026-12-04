@@ -1,0 +1,154 @@
+{
+  "cases:read_public": {
+    "label": "Read published fact-checks",
+    "description": "See published fact-checks, open to everyone."
+  },
+  "cases:read": {
+    "label": "Read requests in progress",
+    "description": "See requests under review, before publication."
+  },
+  "cases:create": {
+    "label": "Request a fact-check",
+    "description": "Open a fact-check request, within the daily quota."
+  },
+  "cases:contribute": {
+    "label": "Contribute to a fact-check",
+    "description": "Add evidence for or against, suggest a note."
+  },
+  "cases:review": {
+    "label": "Investigate and review",
+    "description": "Take a request, investigate it, propose a verdict or review someone else’s."
+  },
+  "cases:respond": {
+    "label": "Answer objections",
+    "description": "Officially answer method objections and correction requests."
+  },
+  "cases:decide": {
+    "label": "Validate or reject a verdict",
+    "description": "Validate or reject a verdict and correct a published fact-check."
+  },
+  "cases:publish": {
+    "label": "Mark as published",
+    "description": "Record that a fact-check is published on X, with the link."
+  },
+  "queue:manage": {
+    "label": "Manage the queue",
+    "description": "Move a request forward, back or out of the queue, with a logged reason."
+  },
+  "factcheck:ai_request": {
+    "label": "Start an automatic investigation",
+    "description": "Ask a large language model to investigate a request. Costly: subject to the budget."
+  },
+  "claim_groups:manage": {
+    "label": "Manage claim groups",
+    "description": "Merge or split groups of claims."
+  },
+  "reference_facts:write": {
+    "label": "Write reference facts",
+    "description": "Create a reference fact sheet."
+  },
+  "reference_facts:validate": {
+    "label": "Validate reference facts",
+    "description": "Validate the sheets and value bands."
+  },
+  "discussions:read": {
+    "label": "Read discussions",
+    "description": "Read the discussions of fact-checks."
+  },
+  "discussions:post": {
+    "label": "Post in discussions",
+    "description": "Post a typed message in a fact-check’s discussion."
+  },
+  "discussions:moderate": {
+    "label": "Moderate discussions",
+    "description": "Hide a message with a reason, turn on slow mode, close a thread."
+  },
+  "users:read": {
+    "label": "View accounts",
+    "description": "See accounts, their roles and their permissions."
+  },
+  "users:restrict": {
+    "label": "Restrict an account",
+    "description": "Temporarily suspend an account’s writing (discussions, contributions)."
+  },
+  "users:manage": {
+    "label": "Manage an account",
+    "description": "Edit a profile and linked accounts, revoke sessions, reset two-factor authentication, delete an account."
+  },
+  "users:ban": {
+    "label": "Ban an account",
+    "description": "Exclude an account from the platform. Needs a security key confirmation."
+  },
+  "roles:manage": {
+    "label": "Manage roles",
+    "description": "Create, edit, order and delete roles, give them permissions, add or remove people."
+  },
+  "permissions:manage_others": {
+    "label": "Change other people’s permissions",
+    "description": "Change the personal permissions of other accounts."
+  },
+  "permissions:manage_self": {
+    "label": "Change your own permissions",
+    "description": "Change your own roles and personal permissions, without granting yourself what you do not hold."
+  },
+  "hierarchy:bypass": {
+    "label": "Bypass the hierarchy",
+    "description": "Act on ranks equal to or above your own, never on an owner."
+  },
+  "registry:read": {
+    "label": "Read the source registry",
+    "description": "Read the source reliability registry, public for transparency."
+  },
+  "registry:write": {
+    "label": "Edit the source registry",
+    "description": "Edit the source reliability registry."
+  },
+  "watchlist:read": {
+    "label": "Read watched accounts",
+    "description": "Read the list of watched accounts."
+  },
+  "watchlist:write": {
+    "label": "Edit watched accounts",
+    "description": "Edit the list of watched accounts, including the extension’s filters."
+  },
+  "badges:read_public": {
+    "label": "Look up badges",
+    "description": "Look up an account’s badge."
+  },
+  "badges:submit": {
+    "label": "Request or report a badge",
+    "description": "File a badge request or a report."
+  },
+  "badges:read": {
+    "label": "Read badge history",
+    "description": "See history, requests, reports and affiliations."
+  },
+  "badges:manage": {
+    "label": "Manage badges",
+    "description": "Grant, remove, block, affiliate and decide on requests."
+  },
+  "usage:read": {
+    "label": "View usage and budgets",
+    "description": "See budgets, the free allowance and quota consumption."
+  },
+  "quotas:manage": {
+    "label": "Set quotas",
+    "description": "Set daily limits per role."
+  },
+  "errors:read": {
+    "label": "Read errors",
+    "description": "See the errors and incidents kept by Tower."
+  },
+  "errors:manage": {
+    "label": "Resolve errors",
+    "description": "Mark an error as resolved, with a note."
+  },
+  "audit:read": {
+    "label": "View the audit log",
+    "description": "Read the audit log: it reveals every account’s activity."
+  },
+  "ops:execute": {
+    "label": "Execute remotely",
+    "description": "Run code or queries on the database and services."
+  }
+}

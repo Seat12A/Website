@@ -2,7 +2,6 @@
 import * as React from "react"
 import { ChevronRightIcon, LanguagesIcon, TriangleAlertIcon } from "lucide-react"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { Badge } from "@/components/ui/badge"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { useI18n } from "@/i18n/react"
 import { safeUrl, valueLabel } from "@/lib/format"
@@ -17,7 +16,6 @@ export function CaseVerification({ d, info, staff }: { d: CaseDetails; info: Cas
   const note = d.note
   const sources = (note?.links ?? []).map(safeUrl).filter((x): x is string => !!x)
   const sheet = (note?.fact_sheet ?? "").trim().split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
-  const types = d.verdict?.context_types ?? []
   const post = d.content
   const correction = info?.published?.correction_kind ? info.published : null
   const timeline = d.timeline ?? []
@@ -33,15 +31,6 @@ export function CaseVerification({ d, info, staff }: { d: CaseDetails; info: Cas
         </section>
       ) : (
         <p className="text-sm text-muted-foreground">{d.verdict ? t("cases.detail.noteMissing") : t("cases.detail.noVerdict")}</p>
-      )}
-
-      {types.length > 0 && (
-        <section className="flex flex-col gap-3">
-          <h2 className={h2}>{t("cases.detail.missing")}</h2>
-          <ul className="flex flex-wrap gap-2">
-            {types.map((c) => <li key={c}><Badge variant="secondary" className="h-6 px-2.5 text-[13px] font-normal">{valueLabel(t, locale, "contextTypes", c)}</Badge></li>)}
-          </ul>
-        </section>
       )}
 
       {sheet.length > 0 && (

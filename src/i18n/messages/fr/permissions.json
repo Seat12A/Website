@@ -1,0 +1,154 @@
+{
+  "cases:read_public": {
+    "label": "Lire les fact-checks publiés",
+    "description": "Voir les vérifications publiées, ouvertes à tout le monde."
+  },
+  "cases:read": {
+    "label": "Lire les demandes en cours",
+    "description": "Voir les demandes en instruction, avant publication."
+  },
+  "cases:create": {
+    "label": "Demander une vérification",
+    "description": "Ouvrir une demande de fact-check, dans la limite du quota quotidien."
+  },
+  "cases:contribute": {
+    "label": "Contribuer à une vérification",
+    "description": "Verser un élément à charge ou à décharge, proposer une note."
+  },
+  "cases:review": {
+    "label": "Instruire et relire",
+    "description": "Prendre une demande, l’instruire, proposer un verdict ou relire celui d’un autre."
+  },
+  "cases:respond": {
+    "label": "Répondre aux objections",
+    "description": "Répondre officiellement aux objections de méthode et aux demandes de correction."
+  },
+  "cases:decide": {
+    "label": "Valider ou rejeter un verdict",
+    "description": "Valider ou rejeter un verdict et corriger une vérification publiée."
+  },
+  "cases:publish": {
+    "label": "Marquer comme publié",
+    "description": "Indiquer qu’une vérification est publiée sur X, avec le lien de la publication."
+  },
+  "queue:manage": {
+    "label": "Gérer la file d’attente",
+    "description": "Avancer, reculer ou retirer une demande de la file, avec un motif journalisé."
+  },
+  "factcheck:ai_request": {
+    "label": "Lancer une enquête automatique",
+    "description": "Demander une enquête par un grand modèle sur une demande. Coûteux : soumis au budget."
+  },
+  "claim_groups:manage": {
+    "label": "Gérer les groupes d’affirmations",
+    "description": "Fusionner ou scinder des groupes d’affirmations."
+  },
+  "reference_facts:write": {
+    "label": "Écrire des faits de référence",
+    "description": "Créer une fiche de fait de référence."
+  },
+  "reference_facts:validate": {
+    "label": "Valider les faits de référence",
+    "description": "Valider les fiches et les bandes de valeurs."
+  },
+  "discussions:read": {
+    "label": "Lire les discussions",
+    "description": "Lire les discussions des vérifications."
+  },
+  "discussions:post": {
+    "label": "Écrire dans les discussions",
+    "description": "Publier un message typé dans la discussion d’une vérification."
+  },
+  "discussions:moderate": {
+    "label": "Modérer les discussions",
+    "description": "Masquer un message avec un motif, activer le mode lent, fermer un fil."
+  },
+  "users:read": {
+    "label": "Voir les comptes",
+    "description": "Voir les comptes, leurs rôles et leurs permissions."
+  },
+  "users:restrict": {
+    "label": "Restreindre un compte",
+    "description": "Suspendre temporairement l’écriture d’un compte (discussions, contributions)."
+  },
+  "users:manage": {
+    "label": "Gérer un compte",
+    "description": "Modifier un profil, les comptes liés, révoquer des sessions, réinitialiser la double authentification, supprimer un compte."
+  },
+  "users:ban": {
+    "label": "Bannir un compte",
+    "description": "Exclure un compte de la plateforme. Demande une confirmation par clé de sécurité."
+  },
+  "roles:manage": {
+    "label": "Gérer les rôles",
+    "description": "Créer, modifier, ordonner et supprimer des rôles, leur donner des permissions, y ajouter ou retirer des personnes."
+  },
+  "permissions:manage_others": {
+    "label": "Modifier les permissions des autres",
+    "description": "Modifier les permissions personnelles des autres comptes."
+  },
+  "permissions:manage_self": {
+    "label": "Modifier ses propres permissions",
+    "description": "Modifier ses propres rôles et permissions personnelles, sans pouvoir s’accorder ce qu’on ne détient pas."
+  },
+  "hierarchy:bypass": {
+    "label": "Ignorer la hiérarchie",
+    "description": "Agir sur des rangs égaux ou supérieurs au sien, jamais sur un propriétaire."
+  },
+  "registry:read": {
+    "label": "Lire le registre des sources",
+    "description": "Lire le registre de fiabilité des sources, public par transparence."
+  },
+  "registry:write": {
+    "label": "Modifier le registre des sources",
+    "description": "Modifier le registre de fiabilité des sources."
+  },
+  "watchlist:read": {
+    "label": "Lire les comptes suivis",
+    "description": "Lire la liste des comptes suivis."
+  },
+  "watchlist:write": {
+    "label": "Modifier les comptes suivis",
+    "description": "Modifier la liste des comptes suivis, y compris les filtres de l’extension."
+  },
+  "badges:read_public": {
+    "label": "Consulter les badges",
+    "description": "Chercher le badge d’un compte."
+  },
+  "badges:submit": {
+    "label": "Demander ou signaler un badge",
+    "description": "Déposer une demande de badge ou un signalement."
+  },
+  "badges:read": {
+    "label": "Lire l’historique des badges",
+    "description": "Voir l’historique, les demandes, les signalements et les affiliations."
+  },
+  "badges:manage": {
+    "label": "Gérer les badges",
+    "description": "Attribuer, retirer, bloquer, affilier et trancher les demandes."
+  },
+  "usage:read": {
+    "label": "Voir l’usage et les budgets",
+    "description": "Voir les budgets, l’allocation gratuite et la consommation des quotas."
+  },
+  "quotas:manage": {
+    "label": "Régler les quotas",
+    "description": "Régler les limites quotidiennes par rôle."
+  },
+  "errors:read": {
+    "label": "Lire les erreurs",
+    "description": "Voir les erreurs et incidents gardés par Tower."
+  },
+  "errors:manage": {
+    "label": "Résoudre les erreurs",
+    "description": "Marquer une erreur comme résolue, avec une note."
+  },
+  "audit:read": {
+    "label": "Consulter le journal des actions",
+    "description": "Lire le journal des actions : il révèle l’activité de chaque compte."
+  },
+  "ops:execute": {
+    "label": "Exécuter à distance",
+    "description": "Exécuter du code ou des requêtes sur la base et les services."
+  }
+}

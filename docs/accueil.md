@@ -24,7 +24,8 @@ Projet Astro, page `src/pages/index.astro`. La scène du vol est dessinée en We
 | `src/scripts/home/intro.js` | L'arrivée : la scène apparaît cellule par cellule, en tramage, depuis le milieu. |
 | `src/scripts/home/effects.js` | Étoiles filantes, stroboscope. |
 | `src/scripts/home/cabinSound.js` | Son d'ambiance (Web Audio), coupé par défaut, et le « ding » de la ceinture à l'arrivée. |
-| `tools/captures.js` | Captures du vol (Playwright) à partir de `dist/client/`. |
+| `src/scripts/home/viewport.js` | Hauteur stable de la scène (grand viewport sur téléphone). |
+| `tools/captures.js` | Captures du vol (Playwright) : `dist/client/`, ou un `astro dev` avec `PORT=4406` ; `MOBILE=1 DPR=3` pour un vrai téléphone, `LANGUE=en`, `PREFIXE=`, `ATTENTE=` (ms). |
 
 ## Vue d'ensemble
 
@@ -202,3 +203,40 @@ traînée (`cX`, `cY`) et la position du stroboscope. Sur écran large, `zoom = 
 Le shader est calculé une fois par cellule (~130 000 par image sur un portable). La phase sol est la plus coûteuse.
 Pistes si un appareil rame : réduire les octaves de `fbm`, couper le banc de brume, ou une cellule plus grande sur
 les petits GPU. La fluidité n'a pas encore été mesurée sur du vrai matériel.
+
+## Téléphone : cause des lignes droites et correctifs (04/12/2026)
+
+Retour de Jules : « sur téléphone, les nuages sont coupés un peu partout avec des lignes droites ». Reproduit en
+émulation mobile (390×844, 360×800, 430×932, DPR 3) ; les captures sont dans `tools/captures/` (`avant-m390-*`,
+`apres-m390-*`, `en-m390-*`).
+
+**Causes trouvées**
+
+1. **Bruit trop étiré en portrait (cause des lignes droites visibles).** `uZoom` élargit le champ en hauteur, mais la
+   largeur vue reste étroite (`asp × uZoom` ≈ 0,83 au lieu de 1,6 et plus sur ordinateur). Les couches larges et plates
+   (banc de brume à l'horizon, sommet de la mer de nuages `e`/`tw`, bancs de brouillard, voile haut) sont des fonctions
+   de x avec 1 à 2 cellules de bruit sur l'écran : un bord presque rectiligne. Visible sur `avant-m390-vol-0_17` (le
+   banc de brume crème coupé net en bas) et `…0_6` (sommet de la mer de nuages plat). Correctif dans `sky.frag.glsl` :
+   `kx = clamp(1,6 / (asp × uZoom), 1, 2,6)` (1 sur écran large, donc rien ne change sur ordinateur) multiplie la
+   fréquence horizontale de ces bruits (`pk`, `mq`, `sq`), et `e`/`tw` sont multipliés par `uZoom` pour garder la
+   même amplitude à l'écran.
+2. **Hauteur de fenêtre instable sur téléphone.** `innerHeight` change de 50 à 100 px à chaque affichage ou
+   masquage de la barre d'adresse. Tout en dérivait : taille de cellule, canvas (réalloué, donc vidé, en plein
+   défilement), champ de vision, et surtout la longueur de la piste (`f = scroll / (9 × H × 1,4)`), donc la scène
+   sautait. `viewport.js` donne désormais la hauteur du grand viewport (`100lvh`) sur écran tactile (inchangé sur
+   ordinateur) ; `renderer.resize()` ne réalloue plus si rien n'a changé ; les textes sont centrés sur cette hauteur
+   (`--vh`).
+
+**Non reproductible ici** : la précision des GPU mobiles. Le shader déclare déjà `precision highp float` (obligatoire
+et disponible en WebGL2), et les entrées des bruits restent petites ; SwiftShader ne peut pas montrer un défaut propre
+à Mali ou Adreno. À vérifier sur un vrai téléphone.
+
+**Autres changements téléphone** : en-tête réduit au logo et à « Se connecter » (l'extension ne fonctionne que sur
+ordinateur) ; le formulaire « Un doute ? » envoie vers `/demander?post=…` (il ne faisait rien).
+
+## i18n
+
+Tous les textes de l'accueil et de la 404 sont dans `src/i18n/messages/{fr,en}/home.json` et `lost.json`
+(`createT(Astro.locals.locale)` dans le `.astro`). Le bouton son lit ses deux libellés dans `data-on` / `data-off`.
+L'accueil passe `forceDark` à `Base.astro`. Liens de la barre : `/fact-checks`, `/demander`, `/corrections`,
+`/connexion` (libellés de `nav.json`). Les apostrophes des textes français sont typographiques (’).

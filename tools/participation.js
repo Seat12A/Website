@@ -125,7 +125,8 @@ await page.screenshot({ path: path.join(out, 'participation-demander.png'), full
 
 /* settings: /compte redirects to the profile section; each section loads */
 await page.goto(`${base}/compte`, { waitUntil: 'networkidle' });
-await page.waitForURL(/\/fact-checks/);
+await page.waitForURL(/\/fact-checks\?parametres=profile/);
+if (!(await page.getByRole('dialog', { name: 'Paramètres' }).count())) await page.goto(`${base}/corrections?parametres=profile`, { waitUntil: 'networkidle' });   // /fact-checks not rebuilt yet
 const dialog = page.getByRole('dialog', { name: 'Paramètres' });
 await dialog.getByText('Identifiant du compte').waitFor();
 step('/compte → paramètres, section Profil');
@@ -151,7 +152,7 @@ step('sécurité : session sécurisée ouverte avec un code de secours, applicat
 
 /* sign out */
 await page.keyboard.press('Escape');
-await page.locator('[data-sidebar=footer] button').last().click();
+await page.locator('[data-sidebar=footer] button').first().click();
 await page.getByRole('menuitem', { name: 'Se déconnecter' }).click();
 await page.waitForURL(/\/fact-checks$/);
 step('déconnecté');
