@@ -1,0 +1,13 @@
+---
+/* The queue of fact-checks to take. Page pattern: one island (components/pages/queue.tsx); the data needs a session, so the browser loads it. */
+import App from '../layouts/App.astro';
+import { QueuePage } from '../components/pages/queue';
+import { createT } from '../i18n/index';
+
+const { locale, sidebarOpen } = Astro.locals;
+const t = createT(locale);
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+---
+<App title={t('staff.queue.metaTitle')} description={t('staff.queue.metaDescription')} noindex>
+  <QueuePage client:load locale={locale} sidebarOpen={sidebarOpen} />
+</App>

@@ -1,0 +1,13 @@
+---
+/* Drafts waiting for review. Page pattern: one island (components/pages/drafts.tsx); the data needs a session, so the browser loads it. */
+import App from '../../layouts/App.astro';
+import { DraftsPage } from '../../components/pages/drafts';
+import { createT } from '../../i18n/index';
+
+const { locale, sidebarOpen } = Astro.locals;
+const t = createT(locale);
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+---
+<App title={t('staff.drafts.metaTitle')} description={t('staff.drafts.metaDescription')} noindex>
+  <DraftsPage client:load locale={locale} sidebarOpen={sidebarOpen} />
+</App>
