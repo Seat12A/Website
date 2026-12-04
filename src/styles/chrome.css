@@ -74,7 +74,9 @@ button.link { appearance: none; border: 0; cursor: pointer; padding: 0 0 4px; ba
 
 @media (max-width: 760px) {
   .nav-links { display: none; }
-  .nav.page .nav-account { margin-left: auto; max-width: 8em; }
+  .nav-account { margin-left: auto; max-width: 8em; }
+  /* the extension is for computers: on a phone the bar is the logo and the sign-in link */
+  .nav:not(.page) .nav-ext { display: none; }
   .nav.page .btn.small { white-space: nowrap; }
   .brand svg { height: 20px; }
 }

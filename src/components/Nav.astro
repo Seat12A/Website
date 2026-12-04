@@ -2,22 +2,27 @@
 /*
  * The navigation bar of the whole site (one component, styles in styles/chrome.css). On the home page it floats over
  * the flight and turns solid when you scroll (main.js); on the other pages it is solid from the start (`solid`), since
- * there is no sky behind it, and as wide as the page (`page`). Only there, a sign-in link becomes « Mon compte » once
- * Tower knows the visitor (layouts/Page.astro). Links marked data-soon point to pages that do not exist yet: a click does nothing.
+ * there is no sky behind it, and as wide as the page (`page`). Texts are i18n keys (nav.json, home.json). The links go
+ * to the app (fact-checks, request, corrections); signing in leads to /connexion. Links marked data-soon do nothing.
  */
 import Logo from './Logo.astro';
-import { NAV } from '../lib/links.js';
+import { createT } from '../i18n';
 
 interface Props { solid?: boolean; page?: boolean; current?: string }
 const { solid = false, page = false, current } = Astro.props;
+const t = createT(Astro.locals.locale ?? 'fr');
+const links = [
+  { href: '/fact-checks', label: t('nav.factChecks') },
+  { href: '/demander', label: t('home.nav.request') },
+  { href: '/corrections', label: t('nav.corrections') },
+];
+const signIn = current === '/compte' || current === '/connexion' ? 'page' : undefined;
 ---
-<nav class:list={['nav', { solid, page }]} id="nav" aria-label="Navigation principale">
-  <a class="brand" href="/" id="home" aria-label="Seat 12A, accueil"><Logo /></a>
+<nav class:list={['nav', { solid, page }]} id="nav" aria-label={t('home.nav.label')}>
+  <a class="brand" href="/" id="home" aria-label={t('home.nav.homeLabel')}><Logo /></a>
   <div class="nav-links">
-    {NAV.map((l) => l.href
-      ? <a href={l.href} aria-current={current === l.href ? 'page' : undefined}>{l.label}</a>
-      : <a href="#" data-soon>{l.label}</a>)}
+    {links.map((l) => <a href={l.href} aria-current={current === l.href ? 'page' : undefined}>{l.label}</a>)}
   </div>
-  {page && <a class="nav-account" href="/connexion" id="nav-account" aria-current={current === '/compte' || current === '/connexion' ? 'page' : undefined}>Se connecter</a>}
-  <a class="btn small" href="#" data-soon>Ajouter l'extension</a>
+  <a class="nav-account" href="/connexion" id="nav-account" aria-current={signIn}>{t('nav.signIn')}</a>
+  <a class="btn small nav-ext" href="#" data-soon>{t('home.nav.extension')}</a>
 </nav>

@@ -8,17 +8,19 @@
  * The story: on the ground and in the cloud, we cannot see (social networks); breaking through, we see clearly (what
  * Seat 12A does); in cruise, how we work and what comes next; over Paris at night, the internet seen from above.
  *
- * Pictograms (.picto) are drawn by hud.js. Links marked data-soon point to pages that
- * do not exist yet: they do nothing for now. The fact-checks are at /fact-checks (server-rendered from the Tower API). Texts: see docs/textes.md (current version, what must be validated).
+ * Pictograms (.picto) are drawn by hud.js. Links marked data-soon (the extension) do nothing for now. The fact-checks are at /fact-checks (server-rendered from the Tower API). Texts: see docs/textes.md (current version, what must be validated).
  */
 import Base from '../layouts/Base.astro';
 import Nav from '../components/Nav.astro';
 import '../styles/site.css';
 import '../styles/home.css';
+import { createT } from '../i18n';
 
-const description = "Seat 12A vérifie et remet en contexte ce qui circule sur X, en français, avec ses sources. Gratuit, sans publicité, code ouvert.";
+/* Rendered on demand: the language comes from the middleware (cookie, Accept-Language). Every text is a key of
+   i18n/messages/<lang>/home.json. The home page is always dark: a night flight. */
+const t = createT(Astro.locals.locale ?? 'fr');
 ---
-<Base title="Seat 12A · Prenez de la hauteur sur ce qui circule" description={description}>
+<Base title={t('home.meta.title')} description={t('home.meta.description')} forceDark>
   <script is:inline slot="head">
     /* Hide the flight until main.js has placed it; if it never runs (blocked, failed), show the texts as a plain page. */
     document.documentElement.classList.add('js');
@@ -30,70 +32,70 @@ const description = "Seat 12A vérifie et remet en contexte ce qui circule sur X
 
   <main id="track">
     <section class="sec hero" style="--f:0" data-calm="1">
-      <h1>Prenez de la hauteur sur ce qui circule.</h1>
-      <p>Sur les réseaux, une info peut faire le tour du web avant que quiconque ait vérifié qu'elle est vraie. Seat 12A vérifie des posts qui circulent sur X, ajoute le contexte qui manque et donne ses sources.</p>
+      <h1>{t('home.hero.title')}</h1>
+      <p>{t('home.hero.text')}</p>
       <div class="ctas">
-        <a class="btn" href="/fact-checks">Voir les fact-checks</a>
-        <a class="link" href="#" data-soon>Ajouter l'extension</a>
+        <a class="btn" href="/fact-checks">{t('home.hero.cta')}</a>
+        <a class="link" href="#" data-soon>{t('home.hero.extension')}</a>
       </div>
     </section>
 
     <section class="sec light" style="--f:.28" data-calm="0">
-      <h2>Sur les réseaux, on y voit mal.</h2>
-      <p>Les fils d'actualité mettent en avant ce qui fait réagir, souvent la colère ou la peur. Et les fausses infos circulent plus vite que les vraies : sur Twitter, une info vraie met en moyenne six fois plus de temps qu'une fausse à atteindre 1 500 personnes. Pendant une élection, ça peut peser lourd.</p>
-      <span class="note">Source : <a href="https://doi.org/10.1126/science.aap9559" rel="noopener">étude du MIT sur 126 000 rumeurs, Science, 2018</a>.</span>
+      <h2>{t('home.fog.title')}</h2>
+      <p>{t('home.fog.text')}</p>
+      <span class="note">{t('home.fog.sourcePrefix')} <a href="https://doi.org/10.1126/science.aap9559" rel="noopener">{t('home.fog.sourceLink')}</a>.</span>
     </section>
 
     <section class="sec" style="--f:.49" data-calm="1">
-      <h2>Ce que fait Seat 12A.</h2>
+      <h2>{t('home.does.title')}</h2>
       <div class="points">
-        <div><canvas class="picto" data-p="magnifier" width="16" height="16" aria-hidden="true"></canvas><div><h3>Vérifier les posts</h3><p>Ce chiffre est-il juste ? Cette citation existe-t-elle ? On remonte à la source.</p></div></div>
-        <div><canvas class="picto" data-p="photo" width="16" height="16" aria-hidden="true"></canvas><div><h3>Remettre les posts dans leur contexte</h3><p>Une photo de 2015 présentée comme d'hier, une phrase coupée : on montre ce qui manque.</p></div></div>
-        <div><canvas class="picto" data-p="balance" width="16" height="16" aria-hidden="true"></canvas><div><h3>Apporter de la nuance</h3><p>Beaucoup de posts ne sont ni complètement vrais ni complètement faux. On explique ce qui est sûr et ce qui ne l'est pas.</p></div></div>
+        <div><canvas class="picto" data-p="magnifier" width="16" height="16" aria-hidden="true"></canvas><div><h3>{t('home.does.check.title')}</h3><p>{t('home.does.check.text')}</p></div></div>
+        <div><canvas class="picto" data-p="photo" width="16" height="16" aria-hidden="true"></canvas><div><h3>{t('home.does.context.title')}</h3><p>{t('home.does.context.text')}</p></div></div>
+        <div><canvas class="picto" data-p="balance" width="16" height="16" aria-hidden="true"></canvas><div><h3>{t('home.does.nuance.title')}</h3><p>{t('home.does.nuance.text')}</p></div></div>
       </div>
     </section>
 
     <section class="sec" style="--f:.6" data-calm="1">
-      <h2>Gratuit, et tout est public.</h2>
+      <h2>{t('home.open.title')}</h2>
       <div class="rules">
-        <div><canvas class="picto" data-p="heart" width="16" height="16" aria-hidden="true"></canvas><h3>Gratuit</h3><p>Pas de pub, pas d'abonnement, rien à acheter.</p></div>
-        <div><canvas class="picto" data-p="code" width="16" height="16" aria-hidden="true"></canvas><h3>Code ouvert</h3><p>Tout le code est public : chacun peut aller voir comment ça marche. <a class="link" href="https://github.com/seat12a" rel="noopener">Voir le code</a></p></div>
-        <div><canvas class="picto" data-p="book" width="16" height="16" aria-hidden="true"></canvas><h3>Méthode publique</h3><p>On explique comment on choisit les posts à vérifier et comment on arrive à une conclusion.</p></div>
-        <div><canvas class="picto" data-p="link" width="16" height="16" aria-hidden="true"></canvas><h3>Sources</h3><p>Chaque vérification donne ses sources, pour que vous puissiez vérifier vous-même.</p></div>
+        <div><canvas class="picto" data-p="heart" width="16" height="16" aria-hidden="true"></canvas><h3>{t('home.open.free.title')}</h3><p>{t('home.open.free.text')}</p></div>
+        <div><canvas class="picto" data-p="code" width="16" height="16" aria-hidden="true"></canvas><h3>{t('home.open.code.title')}</h3><p>{t('home.open.code.text')} <a class="link" href="https://github.com/seat12a" rel="noopener">{t('home.open.code.link')}</a></p></div>
+        <div><canvas class="picto" data-p="book" width="16" height="16" aria-hidden="true"></canvas><h3>{t('home.open.method.title')}</h3><p>{t('home.open.method.text')}</p></div>
+        <div><canvas class="picto" data-p="link" width="16" height="16" aria-hidden="true"></canvas><h3>{t('home.open.sources.title')}</h3><p>{t('home.open.sources.text')}</p></div>
       </div>
     </section>
 
 
     <section class="sec" style="--f:.72" data-calm="1">
-      <h2>Un doute ? Posez la question.</h2>
-      <p>Collez une affirmation ou un lien. On cherche les sources, et on vous dit aussi quand on ne sait pas.</p>
-      <form class="ask" id="ask">
-        <label class="visually-hidden" for="askInput">Affirmation ou lien à vérifier</label>
-        <input id="askInput" type="text" placeholder="Cette photo date-t-elle vraiment de 2024 ?">
-        <button class="btn" type="submit">Vérifier</button>
+      <h2>{t('home.ask.title')}</h2>
+      <p>{t('home.ask.text')}</p>
+      <form class="ask" id="ask" action="/demander" method="get">
+        <label class="visually-hidden" for="askInput">{t('home.ask.label')}</label>
+        <input id="askInput" name="post" type="text" placeholder={t('home.ask.placeholder')} autocomplete="off">
+        <button class="btn" type="submit">{t('home.ask.submit')}</button>
       </form>
-      <span class="note">Sur ordinateur, l'extension repère les posts à vérifier directement sur X (Chrome, Edge, Brave…). <a class="link" href="#" data-soon>Ajouter l'extension</a></span>
+      <span class="note">{t('home.ask.note')} <a class="link" href="#" data-soon>{t('home.ask.extension')}</a></span>
     </section>
 
     <section class="sec" style="--f:.9" data-calm="1">
-      <h2>On aime Internet.</h2>
-      <p>Wikipédia, les cours en ligne gratuits, les archives ouvertes : on n'a jamais eu autant de savoir à portée de main. On veut juste pouvoir continuer à s'y fier.</p>
+      <h2>{t('home.internet.title')}</h2>
+      <p>{t('home.internet.text')}</p>
     </section>
 
     <section class="sec end" style="--f:1" data-calm="1">
-      <h2>Vous pouvez détacher votre ceinture.</h2>
-      <p>Avant de partager un post surprenant, prenez une minute pour le vérifier. Il l'a peut-être déjà été.</p>
+      <h2>{t('home.end.title')}</h2>
+      <p>{t('home.end.text')}</p>
       <div class="ctas">
-        <a class="btn" href="#" data-soon>Ajouter l'extension</a>
-        <a class="link" href="/fact-checks">Voir les fact-checks</a>
+        <a class="btn" href="#" data-soon>{t('home.end.extension')}</a>
+        <a class="link" href="/fact-checks">{t('home.end.cta')}</a>
       </div>
     </section>
   </main>
 
-  <button class="snd" id="snd" type="button" aria-pressed="false" title="Son de cabine">
+  <button class="snd" id="snd" type="button" aria-pressed="false" title={t('home.sound.title')} data-on={t('home.sound.on')} data-off={t('home.sound.off')}>
     <svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><rect x="1" y="4" width="2" height="4"/><rect x="3" y="3" width="2" height="6"/><rect x="5" y="1" width="1" height="10"/>
       <rect class="w1" x="8" y="4" width="1" height="4"/><rect class="w2" x="10" y="2" width="1" height="8"/></svg>
-    <span id="sndLabel">Son coupé</span>
+    <span id="sndLabel">{t('home.sound.off')}</span>
   </button>
 
   <div class="alt" aria-hidden="true">
@@ -101,7 +103,7 @@ const description = "Seat 12A vérifie et remet en contexte ce qui circule sur X
       <rect x="2" y="5" width="13" height="3"/><rect x="15" y="6" width="2" height="2"/><rect x="1" y="2" width="2" height="4"/>
       <rect x="3" y="4" width="2" height="1"/><rect x="7" y="7" width="5" height="2" opacity=".7"/><rect x="13" y="5" width="2" height="1" opacity=".5"/>
     </svg>
-    <span class="digits" id="digits"></span><span class="unit">ft</span>
+    <span class="digits" id="digits"></span><span class="unit">{t('home.altimeter.unit')}</span>
   </div>
 
   <canvas id="intro" aria-hidden="true"></canvas>

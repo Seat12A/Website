@@ -1,47 +1,30 @@
 ---
 /*
  * Sign-in. The page reads the open methods from Tower on the server (GET /v1/auth/providers); signing in itself happens
- * in the browser (components/account/SignIn.tsx). `retour`: the page to go back to (a path of this site only).
+ * in the browser (components/pages/sign-in.tsx). `retour`: the page to go back to (a path of this site only).
  * Tower sends `?error=TWR-…` here when a provider sign-in fails.
  */
 export const prerender = false;
 
-import Page from '../layouts/Page.astro';
-import { SignIn } from '../components/account/SignIn';
+import App from '../layouts/App.astro';
+import { SignInPage } from '../components/pages/sign-in';
 import { get, TOWER_URL, CACHE_NONE } from '../lib/tower.js';
+import { createT } from '../i18n/index';
 
+const { locale, sidebarOpen } = Astro.locals;
+const t = createT(locale);
 const raw = Astro.url.searchParams.get('retour') ?? '';
-const back = /^\/(?!\/)[^\s\\]*$/.test(raw) && !raw.startsWith('/connexion') ? raw : '/compte';
+const back = /^\/(?!\/)[^\s\\]*$/.test(raw) && !raw.startsWith('/connexion') ? raw : '/fact-checks';
 const error = /^TWR-[A-Z]+-\d{3}$/.test(Astro.url.searchParams.get('error') ?? '') ? Astro.url.searchParams.get('error') : null;
 
-let methods: string[] = [], failed = false;
+let providers: string[] = [], failed = false;
 try {
-  methods = (await get('/v1/auth/providers')).methods ?? [];
+  providers = (await get('/v1/auth/providers')).methods ?? [];
 } catch {
   failed = true;
 }
 Astro.response.headers.set('Cache-Control', CACHE_NONE);
-const onlyPasskey = methods.length === 1 && methods[0] === 'passkey';
 ---
-<Page title="Se connecter · Seat 12A" description="Se connecter à Seat 12A pour participer aux discussions et demander des vérifications." current="/connexion" noindex>
-  <div class="min-h-[calc(100svh-var(--top))]">
-    <header class="flex h-14 items-center border-b px-4 md:px-6">
-      <h1 class="text-lg font-semibold tracking-tight">Se connecter</h1>
-    </header>
-    <div class="flex max-w-xl flex-col gap-8 px-4 pt-8 pb-16 md:px-6">
-      <p class="text-base leading-relaxed">
-        Lire les vérifications ne demande pas de compte. Un compte sert à écrire dans leurs discussions et à demander
-        qu’un post soit vérifié.
-      </p>
-      {onlyPasskey && (
-        <p class="text-sm leading-relaxed text-muted-foreground">
-          Pour l’instant, seule la connexion par clé d’accès est ouverte. Elle demande une clé déjà enregistrée sur un
-          compte Seat 12A.
-        </p>
-      )}
-      {failed
-        ? <p class="text-base text-muted-foreground">Le service de connexion ne répond pas. Réessayez dans quelques minutes.</p>
-        : <SignIn client:load methods={methods} api={TOWER_URL} origin={Astro.url.origin} back={back} error={error} />}
-    </div>
-  </div>
-</Page>
+<App title={t('account.signIn.metaTitle')} description={t('account.signIn.metaDescription')} noindex>
+  <SignInPage client:load locale={locale} sidebarOpen={sidebarOpen} providers={providers} failed={failed} api={TOWER_URL} origin={Astro.url.origin} back={back} error={error} />
+</App>

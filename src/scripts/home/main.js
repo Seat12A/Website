@@ -19,6 +19,7 @@ import { createIntro } from './intro.js';
 import { cellSize, createRenderer } from './renderer.js';
 import { createScroll } from './scroll.js';
 import { clamp, smooth } from './util.js';
+import { viewportHeight } from './viewport.js';
 
 const $ = (s) => document.querySelector(s);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -36,6 +37,7 @@ let cell = cellSize();
 function onResize() {
   cell = cellSize();
   root.style.setProperty('--cell', cell.css + 'px');
+  root.style.setProperty('--vh', viewportHeight() / 100 + 'px');      /* the scene's height: texts are centred on it */
   renderer?.resize();
 }
 onResize();
@@ -53,18 +55,17 @@ const nav = $('#nav');
 /* ---------- Buttons and links ---------- */
 $('#home')?.addEventListener('click', (e) => { e.preventDefault(); scroll.go(0); });
 document.querySelectorAll('[data-soon]').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
-$('#ask')?.addEventListener('submit', (e) => e.preventDefault());
 
 const sound = createCabinSound(), soundBtn = $('#snd'), soundLabel = $('#sndLabel');
 soundBtn.addEventListener('click', async () => {
   const on = await sound.toggle();
   soundBtn.setAttribute('aria-pressed', String(on));
-  soundLabel.textContent = on ? 'Son de cabine' : 'Son coupé';
+  soundLabel.textContent = on ? soundBtn.dataset.on : soundBtn.dataset.off;      /* texts come from home.json (index.astro) */
 });
 
 /* ---------- Calm zone: the sky behind the section being read gets a little quieter ---------- */
 function calmRect() {
-  let best = null, bd = 1e9; const H = innerHeight, W = innerWidth;
+  let best = null, bd = 1e9; const H = viewportHeight(), W = innerWidth;
   for (const s of sections) {
     const r = s.getBoundingClientRect(), d = Math.abs((r.top + r.bottom) / 2 - H / 2);
     if (d < bd) { bd = d; best = [s, r]; }
@@ -89,10 +90,10 @@ function frame(now) {
   scroll.placeTexts(y);
 
   const S = sky(f), ft = altFt(f), hz = horizon(f), tl = tilt(f);
-  const portrait = innerWidth < innerHeight * .9;
+  const VH = viewportHeight(), portrait = innerWidth < VH * .9;
   /* on a portrait screen, zoom out so that we see as much landscape across as on a wide screen (otherwise the scene,
      made for wide screens, shows a thin, enlarged slice and its clouds look like stacked bands) */
-  const zoom = portrait ? clamp(innerHeight / innerWidth, 1, 1.8) : 1;
+  const zoom = portrait ? clamp(VH / innerWidth, 1, 1.8) : 1;
   /* screen height (0..1 from the bottom) to scene height: the horizon and the top of the sea of clouds stay at the same
      height on screen as on a wide screen, only the field of view widens */
   const toScene = (y) => .5 + (y - .5) * zoom;

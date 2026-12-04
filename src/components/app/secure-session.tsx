@@ -18,8 +18,8 @@ import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 import { toast } from "sonner"
 import { useI18n } from "@/i18n/react"
-import { call, cancelled, passkeysSupported, signChallenge } from "@/lib/tower-browser"
-import { errorMessage } from "@/lib/errors"
+import { call, cancelled, passkeysSupported, signChallenge, TowerError } from "@/lib/tower-browser"
+import { accountError } from "@/lib/account-errors"
 import { useSession } from "@/components/app/session"
 
 const Ctx = React.createContext<{ ensureSecure: () => Promise<boolean> }>({ ensureSecure: async () => false })
@@ -51,7 +51,8 @@ export function SecureSessionProvider({ children }: { children: React.ReactNode 
       toast.success(t("common.secure.opened"))
       finish(true)
     } catch (e) {
-      if (!cancelled(e)) setError(errorMessage(e, t, locale, f))
+      const typed = "totp_code" in body || "recovery_code" in body
+      if (!cancelled(e)) setError(typed && e instanceof TowerError && e.code === "TWR-AUTH-011" ? t("account.codeRefused") : accountError(e, t, locale, f))
     } finally { setBusy(false) }
   }
   async function useKey() {
@@ -63,7 +64,7 @@ export function SecureSessionProvider({ children }: { children: React.ReactNode 
       await submit({ handle, credential })
     } catch (e) {
       setBusy(false)
-      if (!cancelled(e)) setError(errorMessage(e, t, locale, f))
+      if (!cancelled(e)) setError(accountError(e, t, locale, f))
     }
   }
 

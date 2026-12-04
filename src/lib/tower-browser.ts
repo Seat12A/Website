@@ -102,9 +102,9 @@ export async function signInWithPasskey(): Promise<void> {
   await call('POST', '/v1/auth/passkey', { handle, credential: credentialJSON(cred) });
 }
 
-/** Register a passkey on the signed-in account (Tower asks for a recent sign-in for the first one). */
-export async function addPasskey(name: string): Promise<void> {
-  const { handle, options: o } = await call<{ handle: string; options: any }>('POST', '/v1/auth/webauthn/options', { passkey: true });
+/** Register a passkey (or, with passkey=false, a plain security key) on the signed-in account (Tower asks for a recent sign-in for the first one). */
+export async function addPasskey(name: string, passkey = true): Promise<void> {
+  const { handle, options: o } = await call<{ handle: string; options: any }>('POST', '/v1/auth/webauthn/options', { passkey });
   const cred = (await navigator.credentials.create({
     publicKey: {
       ...o, challenge: fromB64(o.challenge), user: { ...o.user, id: fromB64(o.user.id) },

@@ -1,0 +1,13 @@
+---
+/* Staff tool: data is read in the browser with the person's own session (components/pages/watchlist.tsx). */
+import App from '../layouts/App.astro';
+import { WatchlistPage } from '../components/pages/watchlist';
+import { createT } from '../i18n/index';
+
+const { locale, sidebarOpen } = Astro.locals;
+const t = createT(locale);
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+---
+<App title={t('sources.watchlist.metaTitle')} description={t('sources.watchlist.metaDescription')} noindex>
+  <WatchlistPage client:load locale={locale} sidebarOpen={sidebarOpen} />
+</App>

@@ -1,0 +1,15 @@
+---
+/* One account: roles, personal permissions, status, activity. Loaded in the browser with the person's session. */
+import App from '../../../layouts/App.astro';
+import { AccountPage } from '../../../components/pages/account';
+import { createT } from '../../../i18n/index';
+
+const { locale, sidebarOpen } = Astro.locals;
+const t = createT(locale);
+const id = /^\d{1,20}$/.test(Astro.params.id ?? '') ? Astro.params.id : null;
+if (!id) Astro.response.status = 404;
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+---
+<App title={t('admin.account.metaTitle')} description={t('admin.account.description')} noindex>
+  <AccountPage client:load locale={locale} sidebarOpen={sidebarOpen} id={id} />
+</App>

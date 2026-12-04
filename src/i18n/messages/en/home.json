@@ -1,0 +1,86 @@
+{
+  "meta": {
+    "title": "Seat 12A · Rise above what is circulating",
+    "description": "Seat 12A checks and puts into context what circulates on X, in French, with its sources. Free, ad-free, open source."
+  },
+  "nav": {
+    "label": "Main navigation",
+    "homeLabel": "Seat 12A, home",
+    "request": "Request",
+    "extension": "Add the extension"
+  },
+  "hero": {
+    "title": "Rise above what is circulating.",
+    "text": "On social networks, a claim can travel around the web before anyone has checked that it is true. Seat 12A checks posts circulating on X, adds the missing context and gives its sources.",
+    "cta": "See the fact-checks",
+    "extension": "Add the extension"
+  },
+  "fog": {
+    "title": "On social networks, it is hard to see.",
+    "text": "News feeds push whatever makes people react, often anger or fear. And false claims spread faster than true ones: on Twitter, a true story takes on average six times longer than a false one to reach 1,500 people. During an election, that can weigh heavily.",
+    "sourcePrefix": "Source:",
+    "sourceLink": "MIT study of 126,000 rumours, Science, 2018"
+  },
+  "does": {
+    "title": "What Seat 12A does.",
+    "check": {
+      "title": "Check posts",
+      "text": "Is this figure right? Does this quote exist? We trace it back to the source."
+    },
+    "context": {
+      "title": "Put posts back in context",
+      "text": "A photo from 2015 passed off as yesterday’s, a sentence cut short: we show what is missing."
+    },
+    "nuance": {
+      "title": "Add nuance",
+      "text": "Many posts are neither completely true nor completely false. We explain what is certain and what is not."
+    }
+  },
+  "open": {
+    "title": "Free, and everything is public.",
+    "free": {
+      "title": "Free",
+      "text": "No ads, no subscription, nothing to buy."
+    },
+    "code": {
+      "title": "Open source",
+      "text": "All the code is public: anyone can see how it works.",
+      "link": "See the code"
+    },
+    "method": {
+      "title": "Public method",
+      "text": "We explain how we choose the posts to check and how we reach a conclusion."
+    },
+    "sources": {
+      "title": "Sources",
+      "text": "Every fact-check gives its sources, so that you can check for yourself."
+    }
+  },
+  "ask": {
+    "title": "In doubt? Ask the question.",
+    "text": "Paste a claim or a link. We look for sources, and we also tell you when we do not know.",
+    "label": "Claim or link to check",
+    "placeholder": "Is this photo really from 2024?",
+    "submit": "Check",
+    "note": "On a computer, the extension spots posts worth checking right on X (Chrome, Edge, Brave…).",
+    "extension": "Add the extension"
+  },
+  "internet": {
+    "title": "We love the internet.",
+    "text": "Wikipedia, free online courses, open archives: there has never been so much knowledge within reach. We just want to keep being able to trust it."
+  },
+  "end": {
+    "title": "You may now unfasten your seat belt.",
+    "text": "Before sharing a surprising post, take a minute to check it. It may already have been.",
+    "extension": "Add the extension",
+    "cta": "See the fact-checks"
+  },
+  "sound": {
+    "title": "Cabin sound",
+    "off": "Sound off",
+    "on": "Cabin sound"
+  },
+  "altimeter": {
+    "unit": "ft"
+  }
+}

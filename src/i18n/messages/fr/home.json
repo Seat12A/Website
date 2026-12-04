@@ -1,0 +1,86 @@
+{
+  "meta": {
+    "title": "Seat 12A · Prenez de la hauteur sur ce qui circule",
+    "description": "Seat 12A vérifie et remet en contexte ce qui circule sur X, en français, avec ses sources. Gratuit, sans publicité, code ouvert."
+  },
+  "nav": {
+    "label": "Navigation principale",
+    "homeLabel": "Seat 12A, accueil",
+    "request": "Demander",
+    "extension": "Ajouter l’extension"
+  },
+  "hero": {
+    "title": "Prenez de la hauteur sur ce qui circule.",
+    "text": "Sur les réseaux, une info peut faire le tour du web avant que quiconque ait vérifié qu’elle est vraie. Seat 12A vérifie des posts qui circulent sur X, ajoute le contexte qui manque et donne ses sources.",
+    "cta": "Voir les fact-checks",
+    "extension": "Ajouter l’extension"
+  },
+  "fog": {
+    "title": "Sur les réseaux, on y voit mal.",
+    "text": "Les fils d’actualité mettent en avant ce qui fait réagir, souvent la colère ou la peur. Et les fausses infos circulent plus vite que les vraies : sur Twitter, une info vraie met en moyenne six fois plus de temps qu’une fausse à atteindre 1 500 personnes. Pendant une élection, ça peut peser lourd.",
+    "sourcePrefix": "Source :",
+    "sourceLink": "étude du MIT sur 126 000 rumeurs, Science, 2018"
+  },
+  "does": {
+    "title": "Ce que fait Seat 12A.",
+    "check": {
+      "title": "Vérifier les posts",
+      "text": "Ce chiffre est-il juste ? Cette citation existe-t-elle ? On remonte à la source."
+    },
+    "context": {
+      "title": "Remettre les posts dans leur contexte",
+      "text": "Une photo de 2015 présentée comme d’hier, une phrase coupée : on montre ce qui manque."
+    },
+    "nuance": {
+      "title": "Apporter de la nuance",
+      "text": "Beaucoup de posts ne sont ni complètement vrais ni complètement faux. On explique ce qui est sûr et ce qui ne l’est pas."
+    }
+  },
+  "open": {
+    "title": "Gratuit, et tout est public.",
+    "free": {
+      "title": "Gratuit",
+      "text": "Pas de pub, pas d’abonnement, rien à acheter."
+    },
+    "code": {
+      "title": "Code ouvert",
+      "text": "Tout le code est public : chacun peut aller voir comment ça marche.",
+      "link": "Voir le code"
+    },
+    "method": {
+      "title": "Méthode publique",
+      "text": "On explique comment on choisit les posts à vérifier et comment on arrive à une conclusion."
+    },
+    "sources": {
+      "title": "Sources",
+      "text": "Chaque vérification donne ses sources, pour que vous puissiez vérifier vous-même."
+    }
+  },
+  "ask": {
+    "title": "Un doute ? Posez la question.",
+    "text": "Collez une affirmation ou un lien. On cherche les sources, et on vous dit aussi quand on ne sait pas.",
+    "label": "Affirmation ou lien à vérifier",
+    "placeholder": "Cette photo date-t-elle vraiment de 2024 ?",
+    "submit": "Vérifier",
+    "note": "Sur ordinateur, l’extension repère les posts à vérifier directement sur X (Chrome, Edge, Brave…).",
+    "extension": "Ajouter l’extension"
+  },
+  "internet": {
+    "title": "On aime Internet.",
+    "text": "Wikipédia, les cours en ligne gratuits, les archives ouvertes : on n’a jamais eu autant de savoir à portée de main. On veut juste pouvoir continuer à s’y fier."
+  },
+  "end": {
+    "title": "Vous pouvez détacher votre ceinture.",
+    "text": "Avant de partager un post surprenant, prenez une minute pour le vérifier. Il l’a peut-être déjà été.",
+    "extension": "Ajouter l’extension",
+    "cta": "Voir les fact-checks"
+  },
+  "sound": {
+    "title": "Son de cabine",
+    "off": "Son coupé",
+    "on": "Son de cabine"
+  },
+  "altimeter": {
+    "unit": "ft"
+  }
+}

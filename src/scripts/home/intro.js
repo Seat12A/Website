@@ -8,6 +8,8 @@
  * the scene. Its clock advances frame by frame, at most 1/15 s per frame, and only from the third frame: the first
  * frames can be slow (the scene shader compiles), and the reveal would otherwise jump to the end before anyone sees it.
  */
+import { viewportHeight } from './viewport.js';
+
 const HOLD = .15, OPEN = 1.05, SPREAD = .65, RIM = .07;
 
 /* 8×8 Bayer matrix, values 0..63 */
@@ -34,7 +36,7 @@ export function createIntro(canvas, reducedMotion) {
   return function draw(now, pal, cellCss) {
     if (++frames > 3) t += Math.min(1 / 15, (now - last) / 1000);
     last = now;
-    const gw = Math.ceil(innerWidth / cellCss), gh = Math.ceil(innerHeight / cellCss);
+    const gw = Math.ceil(innerWidth / cellCss), gh = Math.ceil(viewportHeight() / cellCss);
     if (canvas.width !== gw || canvas.height !== gh || !img) {
       canvas.width = gw; canvas.height = gh;
       canvas.style.width = gw * cellCss + 'px'; canvas.style.height = gh * cellCss + 'px';
