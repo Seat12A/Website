@@ -36,17 +36,12 @@ export default async function handle({ url, p, method, perms, send, error }) {
   let m = p.match(/^\/v1\/cases\/([^/]+)\/(details|discussion|verdict)$/);
   if (m) {
     const extra = EXTRA.find((c) => c.short_id === m[1]);
-    const base = MOCK_CASE_ROWS.find((c) => c.short_id === m[1]);
     if (m[2] === 'details' && extra) {
       return send(200, { ...extra, under_investigation: true, content: { platform: 'x', external_id: extra.external_id, url: extra.url, lang: 'fr' }, claim: null, verdict: null, note: null,
         posts_count: 1, timeline: [{ status: 'requested', at: extra.created_at, from_status: null, actor: 'Camille D.', reason: null }, ...(extra.status !== 'requested' ? [{ status: extra.status, at: extra.updated_at, from_status: 'requested', actor: 'Équipe de test', reason: 'Pris en charge' }] : [])],
         internal: { discord_thread_id: '1100000000000000001', draft_id: null, verdict_status: null, confidence: null, level: 'N2', version: 3, opened_by: 'Camille D.' } }), true;
     }
-    if (m[2] === 'details' && base) {
-      return send(200, { ...mockDetails(base), status: STATUS[MOCK_CASE_ROWS.indexOf(base)] ?? 'published', priority: 0, assigned_to: 'Équipe de test',
-        timeline: mockDetails(base).timeline.map((t) => ({ ...t, actor: 'Équipe de test' })),
-        internal: { discord_thread_id: '1100000000000000002', draft_id: null, verdict_status: 'published', confidence: 0.87, level: 'N3', version: 4, opened_by: 'Radar' } }), true;
-    }
+    // 8629aa50..57 are served by tools/mock/staff.js (consistent with each status): defer
     if (extra && m[2] === 'discussion') return send(200, { case: extra.short_id, closed: false, closed_until: null, reason: null, messages: [] }), true;
     if (extra && m[2] === 'verdict') return send(200, { case: extra.short_id, open: null, reviews: [], premortem_suggested: false, under_investigation: true, published: null }), true;
   }

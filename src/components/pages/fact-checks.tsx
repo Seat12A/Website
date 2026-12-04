@@ -29,7 +29,7 @@ export function FactChecksPage(props: Props) {
 }
 
 const idFromPath = () => location.pathname.match(/^\/fact-checks\/([0-9a-f-]{8,36})\/?$/i)?.[1]?.toLowerCase() ?? null
-const tabFromHash = (): Tab => { const h = location.hash.slice(1) as Tab; return TABS.includes(h) ? h : "overview" }
+const tabFromHash = (): Tab => { const h = location.hash.slice(1).split("/")[0] as Tab; return TABS.includes(h) ? h : "overview" }
 const isEditable = (el: EventTarget | null) => el instanceof HTMLElement && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))
 
 function Workspace({ initialId, filters: initialFilters, list: initialList, detail: seed }: Props) {
