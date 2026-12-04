@@ -84,3 +84,17 @@ nécessité). Jamais « association ». Ce que le texte dit du fonctionnement do
 
 `npm run build` vert ; captures clair + sombre + 390 px + `LANGUE=en` des pages touchées, regardées ; aucune
 erreur de console ; aucune chaîne visible en dur dans le JSX (tout passe par `t()`).
+
+## Principe d'organisation (Jules, 04/12/2026, après la première version)
+
+« Avoir plein d'informations juste en défilant c'est horrible, fais que tout soit classé sous quelque chose. Quand on
+arrive, une vue d'ensemble ; après, si on le souhaite, on appuie sur Discussion et là la discussion. Pas tout en vrac. »
+
+- Chaque écran de détail s'ouvre sur une **vue d'ensemble courte** (tient dans un écran d'ordinateur sans défiler) :
+  ce qui compte, et des liens ou compteurs vers le reste.
+- Tout le reste est **rangé derrière une navigation** (onglets, sous-onglets, sections d'une barre latérale) : un seul
+  sujet affiché à la fois. Jamais une longue colonne qui empile les sujets.
+- Chaque entrée de navigation porte un compteur ou un état utile (« Discussion 5 », « Éléments 3 · 1 à décider »).
+- Les propriétés vont dans une colonne latérale quand la place le permet, sinon dans un onglet dédié, jamais en gros
+  bloc au milieu du contenu.
+- La navigation choisie est dans l'adresse (hash ou paramètre) : un lien partagé ouvre le même onglet.

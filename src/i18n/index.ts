@@ -21,11 +21,16 @@ for (const [path, tree] of Object.entries(files)) {
 export type Vars = Record<string, string | number | null | undefined>;
 export type T = (key: string, vars?: Vars) => string;
 
+/* Walks the key segment by segment; a JSON key may itself contain dots (values.quotas."cases.create"), so when a
+   segment is missing, the rest of the key is tried as one name. */
 function lookup(locale: string, key: string): string | Tree | undefined {
   let node: string | Tree | undefined = MESSAGES[locale];
-  for (const part of key.split('.')) {
+  const parts = key.split('.');
+  for (let i = 0; i < parts.length; i++) {
     if (node == null || typeof node === 'string') return undefined;
-    node = node[part];
+    const next: string | Tree | undefined = node[parts[i]];
+    if (next === undefined) return node[parts.slice(i).join('.')];
+    node = next;
   }
   return node;
 }
