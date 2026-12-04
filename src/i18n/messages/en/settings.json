@@ -153,7 +153,27 @@
     "unlimited": "No limit",
     "note": "Counters go back to zero every day at midnight (UTC). New accounts have lower limits, which rise with age.",
     "emptyTitle": "No limit to show",
-    "emptyDescription": "Your account’s limits will appear here."
+    "emptyDescription": "Your account’s limits will appear here.",
+    "names": {
+      "cases": {
+        "create": "Fact-check requests"
+      },
+      "discussions": {
+        "post": "Discussion messages"
+      },
+      "contributions": {
+        "submit": "Evidence proposed"
+      },
+      "factcheck": {
+        "ai_request": "Automatic investigations requested"
+      },
+      "mcp": {
+        "calls": "Assistant calls (MCP)"
+      },
+      "citations": {
+        "check": "Citation checks"
+      }
+    }
   },
   "activity": {
     "title": "Account activity",
@@ -163,24 +183,36 @@
     "emptyTitle": "No activity",
     "emptyDescription": "Your actions will appear here: sign-ins, requests, messages.",
     "actions": {
-      "auth.signed_in": "Signed in",
-      "auth.session_revoked": "Device signed out",
-      "auth.identity_linked": "Sign-in method linked",
-      "auth.identity_unlinked": "Sign-in method removed",
-      "auth.factor_added": "Second factor added",
-      "auth.factor_removed": "Second factor removed",
-      "auth.factor_failed": "Second factor refused",
-      "auth.recovery_codes_regenerated": "Recovery codes regenerated",
-      "auth.secure_session_opened": "Secure session opened",
-      "auth.secure_session_closed": "Secure session closed",
-      "account.created": "Account created",
-      "case.requested": "Fact-check requested",
-      "case.opened": "Fact-check opened",
-      "discussion.message_posted": "Message posted",
-      "discussion.reaction_added": "Reaction added",
-      "discussion.reaction_removed": "Reaction removed",
-      "oauth.authorized": "Assistant authorized",
-      "secure.read": "Read in a secure session"
+      "auth": {
+        "signed_in": "Signed in",
+        "session_revoked": "Device signed out",
+        "identity_linked": "Sign-in method linked",
+        "identity_unlinked": "Sign-in method removed",
+        "factor_added": "Second factor added",
+        "factor_removed": "Second factor removed",
+        "factor_failed": "Second factor refused",
+        "recovery_codes_regenerated": "Recovery codes regenerated",
+        "secure_session_opened": "Secure session opened",
+        "secure_session_closed": "Secure session closed"
+      },
+      "account": {
+        "created": "Account created"
+      },
+      "case": {
+        "requested": "Fact-check requested",
+        "opened": "Fact-check opened"
+      },
+      "discussion": {
+        "message_posted": "Message posted",
+        "reaction_added": "Reaction added",
+        "reaction_removed": "Reaction removed"
+      },
+      "oauth": {
+        "authorized": "Assistant authorized"
+      },
+      "secure": {
+        "read": "Read in a secure session"
+      }
     }
   }
 }

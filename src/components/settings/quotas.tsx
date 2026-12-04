@@ -3,7 +3,7 @@ import { FieldDescription, FieldLegend, FieldSet } from "@/components/ui/field"
 import { Progress } from "@/components/ui/progress"
 import { useI18n } from "@/i18n/react"
 import { call } from "@/lib/tower-browser"
-import { valueLabel } from "@/lib/format"
+import { hasKey } from "@/i18n/index"
 import { SectionError, SectionSkeleton, useLoad } from "@/components/settings/shared"
 
 interface Quota { quota: string; limit: number; used: number; remaining: number; resets_at: string }
@@ -24,7 +24,7 @@ export function QuotasSettings() {
         <div className="flex flex-col gap-5">
           {state.data.map((q) => {
             const off = q.limit <= 0
-            const label = valueLabel(t, locale, "quotas", q.quota)
+            const label = hasKey(locale, `settings.quotas.names.${q.quota}`) ? t(`settings.quotas.names.${q.quota}`) : q.quota
             return (
               <div key={q.quota} className="flex flex-col gap-2">
                 <div className="flex items-baseline justify-between gap-4 text-sm">

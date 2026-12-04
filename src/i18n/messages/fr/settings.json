@@ -153,7 +153,27 @@
     "unlimited": "Sans limite",
     "note": "Les compteurs reviennent à zéro chaque jour à minuit (UTC). Les comptes récents ont des limites plus basses, qui montent avec l’ancienneté.",
     "emptyTitle": "Aucune limite à afficher",
-    "emptyDescription": "Les limites de votre compte apparaîtront ici."
+    "emptyDescription": "Les limites de votre compte apparaîtront ici.",
+    "names": {
+      "cases": {
+        "create": "Demandes de vérification"
+      },
+      "discussions": {
+        "post": "Messages dans les discussions"
+      },
+      "contributions": {
+        "submit": "Éléments de preuve proposés"
+      },
+      "factcheck": {
+        "ai_request": "Enquêtes automatiques demandées"
+      },
+      "mcp": {
+        "calls": "Appels depuis un assistant (MCP)"
+      },
+      "citations": {
+        "check": "Vérifications de citations"
+      }
+    }
   },
   "activity": {
     "title": "Activité du compte",
@@ -163,24 +183,36 @@
     "emptyTitle": "Aucune activité",
     "emptyDescription": "Vos actions apparaîtront ici : connexions, demandes, messages.",
     "actions": {
-      "auth.signed_in": "Connexion",
-      "auth.session_revoked": "Appareil déconnecté",
-      "auth.identity_linked": "Méthode de connexion liée",
-      "auth.identity_unlinked": "Méthode de connexion retirée",
-      "auth.factor_added": "Second facteur ajouté",
-      "auth.factor_removed": "Second facteur retiré",
-      "auth.factor_failed": "Second facteur refusé",
-      "auth.recovery_codes_regenerated": "Codes de secours régénérés",
-      "auth.secure_session_opened": "Session sécurisée ouverte",
-      "auth.secure_session_closed": "Session sécurisée fermée",
-      "account.created": "Compte créé",
-      "case.requested": "Vérification demandée",
-      "case.opened": "Vérification ouverte",
-      "discussion.message_posted": "Message publié",
-      "discussion.reaction_added": "Réaction ajoutée",
-      "discussion.reaction_removed": "Réaction retirée",
-      "oauth.authorized": "Assistant autorisé",
-      "secure.read": "Lecture en session sécurisée"
+      "auth": {
+        "signed_in": "Connexion",
+        "session_revoked": "Appareil déconnecté",
+        "identity_linked": "Méthode de connexion liée",
+        "identity_unlinked": "Méthode de connexion retirée",
+        "factor_added": "Second facteur ajouté",
+        "factor_removed": "Second facteur retiré",
+        "factor_failed": "Second facteur refusé",
+        "recovery_codes_regenerated": "Codes de secours régénérés",
+        "secure_session_opened": "Session sécurisée ouverte",
+        "secure_session_closed": "Session sécurisée fermée"
+      },
+      "account": {
+        "created": "Compte créé"
+      },
+      "case": {
+        "requested": "Vérification demandée",
+        "opened": "Vérification ouverte"
+      },
+      "discussion": {
+        "message_posted": "Message publié",
+        "reaction_added": "Réaction ajoutée",
+        "reaction_removed": "Réaction retirée"
+      },
+      "oauth": {
+        "authorized": "Assistant autorisé"
+      },
+      "secure": {
+        "read": "Lecture en session sécurisée"
+      }
     }
   }
 }
