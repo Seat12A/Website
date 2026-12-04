@@ -19,7 +19,7 @@ const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, colorScheme: process.env.SOMBRE ? 'dark' : 'light' });
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
-page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+page.on('console', (m) => m.type() === 'error' && !/status of (401|403)/.test(m.text()) && errors.push(m.text()));   // 401/403: /v1/me for a visitor
 const shot = (n) => page.screenshot({ path: path.join(out, n) });
 const wait = (ms) => page.waitForTimeout(ms);
 await page.goto('http://127.0.0.1:4392/fact-checks', { waitUntil: 'networkidle' });

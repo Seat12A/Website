@@ -35,6 +35,15 @@ import search from '@material-symbols/svg-400/rounded/search.svg?raw';
 import searchOff from '@material-symbols/svg-400/rounded/search_off.svg?raw';
 import sell from '@material-symbols/svg-400/rounded/sell.svg?raw';
 import swapVert from '@material-symbols/svg-400/rounded/swap_vert.svg?raw';
+import flagSvg from '@material-symbols/svg-400/rounded/flag.svg?raw';
+import keySvg from '@material-symbols/svg-400/rounded/key.svg?raw';
+import linkSvg from '@material-symbols/svg-400/rounded/link.svg?raw';
+import logoutSvg from '@material-symbols/svg-400/rounded/logout.svg?raw';
+import mailSvg from '@material-symbols/svg-400/rounded/mail.svg?raw';
+import replySvg from '@material-symbols/svg-400/rounded/reply.svg?raw';
+import keyboardArrowUp from '@material-symbols/svg-400/rounded/keyboard_arrow_up.svg?raw';
+import progressActivity from '@material-symbols/svg-400/rounded/progress_activity.svg?raw';
+import scheduleSvg from '@material-symbols/svg-400/rounded/schedule.svg?raw';
 
 export type Icon = (props: React.ComponentProps<'svg'>) => React.JSX.Element;
 
@@ -81,3 +90,12 @@ export const SearchIcon = make(search, 'SearchIcon');
 export const SearchOffIcon = make(searchOff, 'SearchOffIcon');
 export const TagIcon = make(sell, 'TagIcon');
 export const SortIcon = make(swapVert, 'SortIcon');
+export const FlagIcon = make(flagSvg, 'FlagIcon');
+export const KeyIcon = make(keySvg, 'KeyIcon');
+export const LinkIcon = make(linkSvg, 'LinkIcon');
+export const LogoutIcon = make(logoutSvg, 'LogoutIcon');
+export const MailIcon = make(mailSvg, 'MailIcon');
+export const ReplyIcon = make(replySvg, 'ReplyIcon');
+export const ScheduleIcon = make(scheduleSvg, 'ScheduleIcon');
+export const ChevronUpIcon = make(keyboardArrowUp, 'ChevronUpIcon');
+export const SpinnerIcon = make(progressActivity, 'SpinnerIcon');

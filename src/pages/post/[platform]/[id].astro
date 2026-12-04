@@ -15,8 +15,9 @@ import { Sources } from '../../../components/fc/Sources';
 import { SearchBox } from '../../../components/fc/SearchBox';
 import { VerdictBadge } from '../../../components/fc/VerdictBadge';
 import { Badge } from '../../../components/ui/badge';
+import { buttonVariants } from '../../../components/ui/button';
 
-import { ApiError, postVerdict, CACHE_NONE, CACHE_NOT_FOUND, CACHE_OK } from '../../../lib/tower.js';
+import { ApiError, factcheckStatus, postVerdict, CACHE_NONE, CACHE_NOT_FOUND, CACHE_OK } from '../../../lib/tower.js';
 import { CONTEXT_NEED, CONTEXT_TYPES, PLATFORMS, longDate, quote, safeUrl } from '../../../lib/labels.js';
 
 const { platform = '', id = '' } = Astro.params;
@@ -34,6 +35,12 @@ if (known) {
     }
   }
 }
+/* no verdict in force: is a fact-check under way, or is there an older one (expired, replaced)? */
+let status = null;
+if (none && known) status = await factcheckStatus(platform, id).catch(() => null);
+const inProgress = status?.status === 'in_progress';
+const older = status?.status === 'verified' && status.case ? status.case : null;
+
 Astro.response.status = !known ? 404 : failed ? 503 : 200;
 Astro.response.headers.set('Cache-Control', failed ? CACHE_NONE : post ? CACHE_OK : CACHE_NOT_FOUND);
 
@@ -42,6 +49,8 @@ const claims = post?.claims ?? [];
 const h3 = 'text-base font-semibold';
 const heading = failed ? 'La vérification de ce post n’est pas disponible pour le moment.'
   : claims.length ? (claims.length > 1 ? `Ce post contient ${claims.length} affirmations vérifiées.` : 'Ce post a été vérifié.')
+  : inProgress ? 'Une vérification de ce post est en cours.'
+  : older ? 'Ce post a une vérification publiée, sans verdict en vigueur.'
   : known ? 'Ce post n’a pas (encore) été vérifié par Seat 12A.' : 'Ce lien n’est pas reconnu.';
 ---
 <Page title={`${heading} · Seat 12A`} description="Ce post a-t-il été vérifié par Seat 12A ?" current="/fact-checks" noindex>
@@ -52,7 +61,16 @@ const heading = failed ? 'La vérification de ce post n’est pas disponible pou
         <header class="flex flex-col gap-3">
           <h1 class="type-title">{heading}</h1>
           {failed && <p class="text-base leading-relaxed text-muted-foreground">Le service qui fournit les vérifications ne répond pas. Réessayez dans quelques minutes.</p>}
-          {none && known && <p class="text-base leading-relaxed text-muted-foreground">Seuls les verdicts en vigueur sont affichés{'\u00A0'}: une vérification ancienne ou remplacée par une plus récente n'apparaît pas ici. Vous pouvez aussi chercher l'affirmation avec quelques mots.</p>}
+          {none && known && inProgress && <p class="text-base leading-relaxed text-muted-foreground">Elle sera publiée ici si elle aboutit. Vous pouvez ajouter votre demande{'\u00A0'}: le nombre de demandes fait partie des critères qui ordonnent la file de l'équipe.</p>}
+          {none && known && older && <p class="text-base leading-relaxed text-muted-foreground">Son verdict a pu expirer ou être remplacé{'\u00A0'}: la page de la vérification dit ce qu'il en est.</p>}
+          {none && known && !inProgress && !older && <p class="text-base leading-relaxed text-muted-foreground">Seuls les verdicts en vigueur sont affichés{'\u00A0'}: une vérification ancienne ou remplacée par une plus récente n'apparaît pas ici. Vous pouvez demander une vérification, ou chercher l'affirmation avec quelques mots.</p>}
+          {none && known && (
+            <div class="flex flex-wrap gap-2">
+              {older
+                ? <a class={buttonVariants()} href={`/fact-checks/${older}`}>Voir la vérification</a>
+                : platform === 'x' && <a class={buttonVariants()} href={`/demander?post=${id}`}>{inProgress ? 'Ajouter ma demande' : 'Demander une vérification'}</a>}
+            </div>
+          )}
           {!known && <p class="text-base leading-relaxed text-muted-foreground">Collez le lien complet d'un post X, du type https://x.com/compte/status/1234…</p>}
         </header>
 

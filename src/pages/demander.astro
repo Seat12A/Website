@@ -1,0 +1,28 @@
+---
+/*
+ * Ask for a fact-check of an X post. `?post=` (an id or a link) prefills it, e.g. from the page of a post that has not
+ * been checked. Everything happens in the browser (components/account/RequestCheck.tsx): asking needs a signed-in person.
+ */
+export const prerender = false;
+
+import Page from '../layouts/Page.astro';
+import { RequestCheck } from '../components/account/RequestCheck';
+import { CACHE_OK } from '../lib/tower.js';
+
+const post = (Astro.url.searchParams.get('post') ?? '').slice(0, 300);
+Astro.response.headers.set('Cache-Control', CACHE_OK);
+---
+<Page title="Demander une vérification · Seat 12A" description="Demandez à Seat 12A de vérifier un post X." current="/demander" noindex={Boolean(post)}>
+  <div class="min-h-[calc(100svh-var(--top))]">
+    <header class="flex h-14 items-center border-b px-4 md:px-6">
+      <h1 class="text-lg font-semibold tracking-tight">Demander une vérification</h1>
+    </header>
+    <div class="flex max-w-2xl flex-col gap-8 px-4 pt-8 pb-16 md:px-6">
+      <p class="text-base leading-relaxed">
+        Collez le lien d’un post X. Vous verrez s’il a déjà été vérifié, s’il est en cours, ou s’il ne l’est pas encore.
+        Pour demander une vérification, il faut un compte.
+      </p>
+      <RequestCheck client:load initial={post} />
+    </div>
+  </div>
+</Page>

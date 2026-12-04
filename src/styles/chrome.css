@@ -33,6 +33,8 @@
 .brand { display: flex; align-items: center; color: var(--white); text-decoration: none; }
 .brand svg { height: 24px; width: auto; display: block; }
 .nav-links { display: flex; gap: 4px; }
+.nav-account { color: var(--soft); text-decoration: none; font: 500 14px/1 var(--sans); padding: 10px 12px; margin-right: 6px; border-radius: 99px; white-space: nowrap; max-width: 14em; overflow: hidden; text-overflow: ellipsis; transition: color .2s; }
+.nav-account:hover, .nav-account[aria-current="page"] { color: var(--white); }
 .nav-links a { color: var(--soft); text-decoration: none; font: 500 14px/1 var(--sans); padding: 10px 12px; border-radius: 99px; transition: color .2s; }
 .nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--white); }
 .nav-links a[aria-current="page"] { background: rgba(255, 255, 255, .08); }
@@ -72,6 +74,8 @@ button.link { appearance: none; border: 0; cursor: pointer; padding: 0 0 4px; ba
 
 @media (max-width: 760px) {
   .nav-links { display: none; }
+  .nav.page .nav-account { margin-left: auto; max-width: 8em; }
+  .nav.page .btn.small { white-space: nowrap; }
   .brand svg { height: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {

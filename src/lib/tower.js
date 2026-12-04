@@ -5,13 +5,15 @@
  *
  * TOWER_API_URL (optional, not secret) points to another instance, e.g. a local mock: see tools/pages.js.
  *
- * Transition: the production Tower may not serve /v1/cases/search, /stats and /details yet. When those routes are
- * missing, `searchCases` and `caseDetails` fall back to the older /v1/cases routes (fewer fields, no filters) and say
- * so with `legacy: true`. Remove the fallback once every Tower in use serves the new routes.
+ * A case is named by its short id (`short_id`, 8 hex characters or one more on a collision): it is what links carry.
+ * Tower still accepts the full UUID (`public_id`) during the transition, and matches short ids exactly, never by prefix.
  */
 
 const API = (process.env.TOWER_API_URL || import.meta.env.TOWER_API_URL || 'https://api.seat12a.org').replace(/\/+$/, '');
 const TIMEOUT_MS = 8000;
+
+/* The address the browser uses for the calls that need a signed-in person (src/lib/tower-browser.ts). */
+export const TOWER_URL = API;
 
 export class ApiError extends Error {
   constructor(status, body) {
@@ -51,55 +53,50 @@ export async function get(path, params) {
   return body;
 }
 
-/* A route this Tower does not serve yet: a plain 404, or /search and /stats caught by /v1/cases/{public_id}. */
-function missingRoute(e) {
-  if (!(e instanceof ApiError)) return false;
-  if (e.code === 'TWR-GEN-002') return true;
-  return e.code === 'TWR-GEN-001' && (e.details?.errors ?? []).some((x) => x.field === 'path.public_id');
-}
-
 export const isNotFound = (e) => e instanceof ApiError && (e.code === 'TWR-DOS-001' || e.code === 'TWR-GEN-001' || e.status === 404);
+
+/* What Tower accepts as a case id: a short id (8 hex characters or more) or a full UUID. */
+export const CASE_ID = /^(?:[0-9a-f]{8,32}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 
 /* ---------- Cases ---------- */
 
-/** Published cases matching `filters` (see §3.1). Returns the API page, plus `legacy` when filters could not apply. */
-export async function searchCases(filters) {
-  try {
-    return { ...(await get('/v1/cases/search', filters)), legacy: false };
-  } catch (e) {
-    if (!missingRoute(e)) throw e;
-  }
-  const perPage = Number(filters.per_page) || 20, page = Math.max(1, Number(filters.page) || 1);
-  const all = await get('/v1/cases', { limit: 200 });
-  const items = all.map((c) => ({ ...c, url: c.x_post_id ? `https://x.com/i/status/${c.x_post_id}` : null, platform: c.x_post_id ? 'x' : null, jurisdictions: [], veracity: null, verdict_state: null, published_at: null }));
-  return { items: items.slice((page - 1) * perPage, page * perPage), page, per_page: perPage, total: items.length, pages: Math.ceil(items.length / perPage), legacy: true };
+/** Published cases matching `filters` (docs/api-tower.md §3.1). */
+export function searchCases(filters) {
+  return get('/v1/cases/search', filters);
 }
 
-/** Aggregated counts for the same filters (§3.3), or null when this Tower has no /stats yet. */
-export async function caseStats(filters) {
-  try {
-    return await get('/v1/cases/stats', filters);
-  } catch (e) {
-    if (missingRoute(e)) return null;
-    throw e;
-  }
+/** Aggregated counts for the same filters (§3.3). */
+export function caseStats(filters) {
+  return get('/v1/cases/stats', filters);
 }
 
-/** Everything for the page of a case (§3.2). Throws ApiError (see isNotFound) for an unknown or unpublished case. */
-export async function caseDetails(publicId) {
-  try {
-    return { ...(await get(`/v1/cases/${encodeURIComponent(publicId)}/details`, { lang: 'fr' })), legacy: false };
-  } catch (e) {
-    if (!missingRoute(e) || e.code === 'TWR-GEN-001') throw e;
-  }
-  const c = await get(`/v1/cases/${encodeURIComponent(publicId)}`);
-  return {
-    ...c, legacy: true, claim: null, verdict: null, note: null, timeline: [], posts_count: 0, jurisdictions: [],
-    content: c.x_post_id ? { platform: 'x', external_id: c.x_post_id, url: `https://x.com/i/status/${c.x_post_id}`, lang: null } : null,
-  };
+/** Everything for the page of a case (§3.2), by short id or UUID. Throws ApiError (see isNotFound) when unknown or unpublished. */
+export function caseDetails(caseId) {
+  return get(`/v1/cases/${encodeURIComponent(caseId)}/details`, { lang: 'fr' });
+}
+
+/** The discussion of a published case (§3.5), oldest message first. */
+export function caseDiscussion(caseId) {
+  return get(`/v1/cases/${encodeURIComponent(caseId)}/discussion`, { limit: 200 });
+}
+
+/** The published verdict of the instruction circuit (§3.6): correction kind and reason, `under_investigation`. */
+export function caseVerdict(caseId) {
+  return get(`/v1/cases/${encodeURIComponent(caseId)}/verdict`);
+}
+
+/** The public correction log (§3.6), newest first; `before` = id of the last entry seen. */
+export function corrections(params) {
+  return get('/v1/corrections', params);
 }
 
 /* ---------- A post ---------- */
+
+/** unverified, in_progress or verified for a content (§4.1); `case` is only given when verified. */
+export function factcheckStatus(platform, externalId) {
+  return get('/v1/factcheck/status', { platform, external_id: externalId });
+}
+
 
 /** Current verdicts on a post (§4). Throws ApiError TWR-FCK-013 when the post has none. */
 export function postVerdict(platform, externalId) {

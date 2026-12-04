@@ -5,8 +5,9 @@
 Seat 12A est un service francophone de fact-checking et de modération centré sur X. Identité visuelle : l'aviation
 (Tower, gate, hangar, radar, intercom). Trois clients passent par l'API de **12A Tower** (backend, dépôt `seat12a/tower`) :
 ce site web public, une extension Chromium et un bot Discord interne. Le site ne touche jamais la base directement.
-Le site aura trois parties : la page d'accueil (en bêta), les cases (chaque fact-check détaillé) et un chatbot pour
-demander une vérification. On ne vend rien, et tout le code est public. Seat 12A n'a pas encore de statut juridique :
+Le site aura trois parties : la page d'accueil (en bêta), les cases (chaque fact-check détaillé, avec sa discussion) et
+un chatbot pour demander une vérification. En attendant le chatbot, `/demander` envoie une demande à Tower ; connexion
+et compte : `/connexion`, `/compte` (appels à Tower depuis le navigateur, voir `docs/fact-checks.md`). On ne vend rien, et tout le code est public. Seat 12A n'a pas encore de statut juridique :
 ne jamais écrire « association » sur le site.
 
 Pile : **Astro**, déployé sur **Vercel** (adaptateur `@astrojs/vercel`) : l'accueil est statique, les pages des
@@ -54,6 +55,7 @@ node tools/captures.js 0.16 0.18 0.2    # zoom sur un passage
 LARGEUR=390 HAUTEUR=844 node tools/captures.js 0 0.55 1   # téléphone
 node tools/pages.js                     # pages des fact-checks (faux Tower local ; REEL=1 pour la vraie API)
 node tools/filtres.js                   # clique dans les filtres en chips de /fact-checks
+node tools/participation.js             # connecté (faux Tower) : discussion, signalement, demande, compte
 ```
 
 Playwright et Chromium sont nécessaires (`require('playwright')`). Le rendu passe par SwiftShader : lent mais fidèle.

@@ -1,28 +1,28 @@
 # API publique de Tower : référence pour le site
 
-Doc fournie par Jules le 25/11/2026 (relevée dans le code de `seat12a/tower`), rangée ici pour le site. Les exemples de
+Doc fournie par Jules le 25/11/2026 (relevée dans le code de `seat12a/tower`), mise à jour le 04/12/2026 avec la
+nouvelle doc de l'API (identifiants courts, discussions, corrections), rangée ici pour le site. Les exemples de
 code de la doc d'origine sont devenus `src/lib/tower.js` et `src/lib/labels.js`. Ce que le site en fait :
 `fact-checks.md`.
 
-> **État de la production au 25/11/2026** (testé sur `https://api.seat12a.org`) : `/health`, `/ready`, l'ancienne
-> liste `/v1/cases`, `/v1/cases/{id}`, le verdict d'un post, les badges et le catalogue d'erreurs répondent. **Mais
-> `/v1/cases/search`, `/v1/cases/stats` et `/v1/cases/{id}/details` n'existent pas encore** : `search` et `stats`
-> tombent sur la route `/v1/cases/{public_id}` (422, « Input should be a valid UUID »), `details` répond 404
-> `TWR-GEN-002`. Le code `TWR-DOS-008` n'est pas non plus dans le catalogue. Le site se replie sur l'ancienne liste
-> en attendant (voir `fact-checks.md`). Un seul case est publié : « 1+1=4 », un case de test.
+> **État de la production au 04/12/2026** (testé sur `https://api.seat12a.org`) : `search`, `stats` et `details`
+> répondent, avec `short_id` ; `details` accepte l'id court et l'UUID ; `GET /v1/cases/{id}/discussion` et
+> `GET /v1/corrections` répondent (vides). Quatre cases publiés, dont des cases de test (« 1+1=4 »…).
 
 ## 1. Généralités
 
 - **URL** : `https://api.seat12a.org`. Routes en `/v1/...`, sauf `/health` et `/ready`. Réglable côté site par
   `TOWER_API_URL` (pas secret).
-- **Authentification : aucune.** Ne jamais mettre de token d'équipe dans le site (il donne accès aux cases non publiés,
+- **Authentification côté serveur : aucune.** Ne jamais mettre de token d'équipe dans le site (il donne accès aux cases non publiés,
   brouillons, contacts des demandeurs). Sans token, l'API ne montre que les cases publiés, les verdicts validés, les
   badges actifs. Elle ne renvoie jamais l'auteur ni le texte d'un post : on l'affiche par l'embed de la plateforme.
-- **CORS** : variable `TOWER_CORS_ORIGINS` du service gate. `https://seat12a.org` y est ; les domaines de
-  prévisualisation Vercel n'y sont pas. Le site appelle Tower **depuis le serveur**, donc ça ne le concerne pas.
+- **CORS** : variable `TOWER_CORS_ORIGINS` du service gate. `https://seat12a.org` y est, avec les cookies
+  (`access-control-allow-credentials: true`, vérifié le 04/12/2026) ; les domaines de prévisualisation Vercel n'y sont
+  pas. Les lectures publiques passent par le serveur du site ; **tout ce qui demande d'être connecté passe par le
+  navigateur** (voir §3.7) : sur une prévisualisation Vercel, la connexion et l'écriture ne marchent donc pas.
 - **Cache** : cases, verdict d'un post, détail d'un badge : `public, max-age=300`. Lookup de badges : idem + `ETag`.
   Catégories : 24 h. Logos : 1 an, immuables. Erreurs : pas de cache.
-- **Formats** : JSON UTF-8 ; dates ISO 8601 avec fuseau, dates seules en `AAAA-MM-JJ` ; identifiants en UUID ; **IDs
+- **Formats** : JSON UTF-8 ; dates ISO 8601 avec fuseau, dates seules en `AAAA-MM-JJ` ; identifiants des cases : id court (voir §3) ; **IDs
   de posts et de comptes toujours en chaînes** (jamais `Number`). `X-Request-ID` facultatif, renvoyé tel quel.
 - **Limites** : pas de limite sur les lectures. Soumissions (badges) : par IP, 10 d'affilée puis 1 par minute, sinon
   `429 TWR-BDG-019`.
@@ -60,6 +60,12 @@ Libellés français dans `src/lib/labels.js`.
 
 ## 3. Cases
 
+**Identifiant d'un case : l'id court** (`short_id`) : les 8 premiers caractères hexadécimaux de son UUID, un de plus en
+cas de collision (`fbaa8363`). C'est lui qu'on affiche et qu'on met dans les liens (posts X, site, bot). Correspondance
+**exacte**, jamais par préfixe : un lien publié désigne toujours le même case. L'UUID complet (`public_id`) reste
+accepté et renvoyé pendant la transition. Id mal formé (moins de 8 caractères, non hexadécimal) → `422 TWR-GEN-001` ;
+inconnu ou non publié → `404 TWR-DOS-001`. Les anciens chemins `/v1/dossiers…` répondent encore, cachés.
+
 ### 3.1 `GET /v1/cases/search`
 
 Paramètres (facultatifs) : `q` (200 car.), `veracity` (répétable), `claim_type` (répétable), `context_need`, `kind`,
@@ -73,12 +79,14 @@ sous-chaîne sans casse. Les accents comptent.
 Pagination : `total`, `pages` ; page au-delà de la dernière → `items: []` ; `(page - 1) × per_page` < 10 000, sinon
 `422 TWR-DOS-008`.
 
-Chaque élément : `public_id`, `kind`, `title` (l'affirmation, en français), `platform`, `x_post_id`, `external_id`,
+Chaque élément : `short_id`, `public_id`, `kind`, `title` (l'affirmation, en français), `platform`, `x_post_id`, `external_id`,
 `url` (lien du post, pour l'embed), `published_url` (le post de Seat 12A sur X), `published_at`, `created_at`,
-`updated_at`, `claim_type`, `claim_lang`, `jurisdictions`, `veracity`, `context_need`, `verdict_state`, et `status`,
+`updated_at`, `claim_type`, `claim_lang`, `jurisdictions`, `veracity`, `context_need`, `verdict_state`, `under_investigation`
+(booléen, présent en production ; la doc ne le décrit que sur la route du verdict : sens à confirmer avant
+de l'afficher), et `status`,
 `priority`, `assigned_to` (toujours `null` en public).
 
-### 3.2 `GET /v1/cases/{public_id}/details?lang=fr`
+### 3.2 `GET /v1/cases/{case_id}/details?lang=fr`
 
 Tous les champs de 3.1, plus :
 
@@ -92,7 +100,7 @@ Tous les champs de 3.1, plus :
 - `timeline` : `received`, `in_review`, `validated`, `published`, du plus ancien au plus récent.
 - `internal` : `null`.
 
-Erreurs : `404 TWR-DOS-001` (inconnu ou pas publié : page 404), `422 TWR-GEN-001` (pas un UUID).
+Erreurs : `404 TWR-DOS-001` (inconnu ou pas publié : page 404), `422 TWR-GEN-001` (id mal formé).
 
 ### 3.3 `GET /v1/cases/stats`
 
@@ -103,10 +111,72 @@ triées par compte décroissant, catégories à 0 absentes.
 
 ### 3.4 Anciennes routes
 
-`GET /v1/cases?kind=&limit=&before_id=` (200 max) et `GET /v1/cases/{public_id}` : seulement `public_id`, `kind`,
-`x_post_id`, `title`, `published_url`, `updated_at`. Le site s'en sert en repli tant que 3.1 et 3.2 manquent.
+`GET /v1/cases?kind=&limit=&before_id=` (200 max) et `GET /v1/cases/{case_id}` : seulement `short_id`, `public_id`, `kind`,
+`x_post_id`, `title`, `published_url`, `updated_at`. Le site ne s'en sert plus (repli retiré le 04/12/2026).
+
+### 3.5 Discussion d'un case
+
+Règles complètes : `docs/discussions.md` du dépôt `seat12a/tower`. Sur le site : section « Discussion » de la page d'un
+fact-check (`src/components/fc/Discussion.tsx`).
+
+- `GET /v1/cases/{case_id}/discussion?limit=200` : public pour un case publié. `{case, slow_mode_s, closed,
+  closed_until, reason, summary: {pending, handled}, messages}`. Message : `id`, `parent_id`, `kind`, `body` (`null`
+  si masqué), `lang`, `source_url`, `ai_assisted`, `author_id`, `author_name`, `post_author`, `team`, `status`
+  (`visible` ou masqué), `moderation_reason` (motif public), `response` (`pending`, `accepted`, `rejected`, pour les
+  objections de méthode et les demandes de correction), `response_text`, `responded_at`, `evidence_id` (versé au
+  case), `created_at`. Ordre chronologique, un seul niveau de réponses.
+- `POST …/discussion/messages` (connecté, `discussions:post`, quota `discussions.post`, 50 par jour par défaut) :
+  `{kind, body (≤ 4 000), lang (2 lettres), source_url?, parent_id?, ai_assisted?}`. `kind` : `question`, `refutes`,
+  `supports`, `method_objection`, `correction_request`, `comment`. Fil fermé : seules les demandes de correction
+  passent. Mode lent : `429 TWR-DSC-004` avec `details.retry_after_s`.
+- `POST /v1/discussion/messages/{id}/reports` (connecté) : `{reason: attack | off_topic | spam | camp_call | other,
+  note?}`, une fois par personne, jamais son propre message.
+- Réservé à l'équipe (pas sur le site) : masquer, rétablir, répondre, verser, traiter les signalements, réglages.
+
+### 3.6 Corrections et verdict de l'instruction
+
+- `GET /v1/corrections?limit=&before=` (public, `max-age=60`) : `[{id, case (id court), version, kind, reason,
+  previous_veracity, veracity, date}]`, plus récentes d'abord. `kind` : `clarification` et `substantive` gardent la même
+  issue, `verdict_change` en change. L'ancienne version est conservée (`superseded`). Sur le site : `/corrections`.
+- `GET /v1/cases/{case_id}/verdict` (public) : `{case, published, open, reviews, premortem_suggested,
+  under_investigation}`. `published` (verdict du circuit d'instruction) porte `correction_kind` et `correction_reason`
+  : la page d'un fact-check en tire la mention « Correction ». `under_investigation` : le case est dans un état ouvert
+  (demandé, en instruction, en relecture) ; pour le public il vaut toujours `false` en pratique, un case non publié
+  n'étant pas visible. Remarque : en production au 04/12/2026, `published` est `null` pour les quatre cases (leurs
+  verdicts viennent du circuit automatique, lu par `details`).
+
+### 3.7 Comptes et connexion (dans le navigateur)
+
+Le cookie de session (`t12a_session`, `HttpOnly`, posé sur l'hôte de l'API) n'est jamais vu par le serveur du site :
+ces appels partent du navigateur, avec `credentials: 'include'` (`src/lib/tower-browser.ts`). Tower vérifie l'en-tête
+`Origin` de chaque écriture (`TWR-AUTH-016`).
+
+- `GET /v1/auth/providers` → `{methods}` : `passkey`, `email`, `x`, `discord`, `google`, `github`, `apple` selon ce
+  qui est configuré. **En production au 04/12/2026 : `passkey` seulement.** Une clé d'accès ne sert qu'à un compte qui
+  en a déjà une, et l'ajout d'une clé demande d'être connecté : sur le site, seule une personne qui a déjà enregistré
+  une clé peut se connecter. Il faut ouvrir une autre méthode dans Tower (e-mail, Discord…) pour les autres.
+- Clé d'accès : `POST /v1/auth/passkey/options` → `{handle, options}` (JSON de py_webauthn, base64url), puis
+  `POST /v1/auth/passkey` `{handle, credential}`. E-mail : `POST /v1/auth/email {email, return_to}` → toujours 202.
+  Fournisseur : lien vers `GET /v1/auth/login/{provider}?return_to=…` (`&link=true` pour lier à un compte ouvert) ;
+  retour sur `return_to`, avec `?error=TWR-…` en cas d'échec. `return_to` doit être sur une origine de confiance.
+- `GET /v1/me` (403 sans session), `GET /v1/me/quotas`, `GET /v1/auth/methods`, `DELETE /v1/auth/methods/{kind}/{id}`
+  (connexion récente, jamais la dernière), `GET /v1/auth/sessions`, `DELETE /v1/auth/sessions/{id}`,
+  `POST /v1/auth/webauthn/options {passkey: true}` puis `POST /v1/auth/webauthn {handle, credential, name?}` (ajouter
+  une clé : connexion récente pour la première), `POST /v1/auth/logout`.
+- Demander un fact-check : `POST /v1/cases {kind: "fact_check", x_post_id}` (`cases:create`, quota `cases.create`).
+  Un post qui a déjà un case ouvert ne crée pas de second case : la demande s'y ajoute (une par personne), et le
+  nombre de demandes est un critère de la file.
+- Pas sur le site : session sécurisée, TOTP, codes de secours, confirmations par clé, rôles et permissions (outils
+  de l'équipe).
 
 ## 4. Verdict d'un post : `GET /v1/content/{platform}/{external_id}/verdict?lang=fr`
+
+### 4.1 État d'un post : `GET /v1/factcheck/status?platform=&external_id=`
+
+Public. `{status: unverified | in_progress | verified, case, veracity}` ; `case` (id court) seulement quand le post
+est vérifié (l'équipe le voit aussi en cours). La page d'un post s'en sert quand il n'a pas de verdict en vigueur.
+
+### 4.2 Le verdict
 
 Pour partir d'un post (lien collé). Pour X, l'ID est le nombre après `/status/`. Réponse : `platform`, `external_id`,
 `url`, `lang`, `claims` (une entrée par affirmation vérifiée : `text`, `lang`, `veracity`, `context_need`,
@@ -139,7 +209,8 @@ vérifié par Seat 12A ».
 ## 7. À ne pas utiliser depuis le site
 
 `/v1/verdict-index/…` (extension), `/v1/ingest/…`, `POST /v1/badges/x-government-hints`, `POST /v1/factcheck/requests`
-(demande un token d'équipe : **pas de route publique pour demander un fact-check** ; un formulaire « Signaler un post à
+(demande un token d'équipe : **pas de route anonyme pour demander un fact-check** ; `POST /v1/cases` demande
+`cases:create` et un compte connecté, donc la connexion sur le site, qui n’existe pas encore ; un formulaire anonyme « Signaler un post à
 vérifier » demande un nouveau développement dans Tower), et toutes les routes d'équipe.
 
 ## 9. Quelle route pour quelle page
@@ -147,7 +218,11 @@ vérifier » demande un nouveau développement dans Tower), et toutes les routes
 | Page | Route(s) | Sur le site |
 |---|---|---|
 | Liste et recherche | `search` + `stats` (mêmes filtres) | `/fact-checks` |
-| Page d'un fact-check | `details?lang=fr` + embed depuis `url` | `/fact-checks/{public_id}` |
+| Page d'un fact-check | `details?lang=fr` + embed depuis `url` | `/fact-checks/{short_id}` |
+| Discussion d'un fact-check | `discussion` (serveur), écriture et signalement (navigateur) | `/fact-checks/{short_id}` |
+| Corrections publiées | `corrections` ; `verdict` pour la mention sur le fact-check | `/corrections` |
+| Demander une vérification | `factcheck/status`, `POST /v1/cases` | `/demander` |
+| Connexion, compte | §3.7 | `/connexion`, `/compte` |
 | « Ce post a-t-il été vérifié ? » | `content/x/{id}/verdict?lang=fr` | `/post/x/{id}` (lien collé dans la recherche) |
 | Accueil : derniers fact-checks, chiffres | `search?per_page=6`, `stats` | pas encore |
 | Page par pays ou par thème | `search?jurisdiction=FR`… | filtres de `/fact-checks` |
