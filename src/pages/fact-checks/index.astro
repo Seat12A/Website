@@ -30,7 +30,7 @@ const values = {
   ...(f.since ? { since: f.since } : {}),
   ...(f.until ? { until: f.until } : {}),
 };
-const initial = { q: f.q, values, activeKeys: data.legacy ? [] : f.order, sort: f.sort, page: f.page };
+const initial = { q: f.q, values, activeKeys: f.order, sort: f.sort, page: f.page };
 const filtered = Boolean(f.q || f.order.length);
 const title = f.page > 1 ? `Les fact-checks, page ${f.page} · Seat 12A` : 'Les fact-checks · Seat 12A';
 ---

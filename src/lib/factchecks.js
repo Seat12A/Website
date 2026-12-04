@@ -80,7 +80,6 @@ export async function loadList(f) {
       .sort((a, b) => (countryCounts[b] ?? 0) - (countryCounts[a] ?? 0) || jurisdiction(a).localeCompare(jurisdiction(b), 'fr'));
     return {
       failed: false,
-      legacy: result.legacy ?? false,
       items: result.items ?? [],
       total: result.total ?? 0,
       page: f.page,
@@ -94,6 +93,6 @@ export async function loadList(f) {
     };
   } catch (e) {
     console.error('Tower unavailable for the fact-check list', e instanceof ApiError ? `${e.status} ${e.code} ${e.requestId}` : e);
-    return { failed: true, legacy: false, items: [], total: 0, page: f.page, pages: 0, more: false, counts: null, typeCounts: {}, countryCounts: {}, types: [], countries: [] };
+    return { failed: true, items: [], total: 0, page: f.page, pages: 0, more: false, counts: null, typeCounts: {}, countryCounts: {}, types: [], countries: [] };
   }
 }

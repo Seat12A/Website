@@ -2,8 +2,8 @@
 /*
  * The page of one fact-check: the claim, the verdict, the context note, what the post leaves out, the detailed sheet,
  * the sources (left), the post (loaded automatically), the facts of the claim and its history (right column). Rendered on the server (cached 5 minutes
- * by Vercel's CDN) from GET /v1/cases/{public_id}/details?lang=fr (docs/api-tower.md §3.2). Unknown or unpublished:
- * a real 404.
+ * by Vercel's CDN) from GET /v1/cases/{case_id}/details?lang=fr (docs/api-tower.md §3.2). Unknown or unpublished:
+ * a real 404. The address carries the short id; an older link with the full UUID (or capitals) is redirected to it.
  *
  * The claim is always shown between quotation marks: it is what the post says, not what Seat 12A says.
  */
@@ -20,17 +20,16 @@ import { Badge } from '../../components/ui/badge';
 import { Button, buttonVariants } from '../../components/ui/button';
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '../../components/ui/empty';
 import { CopyIcon, OpenInNewIcon } from '../../components/icons';
-import { ApiError, caseDetails, isNotFound, CACHE_NONE, CACHE_NOT_FOUND, CACHE_OK } from '../../lib/tower.js';
+import { ApiError, CASE_ID, caseDetails, isNotFound, CACHE_NONE, CACHE_NOT_FOUND, CACHE_OK } from '../../lib/tower.js';
 import {
   CLAIM_TYPES, CONTEXT_NEED, CONTEXT_TYPES, STATUSES, VERACITY, clock, jurisdiction, language, longDate, period, quote,
   safeUrl, shortDate,
 } from '../../lib/labels.js';
 
 const { id = '' } = Astro.params;
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 let c = null, missing = false, failed = false;
-if (!UUID.test(id)) missing = true;
+if (!CASE_ID.test(id)) missing = true;
 else {
   try {
     c = await caseDetails(id.toLowerCase());
@@ -41,6 +40,9 @@ else {
       console.error('Tower unavailable for a fact-check', e instanceof ApiError ? `${e.status} ${e.code} ${e.requestId}` : e);
     }
   }
+}
+if (c?.short_id && c.short_id !== id) {
+  return new Response(null, { status: 301, headers: { Location: `/fact-checks/${c.short_id}`, 'Cache-Control': CACHE_OK } });
 }
 Astro.response.status = missing ? 404 : failed ? 503 : 200;
 Astro.response.headers.set('Cache-Control', missing ? CACHE_NOT_FOUND : failed ? CACHE_NONE : CACHE_OK);
@@ -57,7 +59,7 @@ const state = verdict?.state ?? c?.verdict_state ?? null;
 const juris = c?.claim?.jurisdictions?.length ? c.claim.jurisdictions : (c?.jurisdictions ?? []);
 const claimType = c?.claim?.claim_type ?? c?.claim_type ?? null;
 const claimLang = c?.claim_lang ?? c?.content?.lang ?? null;
-const published = c && !c.legacy ? safeUrl(c.published_url) : null;
+const published = c ? safeUrl(c.published_url) : null;
 const h2 = 'text-[13px] font-medium text-muted-foreground';
 const h2Main = 'text-base font-semibold';                       /* the sections of the verdict */
 const h2Side = 'text-sm font-semibold';                          /* the sections of the right column */
@@ -137,10 +139,7 @@ const description = note?.text ? (note.text.length > 155 ? `${note.text.slice(0,
             </Alert>
           )}
 
-          {c.legacy && (
-            <p class={section}>Le verdict, le contexte et les sources de cette vérification seront bientôt affichés ici.{safeUrl(c.published_url) && <> En attendant, <a class="font-medium text-primary underline-offset-4 hover:underline" href={safeUrl(c.published_url)} rel="noopener noreferrer" target="_blank">elle est publiée sur X</a>.</>}</p>
-          )}
-          {c.kind === 'moderation' && !c.legacy && <p class={section}>Ce dossier concerne une décision de modération{'\u00A0'}: il n'a pas de verdict.</p>}
+          {c.kind === 'moderation' && <p class={section}>Ce dossier concerne une décision de modération{'\u00A0'}: il n'a pas de verdict.</p>}
 
           {note?.text && (
             <section class={section}>

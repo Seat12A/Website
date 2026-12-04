@@ -8,7 +8,7 @@ import { CLAIM_TYPES, CONTEXT_NEED, jurisdiction, quote, title as claimTitle } f
 import { VerdictBadge } from './VerdictBadge';
 
 export type ListItem = {
-  public_id: string; kind: string; title: string | null; claim_type: string | null; jurisdictions?: string[];
+  short_id: string; public_id: string; kind: string; title: string | null; claim_type: string | null; jurisdictions?: string[];
   context_need?: string | null; veracity: string | null; verdict_state: string | null; published_at: string | null; updated_at: string;
 };
 
@@ -36,7 +36,7 @@ export function FactCheckList({ items, grouped }: { items: ListItem[]; grouped: 
             </h2>
           )}
           <ul>
-            {g.items.map((c) => <Row key={c.public_id} c={c} />)}
+            {g.items.map((c) => <Row key={c.short_id ?? c.public_id} c={c} />)}
           </ul>
         </section>
       ))}
@@ -56,7 +56,7 @@ function Row({ c }: { c: ListItem }) {
   return (
     <li className="border-b">
       <a
-        href={`/fact-checks/${c.public_id}`}
+        href={`/fact-checks/${c.short_id ?? c.public_id}`}
         className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 px-4 py-3.5 outline-none transition-colors hover:bg-muted/50 focus-visible:bg-muted/70 md:grid-cols-[7.5rem_minmax(0,1fr)_auto_1rem] md:px-6"
       >
         <span className="max-md:col-start-1 max-md:row-start-1">

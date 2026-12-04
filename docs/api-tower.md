@@ -1,15 +1,13 @@
 # API publique de Tower : référence pour le site
 
-Doc fournie par Jules le 25/11/2026 (relevée dans le code de `seat12a/tower`), rangée ici pour le site. Les exemples de
+Doc fournie par Jules le 25/11/2026 (relevée dans le code de `seat12a/tower`), mise à jour le 04/12/2026 avec la
+nouvelle doc de l'API (identifiants courts, discussions, corrections), rangée ici pour le site. Les exemples de
 code de la doc d'origine sont devenus `src/lib/tower.js` et `src/lib/labels.js`. Ce que le site en fait :
 `fact-checks.md`.
 
-> **État de la production au 25/11/2026** (testé sur `https://api.seat12a.org`) : `/health`, `/ready`, l'ancienne
-> liste `/v1/cases`, `/v1/cases/{id}`, le verdict d'un post, les badges et le catalogue d'erreurs répondent. **Mais
-> `/v1/cases/search`, `/v1/cases/stats` et `/v1/cases/{id}/details` n'existent pas encore** : `search` et `stats`
-> tombent sur la route `/v1/cases/{public_id}` (422, « Input should be a valid UUID »), `details` répond 404
-> `TWR-GEN-002`. Le code `TWR-DOS-008` n'est pas non plus dans le catalogue. Le site se replie sur l'ancienne liste
-> en attendant (voir `fact-checks.md`). Un seul case est publié : « 1+1=4 », un case de test.
+> **État de la production au 04/12/2026** (testé sur `https://api.seat12a.org`) : `search`, `stats` et `details`
+> répondent, avec `short_id` ; `details` accepte l'id court et l'UUID ; `GET /v1/cases/{id}/discussion` et
+> `GET /v1/corrections` répondent (vides). Quatre cases publiés, dont des cases de test (« 1+1=4 »…).
 
 ## 1. Généralités
 
@@ -22,7 +20,7 @@ code de la doc d'origine sont devenus `src/lib/tower.js` et `src/lib/labels.js`.
   prévisualisation Vercel n'y sont pas. Le site appelle Tower **depuis le serveur**, donc ça ne le concerne pas.
 - **Cache** : cases, verdict d'un post, détail d'un badge : `public, max-age=300`. Lookup de badges : idem + `ETag`.
   Catégories : 24 h. Logos : 1 an, immuables. Erreurs : pas de cache.
-- **Formats** : JSON UTF-8 ; dates ISO 8601 avec fuseau, dates seules en `AAAA-MM-JJ` ; identifiants en UUID ; **IDs
+- **Formats** : JSON UTF-8 ; dates ISO 8601 avec fuseau, dates seules en `AAAA-MM-JJ` ; identifiants des cases : id court (voir §3) ; **IDs
   de posts et de comptes toujours en chaînes** (jamais `Number`). `X-Request-ID` facultatif, renvoyé tel quel.
 - **Limites** : pas de limite sur les lectures. Soumissions (badges) : par IP, 10 d'affilée puis 1 par minute, sinon
   `429 TWR-BDG-019`.
@@ -60,6 +58,12 @@ Libellés français dans `src/lib/labels.js`.
 
 ## 3. Cases
 
+**Identifiant d'un case : l'id court** (`short_id`) : les 8 premiers caractères hexadécimaux de son UUID, un de plus en
+cas de collision (`fbaa8363`). C'est lui qu'on affiche et qu'on met dans les liens (posts X, site, bot). Correspondance
+**exacte**, jamais par préfixe : un lien publié désigne toujours le même case. L'UUID complet (`public_id`) reste
+accepté et renvoyé pendant la transition. Id mal formé (moins de 8 caractères, non hexadécimal) → `422 TWR-GEN-001` ;
+inconnu ou non publié → `404 TWR-DOS-001`. Les anciens chemins `/v1/dossiers…` répondent encore, cachés.
+
 ### 3.1 `GET /v1/cases/search`
 
 Paramètres (facultatifs) : `q` (200 car.), `veracity` (répétable), `claim_type` (répétable), `context_need`, `kind`,
@@ -73,12 +77,14 @@ sous-chaîne sans casse. Les accents comptent.
 Pagination : `total`, `pages` ; page au-delà de la dernière → `items: []` ; `(page - 1) × per_page` < 10 000, sinon
 `422 TWR-DOS-008`.
 
-Chaque élément : `public_id`, `kind`, `title` (l'affirmation, en français), `platform`, `x_post_id`, `external_id`,
+Chaque élément : `short_id`, `public_id`, `kind`, `title` (l'affirmation, en français), `platform`, `x_post_id`, `external_id`,
 `url` (lien du post, pour l'embed), `published_url` (le post de Seat 12A sur X), `published_at`, `created_at`,
-`updated_at`, `claim_type`, `claim_lang`, `jurisdictions`, `veracity`, `context_need`, `verdict_state`, et `status`,
+`updated_at`, `claim_type`, `claim_lang`, `jurisdictions`, `veracity`, `context_need`, `verdict_state`, `under_investigation`
+(booléen, présent en production ; la doc ne le décrit que sur la route du verdict : sens à confirmer avant
+de l'afficher), et `status`,
 `priority`, `assigned_to` (toujours `null` en public).
 
-### 3.2 `GET /v1/cases/{public_id}/details?lang=fr`
+### 3.2 `GET /v1/cases/{case_id}/details?lang=fr`
 
 Tous les champs de 3.1, plus :
 
@@ -92,7 +98,7 @@ Tous les champs de 3.1, plus :
 - `timeline` : `received`, `in_review`, `validated`, `published`, du plus ancien au plus récent.
 - `internal` : `null`.
 
-Erreurs : `404 TWR-DOS-001` (inconnu ou pas publié : page 404), `422 TWR-GEN-001` (pas un UUID).
+Erreurs : `404 TWR-DOS-001` (inconnu ou pas publié : page 404), `422 TWR-GEN-001` (id mal formé).
 
 ### 3.3 `GET /v1/cases/stats`
 
@@ -103,8 +109,26 @@ triées par compte décroissant, catégories à 0 absentes.
 
 ### 3.4 Anciennes routes
 
-`GET /v1/cases?kind=&limit=&before_id=` (200 max) et `GET /v1/cases/{public_id}` : seulement `public_id`, `kind`,
-`x_post_id`, `title`, `published_url`, `updated_at`. Le site s'en sert en repli tant que 3.1 et 3.2 manquent.
+`GET /v1/cases?kind=&limit=&before_id=` (200 max) et `GET /v1/cases/{case_id}` : seulement `short_id`, `public_id`, `kind`,
+`x_post_id`, `title`, `published_url`, `updated_at`. Le site ne s'en sert plus (repli retiré le 04/12/2026).
+
+### 3.5 Discussion d'un case (pas encore utilisée par le site)
+
+`GET /v1/cases/{case_id}/discussion` : public pour un case publié. Réponse `{case, slow_mode_s, closed, closed_until,
+reason, summary: {pending, handled}, messages}` ; filtres `kind`, `after` (curseur), `limit` (≤ 200). Un message masqué
+a `body: null`. `kind` d'un message : `question`, `refutes`, `supports`, `method_objection`, `correction_request`,
+`comment`. Écrire (`POST …/discussion/messages`), signaler (`POST /v1/discussion/messages/{id}/reports`) : il faut un
+compte connecté (`TWR-DSC-012`, 401 sinon), donc la connexion sur le site (cookies `t12a_session`, `/v1/auth/…`), qui
+n'existe pas encore. Erreurs `TWR-DSC-001` à `012` : voir la doc de Tower.
+
+Détails à vérifier dans le code de Tower avant de s'en servir : la forme d'un message (champs renvoyés), le format du
+curseur `after`, le sens de `summary`.
+
+### 3.6 Journal des corrections (pas encore utilisé par le site)
+
+`GET /v1/corrections?limit=&before=` : public, corrections publiées, plus récentes d'abord (`before` = `id` de la
+dernière entrée). Types : `clarification`, `substantive`, `verdict_change`, avec une raison publique. Forme d'une entrée
+non décrite (vide en production au 04/12/2026).
 
 ## 4. Verdict d'un post : `GET /v1/content/{platform}/{external_id}/verdict?lang=fr`
 
@@ -139,7 +163,8 @@ vérifié par Seat 12A ».
 ## 7. À ne pas utiliser depuis le site
 
 `/v1/verdict-index/…` (extension), `/v1/ingest/…`, `POST /v1/badges/x-government-hints`, `POST /v1/factcheck/requests`
-(demande un token d'équipe : **pas de route publique pour demander un fact-check** ; un formulaire « Signaler un post à
+(demande un token d'équipe : **pas de route anonyme pour demander un fact-check** ; `POST /v1/cases` demande
+`cases:create` et un compte connecté, donc la connexion sur le site, qui n’existe pas encore ; un formulaire anonyme « Signaler un post à
 vérifier » demande un nouveau développement dans Tower), et toutes les routes d'équipe.
 
 ## 9. Quelle route pour quelle page
@@ -147,7 +172,9 @@ vérifier » demande un nouveau développement dans Tower), et toutes les routes
 | Page | Route(s) | Sur le site |
 |---|---|---|
 | Liste et recherche | `search` + `stats` (mêmes filtres) | `/fact-checks` |
-| Page d'un fact-check | `details?lang=fr` + embed depuis `url` | `/fact-checks/{public_id}` |
+| Page d'un fact-check | `details?lang=fr` + embed depuis `url` | `/fact-checks/{short_id}` |
+| Discussion d'un fact-check | `discussion` (lecture) | pas encore |
+| Corrections publiées | `corrections` | pas encore |
 | « Ce post a-t-il été vérifié ? » | `content/x/{id}/verdict?lang=fr` | `/post/x/{id}` (lien collé dans la recherche) |
 | Accueil : derniers fact-checks, chiffres | `search?per_page=6`, `stats` | pas encore |
 | Page par pays ou par thème | `search?jurisdiction=FR`… | filtres de `/fact-checks` |

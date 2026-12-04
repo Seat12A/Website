@@ -25,8 +25,9 @@ const RAW = [
 ];
 const CASES = RAW.map(([title, veracity, claim_type, jurisdictions, context_need, context_types, d, state], i) => {
   const post = String(1850000000000000042n + BigInt(i));
+  const id = `${(0x8629aa50 + i).toString(16)}-5f7e-466b-a483-ae5350be5b${String(80 + i).padStart(2, '0')}`;
   return {
-    public_id: `8629aa57-5f7e-466b-a483-ae5350be5b${String(80 + i).padStart(2, '0')}`,
+    short_id: id.slice(0, 8), public_id: id,
     kind: 'fact_check', title, platform: 'x', x_post_id: post, external_id: post,
     url: `https://x.com/i/status/${post}`, published_url: `https://x.com/seat12a/status/${1850000000000000901n + BigInt(i)}`,
     published_at: day(d, 12), created_at: day(d, 8), updated_at: day(d, 12), claim_type, claim_lang: i === 1 ? 'en' : 'fr',
@@ -84,7 +85,11 @@ export function startTowerMock(port = 0) {
       return send(200, { total: all.length, by_kind: count(all, 'kind'), by_veracity: count(all, 'veracity'), by_claim_type: count(all, 'claim_type'), by_lang: count(all, 'claim_lang'), by_jurisdiction: count(all, 'jurisdictions'), by_status: null, interval: 'month', timeline: [{ period: '2026-11-01', count: all.length }], generated_at: new Date().toISOString() });
     }
     let m = p.match(/^\/v1\/cases\/([^/]+)\/details$/);
-    if (m) { const c = CASES.find((x) => x.public_id === m[1]); return c ? send(200, details(c)) : error(404, 'TWR-DOS-001'); }
+    if (m) {
+      if (!/^(?:[0-9a-f]{8,32}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/.test(m[1])) return error(422, 'TWR-GEN-001');
+      const c = CASES.find((x) => x.short_id === m[1] || x.public_id === m[1]);   // exact match, never by prefix
+      return c ? send(200, details(c)) : error(404, 'TWR-DOS-001');
+    }
     m = p.match(/^\/v1\/content\/x\/(\d+)\/verdict$/);
     if (m) {
       const c = CASES.find((x) => x.external_id === m[1] && x.verdict_state === 'current');
@@ -97,4 +102,4 @@ export function startTowerMock(port = 0) {
   return new Promise((resolve) => server.listen(port, '127.0.0.1', () => resolve(server)));
 }
 
-export const MOCK_CASES = CASES.map((c) => ({ id: c.public_id, post: c.external_id }));
+export const MOCK_CASES = CASES.map((c) => ({ id: c.short_id, uuid: c.public_id, post: c.external_id }));

@@ -32,7 +32,7 @@ import { FactCheckList, type ListItem } from './FactCheckList';
 import { FILTER_KEYS, SORTS, clearFilter, countFilters, toSearch, type FilterKey, type FilterValues, type Sort } from './filters';
 
 export type ListData = {
-  failed: boolean; legacy: boolean; items: ListItem[]; total: number; page: number; pages: number; more: boolean;
+  failed: boolean; items: ListItem[]; total: number; page: number; pages: number; more: boolean;
   counts: Record<string, number> | null; typeCounts: Record<string, number>; countryCounts: Record<string, number>;
   types: string[]; countries: string[];
 };
@@ -127,14 +127,14 @@ export function FactCheckBrowser({ initial, data: initialData }: { initial: Init
     if (clean(q) !== debouncedQ) runSearch(clean(q));
   };
 
-  const filtersOn = !data.legacy && !data.failed;
+  const filtersOn = !data.failed;
   const available = filtersOn ? FILTER_KEYS : [];
   const unused = available.filter((k) => !activeKeys.includes(k));
   const nFilters = countFilters(values, activeKeys);
   const searched = !!debouncedQ || nFilters > 0;
   const pastedLink = !!xPostId(q);
   const options = { counts: data.counts, types: data.types, countries: data.countries };
-  const countLine = data.failed ? '' : searched && !data.legacy
+  const countLine = data.failed ? '' : searched
     ? plural(data.total, 'résultat', 'résultats', 'Aucun résultat')
     : plural(data.total, 'vérification publiée', 'vérifications publiées', 'Aucune vérification publiée');
 
@@ -145,7 +145,7 @@ export function FactCheckBrowser({ initial, data: initialData }: { initial: Init
           <header className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 border-b px-4 py-3 md:px-6">
             <h1 className="text-lg font-semibold tracking-tight">Fact-checks</h1>
             <p className="text-sm text-muted-foreground tabular-nums" aria-live="polite">
-              {countLine}{debouncedQ && searched && data.total > 0 && !data.legacy && <> pour {quote(debouncedQ)}</>}
+              {countLine}{debouncedQ && searched && data.total > 0 && <> pour {quote(debouncedQ)}</>}
             </p>
           </header>
 
@@ -234,13 +234,6 @@ export function FactCheckBrowser({ initial, data: initialData }: { initial: Init
               <AlertDescription>Le service qui les fournit ne répond pas. Réessayez dans quelques minutes.</AlertDescription>
             </Alert>
           )}
-          {data.legacy && debouncedQ && (
-            <Alert className="m-4 w-auto md:m-6">
-              <SearchIcon />
-              <AlertTitle>La recherche par mots arrive bientôt.</AlertTitle>
-              <AlertDescription>Vous pouvez déjà coller le lien d’un post X pour savoir s’il a été vérifié.</AlertDescription>
-            </Alert>
-          )}
 
           {!data.failed && (
             <section aria-label="Résultats" aria-busy={loading} className={cn('transition-opacity', loading && 'opacity-60')}>
@@ -249,12 +242,12 @@ export function FactCheckBrowser({ initial, data: initialData }: { initial: Init
               {data.items.length === 0 && (
                 <Empty className="py-20">
                   <EmptyHeader>
-                    <EmptyTitle>{searched && !data.legacy ? 'Aucun résultat' : page > 1 ? 'Cette page est vide' : 'Aucune vérification publiée pour l’instant'}</EmptyTitle>
+                    <EmptyTitle>{searched ? 'Aucun résultat' : page > 1 ? 'Cette page est vide' : 'Aucune vérification publiée pour l’instant'}</EmptyTitle>
                     <EmptyDescription>
-                      {searched && !data.legacy ? 'Essayez un autre mot, ou retirez un filtre.' : page > 1 ? 'Il n’y a plus de vérifications après la dernière page.' : 'Elles apparaîtront ici dès leur publication.'}
+                      {searched ? 'Essayez un autre mot, ou retirez un filtre.' : page > 1 ? 'Il n’y a plus de vérifications après la dernière page.' : 'Elles apparaîtront ici dès leur publication.'}
                     </EmptyDescription>
                   </EmptyHeader>
-                  {(searched || page > 1) && !data.legacy && (
+                  {(searched || page > 1) && (
                     <EmptyContent>
                       <Button variant="outline" size="sm" onClick={page > 1 && !searched ? () => setPage(1) : clearAll}>{page > 1 && !searched ? 'Revenir à la première page' : 'Tout effacer'}</Button>
                     </EmptyContent>

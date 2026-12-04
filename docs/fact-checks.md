@@ -8,7 +8,7 @@ Ajoutées le 25/11/2026. Elles lisent l'API publique de Tower (`api-tower.md`). 
 | Adresse | Fichier | Contenu |
 |---|---|---|
 | `/fact-checks` | `src/pages/fact-checks/index.astro` | Recherche, filtres en chips (verdict, type, pays, date), ordre, lignes groupées par mois, colonne de répartition, pages |
-| `/fact-checks/{public_id}` | `src/pages/fact-checks/[id].astro` | L'affirmation, le verdict, la note, ce qui manque, « En savoir plus », les sources, le post (chargé tout seul), les détails, l'historique |
+| `/fact-checks/{short_id}` | `src/pages/fact-checks/[id].astro` | L'affirmation, le verdict, la note, ce qui manque, « En savoir plus », les sources, le post (chargé tout seul), les détails, l'historique |
 | `/post/x/{id}` | `src/pages/post/[platform]/[id].astro` | « Ce post a-t-il été vérifié ? » : on y arrive en collant un lien X dans la recherche |
 
 Les liens « Fact-checks » (menu), « Voir les fact-checks » (accueil, deux fois) y mènent. Le reste du menu est encore en `data-soon`.
@@ -31,11 +31,11 @@ Les liens « Fact-checks » (menu), « Voir les fact-checks » (accueil, deux fo
   60 s pour une 404 ; rien pour une erreur. Réglage dans `src/lib/tower.js`.
 - **Erreurs** : case inconnu ou non publié → vraie 404 ; Tower ne répond pas → 503 avec un message simple (`Alert`).
   Les valeurs de filtres inconnues sont ignorées avant l'appel (pas de 422).
-- **Repli** : la production sert `/search`, `/stats` et `/details` depuis le 25/11/2026 au soir (vérifié). Tant
-  qu'une instance ne les a pas (voir `api-tower.md`), la liste vient de
-  l'ancienne route `/v1/cases` (sans filtres : les boutons de tri et de filtre sont masqués, une recherche par mots
-  affiche « arrive bientôt ») et la page d'un fact-check n'a que le titre, le lien de notre publication et le post.
-  À retirer (`searchCases`, `caseDetails`) quand Tower sera à jour.
+- **Adresse d'un fact-check** : l'id court du case (`short_id`, 8 caractères hexadécimaux, `/fact-checks/fbaa8363`),
+  le même que dans les posts X et le bot. Un ancien lien avec l'UUID complet, ou en majuscules, est redirigé (301) vers
+  l'adresse courte. Un id mal formé ou inconnu donne une 404.
+- **Plus de repli** : l'ancien repli sur `/v1/cases` (pour une instance de Tower sans `search`, `stats`, `details`)
+  a été retiré le 04/12/2026, la production servant ces routes depuis le 25/11/2026.
 - **Le post** n'est jamais recopié (Tower ne donne ni son texte ni son auteur) : l'embed officiel de X **se charge
   tout seul** (Jules, 25/11/2026 ; avant, seulement au clic). `widgets.js` vient de X et peut déposer des cookies :
   c'est écrit sous le post. **Point juridique à vérifier** : en France, des cookies tiers déposés sans consentement

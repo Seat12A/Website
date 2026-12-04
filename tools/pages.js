@@ -36,7 +36,7 @@ const { dev } = await import('astro');
 const server = await dev({ root: new URL('..', import.meta.url), logLevel: 'warn', server: { port: 4391, host: '127.0.0.1' } });
 const base = 'http://127.0.0.1:4391';
 
-const defaults = ['/fact-checks', `/fact-checks/${MOCK_CASES[0].id}`, `/post/x/${MOCK_CASES[2].post}`, '/post/x/1', '/fact-checks/00000000-0000-0000-0000-000000000000'];
+const defaults = ['/fact-checks', `/fact-checks/${MOCK_CASES[0].id}`, `/post/x/${MOCK_CASES[2].post}`, '/post/x/1', '/fact-checks/ffffffff'];
 const list = process.argv.slice(2).length ? process.argv.slice(2) : defaults;
 const width = Number(process.env.LARGEUR || 1280), height = Number(process.env.HAUTEUR || 800);
 const full = process.env.PLEINE !== '0';
