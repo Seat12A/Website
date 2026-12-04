@@ -61,7 +61,7 @@ await page.getByRole('tab', { name: /Discussion/ }).click(); await wait(1200);
 console.log('tab:', path_());
 await shot('4-discussion');
 if (process.env.STAFF) {
-  await page.getByRole('radio', { name: 'En instruction' }).click(); await wait(1000);
+  await page.getByRole('combobox').first().click(); await page.getByRole('option', { name: 'En instruction' }).click(); await wait(1000);
   console.log('staff status:', path_());
   await shot('5-status');
 }

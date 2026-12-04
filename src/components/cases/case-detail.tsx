@@ -225,7 +225,7 @@ function Loaded(p: Props & { d: CaseDetails }) {
   const current: Tab = !available.includes(tab) || (tab === "info" && wide) ? "overview" : tab
 
   React.useEffect(() => { content.current?.scrollTo({ top: 0 }) }, [current, d.short_id])
-  const trigger = "flex-none px-2"
+  const trigger = "flex-none px-1.5"
 
   return (
     <>
@@ -248,12 +248,12 @@ function Loaded(p: Props & { d: CaseDetails }) {
                 <Alert className="py-2"><TriangleAlertIcon /><AlertTitle>{t(`cases.detail.${state}Title`)}</AlertTitle></Alert>
               )}
             </div>
-            <TabsList variant="line" className="mt-3 h-10 w-full shrink-0 justify-start gap-0.5 overflow-x-auto rounded-none border-b bg-background p-0 px-3 md:px-5 lg:px-7 [scrollbar-width:none]">
+            <TabsList variant="line" ref={(el) => el?.querySelector<HTMLElement>("[data-state=active]")?.scrollIntoView({ block: "nearest", inline: "nearest" })} className="mt-3 h-10 w-full shrink-0 justify-start gap-0.5 overflow-x-auto rounded-none border-b bg-background p-0 px-3 md:px-5 lg:px-7 [scrollbar-width:none]">
               <TabsTrigger value="overview" className={trigger}>{t("cases.detail.tabs.overview")}</TabsTrigger>
               {hasSheet && <TabsTrigger value="sheet" className={trigger}>{t("cases.detail.tabs.sheet")}</TabsTrigger>}
-              {sources.length > 0 && <TabsTrigger value="sources" className={trigger}>{t("cases.detail.tabs.sources")}<Badge variant="secondary" className="tabular-nums">{sources.length}</Badge></TabsTrigger>}
+              {sources.length > 0 && <TabsTrigger value="sources" className={trigger}>{t("cases.detail.tabs.sources")}<span className="text-muted-foreground tabular-nums">{sources.length}</span></TabsTrigger>}
               {hasPost && <TabsTrigger value="post" className={trigger}>{t("cases.detail.tabs.post")}</TabsTrigger>}
-              <TabsTrigger value="discussion" className={trigger}>{t("cases.detail.tabs.discussion")}{messages > 0 && <Badge variant="secondary" className="tabular-nums">{messages}</Badge>}</TabsTrigger>
+              <TabsTrigger value="discussion" className={trigger}>{t("cases.detail.tabs.discussion")}{messages > 0 && <span className="text-muted-foreground tabular-nums">{messages}</span>}</TabsTrigger>
               <TabsTrigger value="history" className={trigger}>{t("cases.detail.tabs.history")}</TabsTrigger>
               {staff && <TabsTrigger value="instruction" className={trigger}>{t("cases.detail.tabs.instruction")}</TabsTrigger>}
               <TabsTrigger value="info" className={cn(trigger, "@[52rem]:hidden")}>{t("cases.detail.tabs.info")}</TabsTrigger>
