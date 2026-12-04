@@ -211,15 +211,15 @@ function CreateRoleDialog({ open, onClose, onCreated }: { open: boolean; onClose
             <DialogTitle>{t("admin.roles.createTitle")}</DialogTitle>
             <DialogDescription>{t("admin.roles.createDescription")}</DialogDescription>
           </DialogHeader>
-          <ScrollArea className="-mx-2 min-h-0 flex-1 px-2">
-            <FieldGroup className="pr-3">
+          <div className="-mx-2 min-h-0 flex-1 overflow-y-auto px-2">
+            <FieldGroup>
               <RoleFields name={name} onName={setName} isPublic={isPublic} onPublic={setPublic} error={error} idPrefix="create" />
               <FieldSet>
                 <FieldLegend variant="label">{t("admin.roles.permissions")}</FieldLegend>
                 <PermissionMatrix mode="binary" value={perms} disabledReason={rules.reason} onChange={(p, next) => setPerms((v) => ({ ...v, [p]: next }))} />
               </FieldSet>
             </FieldGroup>
-          </ScrollArea>
+          </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={busy}>{t("common.cancel")}</Button>
             <Button type="submit" disabled={busy}>{busy && <Spinner data-icon="inline-start" />}{t("admin.roles.createAction")}</Button>

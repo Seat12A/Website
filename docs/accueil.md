@@ -227,6 +227,17 @@ Retour de Jules : « sur téléphone, les nuages sont coupés un peu partout ave
    ordinateur) ; `renderer.resize()` ne réalloue plus si rien n'a changé ; les textes sont centrés sur cette hauteur
    (`--vh`).
 
+3. **Bord rectiligne de l'horizon au crépuscule (f ≈ 0,17), en portrait.** Désactiver le banc de brume ne le supprimait
+   pas : c'étaient deux coupures nettes sur l'horizon. (a) la couche de nuages en perspective du ciel (`if (sy > 0.)`)
+   s'arrête net à `sy = 0` alors que son opacité est encore ~1 ; (b) le sol n'est dessiné que jusqu'à `z = 90 km`, et
+   au-delà c'est le ciel nu, d'un ton très différent : un saut de ton sur toute la largeur. Correctifs, tous réservés au
+   portrait (`uZoom > 1`) pour que l'ordinateur reste identique : l'opacité des nuages monte de 0 à 1 sur `sy` 0 → 0,07 ;
+   le sol se fond dans le ton d'horizon du ciel entre 30 et 90 km ; le bruit du banc de brume et du ciel bas utilise
+   `kx²` (ils sont très aplatis, x 2,6 contre y 16). Captures : `apres6-m390-vol-0_17` (après), `apres2-m390-vol-0_17`
+   (avant ce correctif), vol complet `fin-m390-vol-*` (pas de 0,05).
+   Ordinateur 1440×900, `REDUIT=1` (horloge figée) : 0,17 et 0,6 identiques au pixel avant/après
+   (`cmp-avant-vol-*`, `cmp-apres-vol-*`).
+
 **Non reproductible ici** : la précision des GPU mobiles. Le shader déclare déjà `precision highp float` (obligatoire
 et disponible en WebGL2), et les entrées des bruits restent petites ; SwiftShader ne peut pas montrer un défaut propre
 à Mali ou Adreno. À vérifier sur un vrai téléphone.

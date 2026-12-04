@@ -152,7 +152,7 @@ step('sécurité : session sécurisée ouverte avec un code de secours, applicat
 
 /* sign out */
 await page.keyboard.press('Escape');
-await page.getByRole('dialog').waitFor({ state: 'detached' });
+await page.getByRole('dialog').waitFor({ state: 'detached' }).catch(async () => { await page.keyboard.press('Escape'); await page.getByRole('dialog').waitFor({ state: 'detached' }); });
 await page.locator('[data-sidebar=footer] button').first().click();
 await page.getByRole('menuitem', { name: 'Se déconnecter' }).click();
 await page.waitForURL(/\/fact-checks$/);

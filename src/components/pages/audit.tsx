@@ -74,7 +74,7 @@ function AuditLog() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div role="search" className="grid grid-cols-2 gap-2 lg:grid-cols-[8rem_1fr_1fr_1fr_10rem_auto]">
+      <div role="search" className="grid grid-cols-2 gap-2 lg:grid-cols-[11rem_1fr_1fr_1fr_10rem_auto]">
         <Input inputMode="numeric" value={filters.account_id} onChange={set("account_id")} placeholder={t("admin.audit.filters.account")} aria-label={t("admin.audit.filters.account")} />
         <Input value={filters.action} maxLength={64} onChange={set("action")} placeholder={t("admin.audit.filters.action")} aria-label={t("admin.audit.filters.action")} />
         <Input value={filters.target_type} maxLength={64} onChange={set("target_type")} placeholder={t("admin.audit.filters.targetType")} aria-label={t("admin.audit.filters.targetType")} />
