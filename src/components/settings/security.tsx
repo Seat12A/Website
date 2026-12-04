@@ -258,7 +258,7 @@ function TotpSetupDialog({ enroll, onClose, onDone }: { enroll: Enroll | null; o
   }
   return (
     <Dialog open={!!enroll} onOpenChange={(v) => !v && onClose()}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="grid-cols-[minmax(0,1fr)] sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{t("settings.security.setupTitle")}</DialogTitle>
           <DialogDescription>{t("settings.security.setupDescription")}</DialogDescription>
@@ -310,7 +310,7 @@ function RecoveryCodesDialog({ codes, onClose }: { codes: string[] | null; onClo
   }
   return (
     <Dialog open={!!codes} onOpenChange={(v) => !v && onClose()}>
-      <DialogContent className="sm:max-w-md" onInteractOutside={(e) => e.preventDefault()}>
+      <DialogContent className="grid-cols-[minmax(0,1fr)] sm:max-w-md" onInteractOutside={(e) => e.preventDefault()}>
         <DialogHeader>
           <DialogTitle>{t("settings.security.codesTitle")}</DialogTitle>
           <DialogDescription>{t("settings.security.codesDescription")}</DialogDescription>
@@ -319,8 +319,8 @@ function RecoveryCodesDialog({ codes, onClose }: { codes: string[] | null; onClo
           {codes?.map((c) => <li key={c}>{c}</li>)}
         </ul>
         <Separator />
-        <DialogFooter className="sm:justify-between">
-          <div className="flex gap-2">
+        <DialogFooter className="flex-wrap sm:justify-between">
+          <div className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm" onClick={() => codes && copy(codes.join("\n"))}><CopyIcon data-icon="inline-start" />{t("settings.security.codesCopy")}</Button>
             <Button variant="outline" size="sm" onClick={download}><DownloadIcon data-icon="inline-start" />{t("settings.security.codesDownload")}</Button>
           </div>
