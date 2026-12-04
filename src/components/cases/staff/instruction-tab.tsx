@@ -70,7 +70,6 @@ export function InstructionTab({ caseId, onChanged }: { caseId: string; onChange
               {s.count ? <span className="text-muted-foreground tabular-nums">{s.count}</span> : null}
               {s.pending > 0 && <Badge variant="secondary" className="h-4 px-1.5">{t("staff.nav.pending", { count: s.pending })}</Badge>}
               {(s.topic === "framing" || s.topic === "validation") && s.done && <CheckIcon aria-label={t("staff.overview.done")} />}
-              {s.topic === "verdict" && s.started && <span className="text-xs text-muted-foreground">{s.state}</span>}
             </ToggleGroupItem>
           ))}
         </ToggleGroup>

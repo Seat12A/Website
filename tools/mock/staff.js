@@ -129,7 +129,7 @@ export default async function handle({ p, url, method, me, perms, send, error, b
   const isCase = p.match(/^\/v1\/cases\/([0-9a-f]{8})(?:\/(.*))?$/);
   const mine = isCase && CASES[isCase[1]];
   const relevant = p === '/v1/cases/queue' || p === '/v1/factcheck/in-progress' || p.startsWith('/v1/drafts') || p.startsWith('/v1/reference-facts') || (isCase && mine && !/^discussion.*$/.test(isCase[2] ?? ''));
-  if (!relevant) return false;
+  if (!relevant || (isCase?.[2] === 'details' && !me)) return false;   // public detail: the shared mock answers visitors
   if (!me) return error(401, 'TWR-AUTH-007'), true;
   const need = (perm) => (perms.includes(perm) ? false : (error(403, 'TWR-AUTH-005'), true));
   const ok = (data, status = 200) => (send(status, data), true);
