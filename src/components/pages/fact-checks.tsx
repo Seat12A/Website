@@ -123,15 +123,15 @@ function Workspace({ initialId, filters: initialFilters, list: initialList, deta
 
   return (
     <WorkspaceProvider value={ctx}>
-      <ResizablePanelGroup orientation="horizontal" className="min-h-0 flex-1">
-        <ResizablePanel id="list" defaultSize="25%" minSize="20%" maxSize="40%" className={cn(id && "max-lg:hidden")}>
+      <ResizablePanelGroup orientation="horizontal" className="min-h-0 flex-1 max-lg:[&>[data-panel]]:grow-100! max-lg:[&>[data-panel]:has(>.hide-m)]:hidden!">
+        <ResizablePanel id="list" defaultSize="25%" minSize="20%" maxSize="40%" className={cn(id && "hide-m")}>
           <div ref={listRef} className="h-full">
             <CaseList filters={filters} onFilters={onFilters} list={list} selectedId={id} staff={staff} searchRef={searchRef}
               onOpen={onOpen} onHover={onHover} onLoadMore={loadMore} />
           </div>
         </ResizablePanel>
         <ResizableHandle className="max-lg:hidden" />
-        <ResizablePanel id="detail" defaultSize="75%" minSize="40%" className={cn(!id && "max-lg:hidden")}>
+        <ResizablePanel id="detail" defaultSize="75%" minSize="40%" className={cn(!id && "hide-m")}>
           <CaseDetailPane id={id} state={detail} tab={tab} onTab={onTab} prev={prev} next={next}
             onSelect={(nid) => open(nid)} onBack={() => open(null)} onChanged={onChanged}
             onRequest={() => { location.href = "/demander" }} onRetry={reload} />
