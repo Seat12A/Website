@@ -8,6 +8,7 @@ import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldSet, 
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { useSession } from "@/components/app/session"
 import { useI18n } from "@/i18n/react"
 import { call } from "@/lib/tower-browser"
@@ -57,67 +58,100 @@ export function Decision({ item }: { item: Contribution }) {
   )
 }
 
-function EvidenceItem({ ctx, e }: { ctx: Ctx; e: Evidence }) {
-  const { t, f } = useI18n()
+/* A compact row: the summary on two lines and the weighing in badges. The full item opens in a Sheet. */
+function EvidenceRow({ e, onOpen }: { e: Evidence; onOpen: () => void }) {
+  const { t } = useI18n()
   return (
-    <li className="flex flex-col gap-2 py-3">
-      <div className="flex items-start justify-between gap-3">
-        <p className="min-w-0 text-sm text-pretty">{e.summary}</p>
-        {statusBadge(t, e.status)}
-      </div>
-      {e.quote && <blockquote className="border-s-2 ps-3 text-sm text-muted-foreground text-pretty">{e.quote}</blockquote>}
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-        <ExtLink url={e.url} className="inline-flex max-w-64 items-center gap-1 text-xs text-primary underline-offset-4 hover:underline" />
-        <span>{t(`staff.evidence.ranks.${e.source_rank}`)}</span>
-        {e.source_date && <span>{f.date(e.source_date)}</span>}
-        <span>{t("staff.evidence.origin", { origin: e.origin })}</span>
-        {e.contributed_by && <span>{t("staff.contribution.by", { who: e.contributed_by })}</span>}
-        {e.mine && <Badge variant="outline">{t("staff.contribution.mine")}</Badge>}
-      </div>
-      <div className="flex flex-wrap gap-1.5">
-        <Badge variant="outline">{e.competent ? t("staff.evidence.competent") : t("staff.evidence.notCompetent")}</Badge>
-        {e.stakeholder && <Badge variant="outline">{t("staff.evidence.stakeholder")}</Badge>}
-        <Badge variant="outline">{e.discriminating ? t("staff.evidence.discriminating") : t("staff.evidence.notDiscriminating")}</Badge>
-        {e.ai_assisted && <Badge variant="outline">{t("staff.contribution.aiAssisted")}</Badge>}
-      </div>
-      {e.conflict_of_interest && <p className="text-xs text-muted-foreground">{t("staff.contribution.conflict", { text: e.conflict_of_interest })}</p>}
-      <Decision item={e} />
-      <DecisionButtons ctx={ctx} kind="evidence" item={e} />
+    <li>
+      <button type="button" onClick={onOpen} className="flex w-full flex-col gap-1.5 rounded-lg px-2 py-2.5 text-start outline-none hover:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring/50">
+        <span className="flex items-start justify-between gap-3">
+          <span className="line-clamp-2 min-w-0 text-sm text-pretty">{e.summary}</span>
+          {statusBadge(t, e.status)}
+        </span>
+        <span className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+          <Badge variant="outline">{t(`staff.evidence.ranks.${e.source_rank}`)}</Badge>
+          <span className="truncate">{e.origin}</span>
+          {e.ai_assisted && <Badge variant="outline">{t("staff.contribution.aiAssisted")}</Badge>}
+          {e.mine && <Badge variant="outline">{t("staff.contribution.mine")}</Badge>}
+        </span>
+      </button>
     </li>
   )
 }
 
-export function EvidenceSection({ ctx }: { ctx: Ctx }) {
+function EvidenceSheet({ ctx, e, onClose }: { ctx: Ctx; e: Evidence | null; onClose: () => void }) {
+  const { t, f } = useI18n()
+  return (
+    <Sheet open={!!e} onOpenChange={(o) => !o && onClose()}>
+      <SheetContent className="w-full overflow-y-auto sm:max-w-md">
+        {e && (
+          <>
+            <SheetHeader>
+              <SheetTitle>{t(`staff.evidence.sides.${e.side}`)}</SheetTitle>
+              <SheetDescription>{t(`staff.evidence.sidesHelp.${e.side}`)}</SheetDescription>
+            </SheetHeader>
+            <div className="flex flex-col gap-4 px-4 pb-4">
+              <div className="flex items-start justify-between gap-3"><p className="min-w-0 text-sm text-pretty">{e.summary}</p>{statusBadge(t, e.status)}</div>
+              {e.quote && <blockquote className="border-s-2 ps-3 text-sm text-muted-foreground text-pretty">{e.quote}</blockquote>}
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                <ExtLink url={e.url} className="inline-flex max-w-64 items-center gap-1 text-xs text-primary underline-offset-4 hover:underline" />
+                <span>{t(`staff.evidence.ranks.${e.source_rank}`)}</span>
+                {e.source_date && <span>{f.date(e.source_date)}</span>}
+                <span>{t("staff.evidence.origin", { origin: e.origin })}</span>
+                {e.contributed_by && <span>{t("staff.contribution.by", { who: e.contributed_by })}</span>}
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                <Badge variant="outline">{e.competent ? t("staff.evidence.competent") : t("staff.evidence.notCompetent")}</Badge>
+                {e.stakeholder && <Badge variant="outline">{t("staff.evidence.stakeholder")}</Badge>}
+                <Badge variant="outline">{e.discriminating ? t("staff.evidence.discriminating") : t("staff.evidence.notDiscriminating")}</Badge>
+                {e.ai_assisted && <Badge variant="outline">{t("staff.contribution.aiAssisted")}</Badge>}
+                {e.mine && <Badge variant="outline">{t("staff.contribution.mine")}</Badge>}
+              </div>
+              {e.conflict_of_interest && <p className="text-sm text-muted-foreground">{t("staff.contribution.conflict", { text: e.conflict_of_interest })}</p>}
+              <Decision item={e} />
+              <DecisionButtons ctx={{ ...ctx, changed: () => { onClose(); ctx.changed() } }} kind="evidence" item={e} />
+            </div>
+          </>
+        )}
+      </SheetContent>
+    </Sheet>
+  )
+}
+
+export function EvidenceSection({ ctx, defaultOpen = false }: { ctx: Ctx; defaultOpen?: boolean }) {
   const { t } = useI18n()
   const { can } = useSession()
+  const [shown, setShown] = React.useState<string | null>(null)
   const open = ["requested", "investigating"].includes(ctx.kase.status)
   const canAdd = can("cases:contribute") || ctx.isInvestigator
   const why = !open ? t("staff.evidence.whyClosed") : ctx.isInvestigator && !ctx.instruction.framing ? t("staff.evidence.whyNoFraming") : null
   const items = ctx.instruction.evidence
+  const current = items.find((e) => e.id === shown) ?? null
   return (
     <Section title={t("staff.evidence.title")} description={t("staff.evidence.description")}
-      actions={canAdd ? <WithWhy why={why}><AddEvidence ctx={ctx} /></WithWhy> : undefined}>
+      actions={canAdd ? <WithWhy why={why}><AddEvidence ctx={ctx} defaultOpen={defaultOpen} /></WithWhy> : undefined}>
       <div className="grid gap-x-8 gap-y-6 md:grid-cols-2">
         {SIDES.map((side) => {
           const list = items.filter((e) => e.side === side)
           return (
-            <div key={side} className="flex min-w-0 flex-col">
+            <div key={side} className="flex min-w-0 flex-col gap-1">
               <h4 className="text-sm font-medium">{t(`staff.evidence.sides.${side}`)}<span className="ms-2 font-normal text-muted-foreground tabular-nums">{list.length}</span></h4>
               <p className="text-xs text-muted-foreground">{t(`staff.evidence.sidesHelp.${side}`)}</p>
-              {list.length ? <ul className="mt-1 flex flex-col divide-y">{list.map((e) => <EvidenceItem key={e.id} ctx={ctx} e={e} />)}</ul>
-                : <p className="py-3 text-sm text-muted-foreground">{t("staff.evidence.none")}</p>}
+              {list.length ? <ul className="-mx-2 mt-1 flex flex-col">{list.map((e) => <EvidenceRow key={e.id} e={e} onOpen={() => setShown(e.id)} />)}</ul>
+                : <p className="py-2 text-sm text-muted-foreground">{t("staff.evidence.none")}</p>}
             </div>
           )
         })}
       </div>
+      <EvidenceSheet ctx={ctx} e={current} onClose={() => setShown(null)} />
     </Section>
   )
 }
 
-function AddEvidence({ ctx, disabled }: { ctx: Ctx; disabled?: boolean }) {
+function AddEvidence({ ctx, disabled, defaultOpen }: { ctx: Ctx; disabled?: boolean; defaultOpen?: boolean }) {
   const { t } = useI18n()
   const { busy, run } = useAction()
-  const [open, setOpen] = React.useState(false)
+  const [open, setOpen] = React.useState(!!defaultOpen)
   const blank = { side: "refutes", source_rank: "primary", summary: "", url: "", quote: "", origin: "", source_date: "", competent: true, stakeholder: false, discriminating: true, ai_assisted: false, conflict_of_interest: "" }
   const [v, setV] = React.useState(blank)
   const [touched, setTouched] = React.useState(false)

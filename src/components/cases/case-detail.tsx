@@ -28,14 +28,18 @@ import { errorMessage } from "@/lib/errors"
 import { quote, safeUrl, valueLabel } from "@/lib/format"
 import { call } from "@/lib/tower-browser"
 import { CaseProperties } from "./case-properties"
-import { CaseVerification } from "./case-verification"
+import { Overview, PostTab, PublicHistory, SheetTab } from "./case-tabs"
+import { Sources } from "./sources"
+import { cn } from "@/lib/utils"
 import { Discussion } from "./discussion"
 import type { CaseDetails } from "./types"
 import { useCaseVerdict, type DetailState } from "./use-case-data"
 import { useDiscussion } from "./use-discussion"
 
-export type Tab = "verification" | "discussion" | "instruction" | "history"
-export const TABS: Tab[] = ["verification", "discussion", "instruction", "history"]
+export type Tab = "overview" | "sheet" | "sources" | "post" | "discussion" | "history" | "instruction" | "info"
+export const TABS: Tab[] = ["overview", "sheet", "sources", "post", "discussion", "history", "instruction", "info"]
+/* The properties rail needs this much pane width: 52rem in the container queries below, 832 px for the observer. */
+const REMEMBER_RAIL = 832
 
 interface Props {
   id: string | null
@@ -191,9 +195,18 @@ function Loaded(p: Props & { d: CaseDetails }) {
   const staff = has("cases:read")
   const info = useCaseVerdict(d.short_id)
   const discussion = useDiscussion(d.short_id, `${sessionStatus}:${me?.id ?? ""}`)
-  const scroller = React.useRef<HTMLDivElement>(null)
-  const head = React.useRef<HTMLDivElement>(null)
-  const current: Tab = (tab === "instruction" || tab === "history") && !staff ? "verification" : tab
+  const content = React.useRef<HTMLDivElement>(null)
+  const pane = React.useRef<HTMLDivElement>(null)
+  const [wide, setWide] = React.useState(false)
+
+  /* the rail needs room (same threshold as the CSS below); without it, the properties are the "Informations" tab */
+  React.useEffect(() => {
+    const el = pane.current
+    if (!el) return
+    const ro = new ResizeObserver(([e]) => setWide(e.contentRect.width >= REMEMBER_RAIL))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
 
   const verdict = d.verdict
   const veracity = verdict?.veracity ?? d.veracity
@@ -202,83 +215,72 @@ function Loaded(p: Props & { d: CaseDetails }) {
   const validated = verdict?.validated_at
   const claim = d.claim?.text ?? d.claim?.text_fr ?? d.title
   const old = state === "expired" || state === "superseded"
-  const types = verdict?.context_types ?? []
-  const count = discussion.thread?.messages.length ?? 0
+  const sources = (d.note?.links ?? []).map(safeUrl).filter((x): x is string => !!x)
+  const hasSheet = !!(d.note?.fact_sheet ?? "").trim()
+  const hasPost = !!(d.content?.url || d.url)
+  const messages = discussion.thread?.messages.length ?? 0
 
-  /* a new fact-check starts at the top; the discussion brings its box to the top of the pane, like a chat */
-  React.useEffect(() => { scroller.current?.scrollTo({ top: 0 }) }, [d.short_id])
-  const change = (v: string) => {
-    onTab(v as Tab)
-    if (v === "discussion") requestAnimationFrame(() => scroller.current?.scrollTo({ top: head.current?.offsetHeight ?? 0 }))
-  }
+  const available: Tab[] = ["overview", ...(hasSheet ? ["sheet" as const] : []), ...(sources.length ? ["sources" as const] : []),
+    ...(hasPost ? ["post" as const] : []), "discussion", "history", ...(staff ? ["instruction" as const] : []), "info"]
+  const current: Tab = !available.includes(tab) || (tab === "info" && wide) ? "overview" : tab
 
-  const tabs = (
-    <TabsList variant="line" className="h-10 w-full justify-start gap-1 overflow-x-auto rounded-none border-b bg-background p-0">
-      <TabsTrigger value="verification" className="flex-none px-3">{t("cases.detail.tabs.verification")}</TabsTrigger>
-      <TabsTrigger value="discussion" className="flex-none px-3">{t("cases.detail.tabs.discussion")}{count > 0 && <Badge variant="secondary" className="tabular-nums">{count}</Badge>}</TabsTrigger>
-      {staff && <TabsTrigger value="instruction" className="flex-none px-3">{t("cases.detail.tabs.instruction")}</TabsTrigger>}
-      {staff && <TabsTrigger value="history" className="flex-none px-3">{t("cases.detail.tabs.history")}</TabsTrigger>}
-    </TabsList>
-  )
+  React.useEffect(() => { content.current?.scrollTo({ top: 0 }) }, [current, d.short_id])
+  const trigger = "flex-none px-2"
 
   return (
     <>
       <Toolbar {...p} />
-      <div className="flex min-h-0 flex-1">
-        <div ref={scroller} className="min-w-0 flex-1 overflow-y-auto overscroll-contain">
-          <Tabs value={current} onValueChange={change} className="gap-0">
-            <div ref={head} className="mx-auto flex w-full max-w-180 flex-col gap-5 px-4 pt-6 pb-6 md:px-6 @3xl:px-8">
-              <h1 className="text-xl leading-snug font-semibold tracking-tight text-balance lg:text-2xl">{claim ? quote(locale, claim) : t("cases.list.untitled", { id: d.short_id })}</h1>
-
-              {(veracity || d.under_investigation) && (
-                <div className="flex flex-col gap-4 rounded-xl bg-muted/60 px-4 py-4">
-                  {veracity ? (
-                    <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-                      <VerdictBadge veracity={veracity} size="lg" />
-                      {need && need !== "none" && <span className="text-sm font-medium">{valueLabel(t, locale, "contextNeed", need)}</span>}
-                      {validated && <span className="text-sm text-muted-foreground">{t("cases.detail.validatedOn", { date: f.date(validated) })}</span>}
-                    </div>
-                  ) : (
-                    <p className="text-sm text-muted-foreground">{t("cases.detail.underInvestigationBody")}</p>
-                  )}
-                  {types.length > 0 && (
-                    <ul className="flex flex-wrap gap-2" aria-label={t("cases.detail.missing")}>
-                      {types.map((c) => <li key={c}><Badge variant="outline" className="h-6 bg-background px-2.5 text-[13px] font-normal">{valueLabel(t, locale, "contextTypes", c)}</Badge></li>)}
-                    </ul>
-                  )}
+      <div ref={pane} className="flex min-h-0 flex-1">
+        <div className="flex min-w-0 flex-1 flex-col">
+          <Tabs value={current} onValueChange={(v) => onTab(v as Tab)} className="min-h-0 flex-1 gap-0">
+            <div className="flex shrink-0 flex-col gap-3 px-4 pt-5 md:px-6 lg:px-8">
+              <h1 className="line-clamp-3 text-lg leading-snug font-semibold tracking-tight text-balance lg:text-xl" title={claim ?? undefined}>
+                {claim ? quote(locale, claim) : t("cases.list.untitled", { id: d.short_id })}
+              </h1>
+              {veracity ? (
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl bg-muted/60 px-3 py-2">
+                  <VerdictBadge veracity={veracity} size="lg" />
+                  {need && need !== "none" && <span className="text-sm font-medium">{valueLabel(t, locale, "contextNeed", need)}</span>}
+                  {validated && <span className="text-sm text-muted-foreground">{t("cases.detail.validatedOn", { date: f.date(validated) })}</span>}
                 </div>
-              )}
-
+              ) : null}
               {old && (
-                <Alert>
-                  <TriangleAlertIcon />
-                  <AlertTitle>{t(`cases.detail.${state}Title`)}</AlertTitle>
-                  <AlertDescription>{t(`cases.detail.${state}Body`)}</AlertDescription>
-                </Alert>
+                <Alert className="py-2"><TriangleAlertIcon /><AlertTitle>{t(`cases.detail.${state}Title`)}</AlertTitle></Alert>
               )}
-              {d.under_investigation && veracity && (
-                <Alert><TriangleAlertIcon /><AlertTitle>{t("cases.detail.underInvestigationTitle")}</AlertTitle><AlertDescription>{t("cases.detail.underInvestigationBody")}</AlertDescription></Alert>
-              )}
-              {info?.under_investigation && (
-                <Alert><TriangleAlertIcon /><AlertTitle>{t("cases.detail.reexamTitle")}</AlertTitle><AlertDescription>{t("cases.detail.reexamBody")}</AlertDescription></Alert>
-              )}
-
-              <div className="rounded-xl border px-4 py-2 @3xl:hidden"><CaseProperties d={d} staff={staff} /></div>
             </div>
+            <TabsList variant="line" className="mt-3 h-10 w-full shrink-0 justify-start gap-0.5 overflow-x-auto rounded-none border-b bg-background p-0 px-3 md:px-5 lg:px-7 [scrollbar-width:none]">
+              <TabsTrigger value="overview" className={trigger}>{t("cases.detail.tabs.overview")}</TabsTrigger>
+              {hasSheet && <TabsTrigger value="sheet" className={trigger}>{t("cases.detail.tabs.sheet")}</TabsTrigger>}
+              {sources.length > 0 && <TabsTrigger value="sources" className={trigger}>{t("cases.detail.tabs.sources")}<Badge variant="secondary" className="tabular-nums">{sources.length}</Badge></TabsTrigger>}
+              {hasPost && <TabsTrigger value="post" className={trigger}>{t("cases.detail.tabs.post")}</TabsTrigger>}
+              <TabsTrigger value="discussion" className={trigger}>{t("cases.detail.tabs.discussion")}{messages > 0 && <Badge variant="secondary" className="tabular-nums">{messages}</Badge>}</TabsTrigger>
+              <TabsTrigger value="history" className={trigger}>{t("cases.detail.tabs.history")}</TabsTrigger>
+              {staff && <TabsTrigger value="instruction" className={trigger}>{t("cases.detail.tabs.instruction")}</TabsTrigger>}
+              <TabsTrigger value="info" className={cn(trigger, "@[52rem]:hidden")}>{t("cases.detail.tabs.info")}</TabsTrigger>
+            </TabsList>
 
-            <div className="sticky top-0 z-10 bg-background"><div className="mx-auto w-full max-w-180 px-4 md:px-6 @3xl:px-8">{tabs}</div></div>
-
-            <div className="mx-auto w-full max-w-180 px-4 py-6 md:px-6 @3xl:px-8">
-              <TabsContent value="verification"><CaseVerification d={d} info={info} staff={staff} /></TabsContent>
-              <TabsContent value="discussion">
-                <Discussion caseId={d.short_id} state={discussion} className="h-[calc(100dvh-12.75rem)] min-h-96" />
+            <div ref={content} className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
+              <div className="w-full max-w-180 px-4 py-6 md:px-6 lg:px-8">
+                <TabsContent value="overview">
+                  <Overview d={d} info={info} sources={sources.length} hasSheet={hasSheet} messages={messages} onJump={(x) => onTab(x)} />
+                </TabsContent>
+                <TabsContent value="sheet"><SheetTab d={d} /></TabsContent>
+                <TabsContent value="sources"><Sources links={sources} /></TabsContent>
+                <TabsContent value="post"><PostTab d={d} /></TabsContent>
+                <TabsContent value="history" className="flex flex-col gap-8">
+                  <PublicHistory d={d} info={info} staff={staff} />
+                  {staff && <HistoryTab caseId={d.short_id} />}
+                </TabsContent>
+                {staff && <TabsContent value="instruction"><InstructionTab caseId={d.short_id} onChanged={onChanged} /></TabsContent>}
+                <TabsContent value="info"><CaseProperties d={d} staff={staff} /></TabsContent>
+              </div>
+              <TabsContent value="discussion" className="flex min-h-0 w-full max-w-180 flex-1 flex-col px-4 pb-4 md:px-6 lg:px-8">
+                <Discussion caseId={d.short_id} state={discussion} className="min-h-0 flex-1" />
               </TabsContent>
-              {staff && <TabsContent value="instruction"><InstructionTab caseId={d.short_id} onChanged={onChanged} /></TabsContent>}
-              {staff && <TabsContent value="history"><HistoryTab caseId={d.short_id} /></TabsContent>}
             </div>
           </Tabs>
         </div>
-        <aside aria-label={t("cases.detail.properties")} className="hidden w-72 shrink-0 overflow-y-auto overscroll-contain border-l px-4 py-5 @3xl:block">
+        <aside aria-label={t("cases.detail.properties")} className={"hidden w-72 shrink-0 overflow-y-auto overscroll-contain border-l px-4 py-5 @[52rem]:block"}>
           <CaseProperties d={d} staff={staff} />
         </aside>
       </div>

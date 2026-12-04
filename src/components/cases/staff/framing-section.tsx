@@ -12,10 +12,10 @@ import type { Ctx, Framing } from "./instruction-types"
 
 const MIN_HYPOTHESES = 2
 
-export function FramingSection({ ctx }: { ctx: Ctx }) {
+export function FramingSection({ ctx, defaultEditing = false }: { ctx: Ctx; defaultEditing?: boolean }) {
   const { t, f } = useI18n()
   const { can } = useSession()
-  const [editing, setEditing] = React.useState(false)
+  const [editing, setEditing] = React.useState(defaultEditing)
   const framing = ctx.instruction.framing
   const investigating = ctx.kase.status === "investigating"
   const why = !investigating ? t("staff.framing.whyNotInvestigating") : !ctx.isInvestigator ? t("staff.framing.whyNotInvestigator") : null

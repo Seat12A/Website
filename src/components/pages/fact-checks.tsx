@@ -29,7 +29,7 @@ export function FactChecksPage(props: Props) {
 }
 
 const idFromPath = () => location.pathname.match(/^\/fact-checks\/([0-9a-f-]{8,36})\/?$/i)?.[1]?.toLowerCase() ?? null
-const tabFromHash = (): Tab => { const h = location.hash.slice(1) as Tab; return TABS.includes(h) ? h : "verification" }
+const tabFromHash = (): Tab => { const h = location.hash.slice(1) as Tab; return TABS.includes(h) ? h : "overview" }
 const isEditable = (el: EventTarget | null) => el instanceof HTMLElement && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))
 
 function Workspace({ initialId, filters: initialFilters, list: initialList, detail: seed }: Props) {
@@ -38,7 +38,7 @@ function Workspace({ initialId, filters: initialFilters, list: initialList, deta
   const staff = has("cases:read")
   const [id, setId] = React.useState(initialId)
   const [filters, setFilters] = React.useState(initialFilters)
-  const [tab, setTab] = React.useState<Tab>("verification")
+  const [tab, setTab] = React.useState<Tab>("overview")
   const searchRef = React.useRef<HTMLInputElement>(null)
   const listRef = React.useRef<HTMLDivElement>(null)
 
@@ -47,7 +47,7 @@ function Workspace({ initialId, filters: initialFilters, list: initialList, deta
 
   const latest = React.useRef({ id, filters, tab })
   latest.current = { id, filters, tab }
-  const href = (nid: string | null, f: Filters, tb: Tab) => `/fact-checks${nid ? `/${nid}` : ""}${filtersToSearch(f)}${tb === "verification" ? "" : `#${tb}`}`
+  const href = (nid: string | null, f: Filters, tb: Tab) => `/fact-checks${nid ? `/${nid}` : ""}${filtersToSearch(f)}${tb === "overview" ? "" : `#${tb}`}`
 
   React.useEffect(() => { setTab(tabFromHash()) }, [])
   React.useEffect(() => {

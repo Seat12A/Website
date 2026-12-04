@@ -164,7 +164,7 @@ export function Section({ title, description, actions, children }: { title: stri
   )
 }
 
-export function Sections({ children }: { children: React.ReactNode[] }) {
+export function Sections({ children }: { children: React.ReactNode }) {
   const items = React.Children.toArray(children).filter(Boolean)
   return <div className="flex flex-col">{items.map((c, i) => <React.Fragment key={i}>{i > 0 && <Separator />}{c}</React.Fragment>)}</div>
 }

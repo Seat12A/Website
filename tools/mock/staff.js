@@ -128,7 +128,7 @@ const IN_PROGRESS = {
 export default async function handle({ p, url, method, me, perms, send, error, body }) {
   const isCase = p.match(/^\/v1\/cases\/([0-9a-f]{8})(?:\/(.*))?$/);
   const mine = isCase && CASES[isCase[1]];
-  const relevant = p === '/v1/cases/queue' || p === '/v1/factcheck/in-progress' || p.startsWith('/v1/drafts') || p.startsWith('/v1/reference-facts') || (isCase && mine && !/^(details|discussion.*)$/.test(isCase[2] ?? ''));
+  const relevant = p === '/v1/cases/queue' || p === '/v1/factcheck/in-progress' || p.startsWith('/v1/drafts') || p.startsWith('/v1/reference-facts') || (isCase && mine && !/^discussion.*$/.test(isCase[2] ?? ''));
   if (!relevant) return false;
   if (!me) return error(401, 'TWR-AUTH-007'), true;
   const need = (perm) => (perms.includes(perm) ? false : (error(403, 'TWR-AUTH-005'), true));
@@ -206,6 +206,18 @@ export default async function handle({ p, url, method, me, perms, send, error, b
   const wrote = (v) => v && v.drafted_by === ME_NAME;
 
   if (sub === '' && method === 'GET') return need('cases:read') || ok(k);
+  if (sub === 'details') {
+    /* the public detail of the workspace, consistent with this module's state (the shared mock's version is a static published case) */
+    if (need('cases:read')) return true;
+    const { MOCK_CASE_ROWS, mockDetails } = await import('../tower-mock.js');
+    const base = MOCK_CASE_ROWS.find((r) => r.short_id === k.short_id);
+    const full = mockDetails(base), live = k.status === 'published';
+    return ok({ ...full, status: k.status, priority: k.priority, assigned_to: k.assigned_to ? 'Équipe de test' : null, published_url: k.published_url,
+      under_investigation: ['requested', 'investigating', 'reviewing'].includes(k.status), verdict_state: live ? 'current' : c.open ? 'draft' : null,
+      veracity: live ? full.veracity : null, context_need: live ? full.context_need : null, verdict: live ? full.verdict : null, note: live ? full.note : null,
+      timeline: c.history.map((h) => ({ status: h.to_status, at: h.created_at, from_status: h.from_status, actor: h.actor, reason: h.reason })),
+      internal: { discord_thread_id: k.discord_thread_id ?? null, draft_id: null, verdict_status: c.open?.status ?? (live ? 'published' : null), confidence: 0.87, level: 'N3', version: k.version, opened_by: 'Radar' } });
+  }
   if (sub === 'history') return need('cases:read') || ok(c.history);
   if (sub === 'instruction') {
     if (need('cases:read')) return true;

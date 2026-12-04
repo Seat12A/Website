@@ -7,7 +7,7 @@ import { useSession } from "@/components/app/session"
 import { useSecureSession } from "@/components/app/secure-session"
 import { LoadError, PageGate, PageSkeleton, SecureNotice } from "@/components/admin/guard"
 import { useHierarchy } from "@/components/admin/hierarchy"
-import { PermissionMatrix } from "@/components/admin/permission-matrix"
+import { groupCount, PermissionGroupPicker, PermissionMatrix } from "@/components/admin/permission-matrix"
 import type { PermState, QuotaCatalogItem, Role } from "@/components/admin/types"
 import { useAdminError, useLoad } from "@/components/admin/use-load"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
@@ -23,6 +23,8 @@ import { Separator } from "@/components/ui/separator"
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { Spinner } from "@/components/ui/spinner"
 import { Switch } from "@/components/ui/switch"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { PERMISSION_GROUPS } from "@/lib/permissions"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { useI18n } from "@/i18n/react"
@@ -91,7 +93,7 @@ function RoleList() {
         onDragOver={(e) => { if (drag && isCustom) { e.preventDefault(); if (drag.over !== r.id) setDrag({ ...drag, over: r.id }) } }}
         onDrop={() => { const from = custom.find((x) => x.id === drag?.id); setDrag(null); if (from && isCustom) { if (h.roleBlocked(r.position)) toast.error(t("admin.roles.moveAbove")); else void move(from, r.position) } }}
         onDragEnd={() => setDrag(null)}>
-        <TableCell className="w-24">
+        <TableCell className="w-32 sm:w-24">
           {isCustom ? (
             <div className="flex items-center gap-0.5">
               <GripVerticalIcon className="size-4 cursor-grab text-muted-foreground" aria-hidden />
@@ -116,7 +118,7 @@ function RoleList() {
         <TableCell className="hidden text-muted-foreground tabular-nums md:table-cell">{t("admin.roles.permissionCount", { count: r.permissions.length })}</TableCell>
         <TableCell className="w-12 text-right">
           <DropdownMenu>
-            <DropdownMenuTrigger asChild><Button variant="ghost" size="icon-sm" aria-label={t("admin.roles.actionsFor", { role: r.name })}><EllipsisIcon /></Button></DropdownMenuTrigger>
+            <DropdownMenuTrigger asChild><Button variant="ghost" size="icon-sm" className="size-11 sm:size-8" aria-label={t("admin.roles.actionsFor", { role: r.name })}><EllipsisIcon /></Button></DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuGroup>
                 <DropdownMenuItem onSelect={() => setEditing(r.id)}><PencilIcon />{t("common.edit")}</DropdownMenuItem>
@@ -157,7 +159,7 @@ function RoleList() {
 }
 
 function MoveButton({ label, reason, disabled, onClick, children }: { label: string; reason: string | null; disabled: boolean; onClick: () => void; children: React.ReactNode }) {
-  const button = <Button variant="ghost" size="icon-xs" aria-label={label} disabled={disabled} onClick={onClick}>{children}</Button>
+  const button = <Button variant="ghost" size="icon-xs" className="size-11 sm:size-6" aria-label={label} disabled={disabled} onClick={onClick}>{children}</Button>
   if (!reason) return button
   return (
     <Tooltip>
@@ -187,6 +189,7 @@ function CreateRoleDialog({ open, onClose, onCreated }: { open: boolean; onClose
   const [name, setName] = React.useState("")
   const [isPublic, setPublic] = React.useState(false)
   const [perms, setPerms] = React.useState<Record<string, PermState>>({})
+  const [group, setGroup] = React.useState(PERMISSION_GROUPS[0]!.key)
   const [busy, setBusy] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
   React.useEffect(() => { if (open) { setName(""); setPublic(false); setPerms({}); setError(null) } }, [open])
@@ -216,7 +219,8 @@ function CreateRoleDialog({ open, onClose, onCreated }: { open: boolean; onClose
               <RoleFields name={name} onName={setName} isPublic={isPublic} onPublic={setPublic} error={error} idPrefix="create" />
               <FieldSet>
                 <FieldLegend variant="label">{t("admin.roles.permissions")}</FieldLegend>
-                <PermissionMatrix mode="binary" value={perms} disabledReason={rules.reason} onChange={(p, next) => setPerms((v) => ({ ...v, [p]: next }))} />
+                <PermissionGroupPicker value={group} onChange={setGroup} counts={groupCount(perms, (s) => s === "allow")} />
+                <PermissionMatrix mode="binary" value={perms} groups={[group]} disabledReason={rules.reason} onChange={(p, next) => setPerms((v) => ({ ...v, [p]: next }))} />
               </FieldSet>
             </FieldGroup>
           </div>
@@ -271,6 +275,9 @@ function RoleSheet({ role, onClose, onChanged }: { role: Role | null; onClose: (
   const [busy, setBusy] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
   const [confirmDelete, setConfirmDelete] = React.useState(false)
+  const [tab, setTab] = React.useState("general")
+  const [group, setGroup] = React.useState(PERMISSION_GROUPS[0]!.key)
+  React.useEffect(() => { setTab("general") }, [role?.id])
   React.useEffect(() => { if (role) { setName(role.name); setPublic(role.public); setPerms(toValue(role.permissions)); setError(null) } }, [role?.id, role?.name, role?.public, role?.permissions.join()])
 
   if (!r) return null
@@ -302,30 +309,43 @@ function RoleSheet({ role, onClose, onChanged }: { role: Role | null; onClose: (
           <SheetTitle>{r.name}</SheetTitle>
           <SheetDescription>{custom ? t("admin.roles.sheetDescription", { count: r.members }) : t(`admin.roles.fixedHint.${r.kind}`)}</SheetDescription>
         </SheetHeader>
-        <ScrollArea className="min-h-0 flex-1">
-          <FieldGroup className="gap-8 px-4 pb-6">
-            {!custom && <Alert><LockIcon /><AlertDescription>{t(`admin.roles.explain.${r.kind}`)}</AlertDescription></Alert>}
-            {rules.blocked && <Alert><LockIcon /><AlertDescription>{t("admin.roles.rankLocked")}</AlertDescription></Alert>}
-            <FieldGroup>
-              <RoleFields name={name} onName={setName} isPublic={isPublic} onPublic={setPublic} error={error} idPrefix="edit" locked={rules.blocked} nameLocked={!custom} />
-            </FieldGroup>
-            <FieldSet>
-              <FieldLegend variant="label">{t("admin.roles.permissions")}</FieldLegend>
-              <PermissionMatrix mode="binary" value={perms} disabledReason={rules.reason} onChange={(p, next) => setPerms((v) => ({ ...v, [p]: next }))} />
-            </FieldSet>
-            {has("quotas:manage") && <><Separator /><RoleQuotas role={r} locked={rules.blocked} /></>}
-            {custom && !rules.blocked && (
-              <>
-                <Separator />
-                <div className="flex flex-col items-start gap-2">
-                  <h3 className="text-sm font-semibold">{t("admin.roles.dangerTitle")}</h3>
-                  <p className="max-w-prose text-sm text-muted-foreground text-pretty">{t("admin.roles.dangerDescription")}</p>
-                  <Button variant="destructive" onClick={() => setConfirmDelete(true)}><Trash2Icon data-icon="inline-start" />{t("admin.roles.delete")}</Button>
-                </div>
-              </>
-            )}
-          </FieldGroup>
-        </ScrollArea>
+        <Tabs value={tab} onValueChange={setTab} className="min-h-0 flex-1 gap-0">
+          <div className="overflow-x-auto px-4 pb-3">
+            <TabsList>
+              <TabsTrigger value="general">{t("admin.roles.tabs.general")}</TabsTrigger>
+              <TabsTrigger value="permissions">{t("admin.roles.tabs.permissions")}<span className="text-xs text-muted-foreground tabular-nums">{fromValue(perms).length}</span></TabsTrigger>
+              {has("quotas:manage") && <TabsTrigger value="quotas">{t("admin.roles.tabs.quotas")}</TabsTrigger>}
+            </TabsList>
+          </div>
+          <ScrollArea className="min-h-0 flex-1">
+            <div className="px-4 pb-6">
+              <TabsContent value="general">
+                <FieldGroup className="gap-6">
+                  {!custom && <Alert><LockIcon /><AlertDescription>{t(`admin.roles.explain.${r.kind}`)}</AlertDescription></Alert>}
+                  {rules.blocked && <Alert><LockIcon /><AlertDescription>{t("admin.roles.rankLocked")}</AlertDescription></Alert>}
+                  <FieldGroup>
+                    <RoleFields name={name} onName={setName} isPublic={isPublic} onPublic={setPublic} error={error} idPrefix="edit" locked={rules.blocked} nameLocked={!custom} />
+                  </FieldGroup>
+                  {custom && !rules.blocked && (
+                    <>
+                      <Separator />
+                      <div className="flex flex-col items-start gap-2">
+                        <h3 className="text-sm font-semibold">{t("admin.roles.dangerTitle")}</h3>
+                        <p className="max-w-prose text-sm text-muted-foreground text-pretty">{t("admin.roles.dangerDescription")}</p>
+                        <Button variant="destructive" onClick={() => setConfirmDelete(true)}><Trash2Icon data-icon="inline-start" />{t("admin.roles.delete")}</Button>
+                      </div>
+                    </>
+                  )}
+                </FieldGroup>
+              </TabsContent>
+              <TabsContent value="permissions" className="flex flex-col gap-4">
+                <PermissionGroupPicker value={group} onChange={setGroup} counts={groupCount(perms, (s) => s === "allow")} />
+                <PermissionMatrix mode="binary" value={perms} groups={[group]} disabledReason={rules.reason} onChange={(p, next) => setPerms((v) => ({ ...v, [p]: next }))} />
+              </TabsContent>
+              {has("quotas:manage") && <TabsContent value="quotas"><RoleQuotas role={r} locked={rules.blocked} /></TabsContent>}
+            </div>
+          </ScrollArea>
+        </Tabs>
         <SheetFooter className="flex-row justify-end border-t">
           <Button variant="outline" onClick={onClose} disabled={busy}>{t("common.close")}</Button>
           <Button onClick={save} disabled={busy || !dirty || rules.blocked}>{busy && <Spinner data-icon="inline-start" />}{t("common.save")}</Button>

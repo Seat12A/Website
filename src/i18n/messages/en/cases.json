@@ -48,16 +48,20 @@
     "meToo": "Me too",
     "meTooDone": "Request added",
     "tabs": {
-      "verification": "Fact-check",
+      "overview": "Overview",
+      "sheet": "Detailed sheet",
+      "sources": "Sources",
+      "post": "Post",
       "discussion": "Discussion",
+      "history": "History",
       "instruction": "Investigation",
-      "history": "History"
+      "info": "Details"
     },
     "validatedOn": "Validated on {date}",
     "missing": "What the post leaves out",
-    "expiredTitle": "This verdict is out of date",
+    "expiredTitle": "This verdict is out of date: the situation may have changed since.",
     "expiredBody": "It dates from a time when the situation was different: it may have changed since.",
-    "supersededTitle": "This verdict was replaced",
+    "supersededTitle": "This verdict was replaced by a more recent fact-check.",
     "supersededBody": "A more recent fact-check covers the same claim.",
     "underInvestigationTitle": "Under investigation, not a verdict",
     "underInvestigationBody": "The team is still examining this claim: nothing shown here is final.",
@@ -82,7 +86,28 @@
     "allCorrections": "All corrections",
     "timeline": "Timeline",
     "timelineBy": "by {actor}",
-    "properties": "Properties"
+    "properties": "Properties",
+    "sourcesCount": {
+      "one": "{count} source",
+      "other": "{count} sources"
+    },
+    "messagesCount": {
+      "zero": "No messages",
+      "one": "{count} message",
+      "other": "{count} messages"
+    },
+    "correctionsCount": {
+      "one": "{count} correction",
+      "other": "{count} corrections"
+    },
+    "sheetLink": "Detailed sheet",
+    "postLink": "The post",
+    "historyLink": "History",
+    "facts": "Key facts",
+    "notePublic": "Public note",
+    "staffHistory": "Team log",
+    "noSheet": "No detailed sheet.",
+    "postsCountShort": "Posts"
   },
   "props": {
     "status": "Status",
@@ -108,7 +133,8 @@
     "level": "Level",
     "verdictStatus": "Verdict state",
     "version": "Version",
-    "discord": "Discord thread"
+    "discord": "Discord thread",
+    "copy": "Copy"
   },
   "post": {
     "metaTitle": "A post · Seat 12A",

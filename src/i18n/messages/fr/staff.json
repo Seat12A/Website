@@ -559,7 +559,14 @@
       "needs_second_opinion": "Second avis nécessaire"
     },
     "metaTitle": "Brouillon · Seat 12A",
-    "metaDescription": "Un brouillon de fact-check en attente de relecture."
+    "metaDescription": "Un brouillon de fact-check en attente de relecture.",
+    "tabs": {
+      "note": "Note",
+      "rationale": "Justification et citations",
+      "controls": "Contrôles",
+      "group": "Groupe et réutilisation"
+    },
+    "overview": "Vue d’ensemble"
   },
   "review": {
     "title": "Relecture",
@@ -666,5 +673,49 @@
     },
     "metaTitle": "Faits de référence · Seat 12A",
     "metaDescription": "Les fiches de chiffres officiels utilisées par les verdicts."
+  },
+  "nav": {
+    "label": "Sujets de l’instruction",
+    "overview": "Vue d’ensemble",
+    "framing": "Cadrage",
+    "elements": "Éléments",
+    "notes": "Notes",
+    "verdict": "Verdict",
+    "review": "Relecture",
+    "validation": "Validation",
+    "pending": {
+      "other": "{count} à décider"
+    }
+  },
+  "overview": {
+    "written": "Écrit",
+    "toWrite": "À écrire",
+    "elementsState": {
+      "one": "{count} élément, {accepted} accepté",
+      "other": "{count} éléments, {accepted} acceptés"
+    },
+    "noElements": "Aucun élément",
+    "decide": {
+      "one": "Décider ({count})",
+      "other": "Décider ({count})"
+    },
+    "notesState": {
+      "one": "{count} note proposée",
+      "other": "{count} notes proposées"
+    },
+    "noNotes": "Aucune note",
+    "notWritten": "Pas encore rédigé",
+    "hidden": "Masqué jusqu’à la validation",
+    "finishDraft": "Terminer le brouillon",
+    "noReview": "Pas encore relu",
+    "validated": "Publié",
+    "ready": "Prêt à valider",
+    "waiting": "En attente",
+    "by": "par {who}",
+    "youInvestigate": "Vous êtes l’enquêteur",
+    "investigator": "Enquêteur : {who}",
+    "noInvestigator": "Pas encore d’enquêteur",
+    "hint": "Choisissez un sujet ci-dessus pour le voir en détail.",
+    "done": "Terminé"
   }
 }

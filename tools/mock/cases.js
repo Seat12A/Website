@@ -18,10 +18,13 @@ const EXTRA = [
   };
 });
 
+/* statuses of 8629aa50..57 as tools/mock/staff.js (the instruction circuit) has them */
+const STATUS = ['investigating', 'reviewing', 'published', 'requested', 'closed', 'requested', 'investigating', 'published'];
+
 export default async function handle({ url, p, method, perms, send, error }) {
   if (!perms.includes('cases:read')) return false;
   const { MOCK_CASE_ROWS, mockDetails, mockPublicFields } = await import('../tower-mock.js');
-  const published = MOCK_CASE_ROWS.map((c) => ({ ...mockPublicFields(c), status: 'published' }));
+  const published = MOCK_CASE_ROWS.map((c, i) => ({ ...mockPublicFields(c), status: STATUS[i] ?? 'published' }));
   if (p === '/v1/cases/search') {
     const qs = url.searchParams, q = (qs.get('q') ?? '').toLowerCase(), ver = qs.getAll('veracity'), type = qs.getAll('claim_type');
     let items = [...published, ...EXTRA].filter((c) => (!qs.get('status') || c.status === qs.get('status')) && (!q || c.title.toLowerCase().includes(q))
@@ -40,7 +43,7 @@ export default async function handle({ url, p, method, perms, send, error }) {
         internal: { discord_thread_id: '1100000000000000001', draft_id: null, verdict_status: null, confidence: null, level: 'N2', version: 3, opened_by: 'Camille D.' } }), true;
     }
     if (m[2] === 'details' && base) {
-      return send(200, { ...mockDetails(base), status: 'published', priority: 0, assigned_to: 'Équipe de test',
+      return send(200, { ...mockDetails(base), status: STATUS[MOCK_CASE_ROWS.indexOf(base)] ?? 'published', priority: 0, assigned_to: 'Équipe de test',
         timeline: mockDetails(base).timeline.map((t) => ({ ...t, actor: 'Équipe de test' })),
         internal: { discord_thread_id: '1100000000000000002', draft_id: null, verdict_status: 'published', confidence: 0.87, level: 'N3', version: 4, opened_by: 'Radar' } }), true;
     }

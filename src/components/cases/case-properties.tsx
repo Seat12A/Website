@@ -1,6 +1,9 @@
 /* The properties of a fact-check as label / value rows (the right rail, or a block above the text on small panes). */
 import * as React from "react"
+import { CopyIcon } from "lucide-react"
+import { toast } from "sonner"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import { VerdictBadge } from "@/components/cases/verdict-badge"
 import { hasKey } from "@/i18n/index"
 import { useI18n } from "@/i18n/react"
@@ -13,6 +16,18 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
       <dt className="w-28 shrink-0 pt-0.5 text-[13px] text-muted-foreground">{label}</dt>
       <dd className="min-w-0 flex-1 text-sm wrap-anywhere">{children}</dd>
     </div>
+  )
+}
+
+/* A long identifier: one line, cut with an ellipsis, with a button that copies the whole value. */
+function CopyValue({ value }: { value: string }) {
+  const { t } = useI18n()
+  return (
+    <span className="flex min-w-0 items-center gap-1">
+      <span className="min-w-0 truncate font-mono text-xs" title={value}>{value}</span>
+      <Button variant="ghost" size="icon-xs" aria-label={t("cases.props.copy")}
+        onClick={() => navigator.clipboard.writeText(value).then(() => toast.success(t("common.copied")), () => {})}><CopyIcon /></Button>
+    </span>
   )
 }
 
@@ -59,7 +74,7 @@ export function CaseProperties({ d, staff }: { d: CaseDetails; staff: boolean })
           {i?.level && <Row label={t("cases.props.level")}>{i.level}</Row>}
           {i?.verdict_status && <Row label={t("cases.props.verdictStatus")}>{valueLabel(t, locale, hasKey(locale, `values.verdictState.${i.verdict_status}`) ? "verdictState" : "caseStatus", i.verdict_status)}</Row>}
           {i && <Row label={t("cases.props.version")}><span className="tabular-nums">{i.version}</span></Row>}
-          {i?.discord_thread_id && <Row label={t("cases.props.discord")}><span className="font-mono text-xs">{i.discord_thread_id}</span></Row>}
+          {i?.discord_thread_id && <Row label={t("cases.props.discord")}><CopyValue value={i.discord_thread_id} /></Row>}
         </>
       )}
     </dl>

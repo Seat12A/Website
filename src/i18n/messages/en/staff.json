@@ -559,7 +559,14 @@
       "needs_second_opinion": "Second opinion needed"
     },
     "metaTitle": "Draft · Seat 12A",
-    "metaDescription": "A fact-check draft waiting for review."
+    "metaDescription": "A fact-check draft waiting for review.",
+    "tabs": {
+      "note": "Note",
+      "rationale": "Rationale and quotes",
+      "controls": "Checks",
+      "group": "Group and reuse"
+    },
+    "overview": "Overview"
   },
   "review": {
     "title": "Review",
@@ -666,5 +673,49 @@
     },
     "metaTitle": "Reference facts · Seat 12A",
     "metaDescription": "The sheets of official figures used by verdicts."
+  },
+  "nav": {
+    "label": "Instruction topics",
+    "overview": "Overview",
+    "framing": "Framing",
+    "elements": "Evidence",
+    "notes": "Notes",
+    "verdict": "Verdict",
+    "review": "Review",
+    "validation": "Validation",
+    "pending": {
+      "other": "{count} to decide"
+    }
+  },
+  "overview": {
+    "written": "Written",
+    "toWrite": "To write",
+    "elementsState": {
+      "one": "{count} item, {accepted} accepted",
+      "other": "{count} items, {accepted} accepted"
+    },
+    "noElements": "No items",
+    "decide": {
+      "one": "Decide ({count})",
+      "other": "Decide ({count})"
+    },
+    "notesState": {
+      "one": "{count} note proposed",
+      "other": "{count} notes proposed"
+    },
+    "noNotes": "No notes",
+    "notWritten": "Not written yet",
+    "hidden": "Hidden until validation",
+    "finishDraft": "Finish the draft",
+    "noReview": "Not reviewed yet",
+    "validated": "Published",
+    "ready": "Ready to validate",
+    "waiting": "Waiting",
+    "by": "by {who}",
+    "youInvestigate": "You are the investigator",
+    "investigator": "Investigator: {who}",
+    "noInvestigator": "No investigator yet",
+    "hint": "Choose a topic above to see it in detail.",
+    "done": "Done"
   }
 }

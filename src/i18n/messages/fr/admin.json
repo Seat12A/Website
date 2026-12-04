@@ -36,7 +36,8 @@
       "allowed": "Accordée à cette personne",
       "roles": "Via {roles}",
       "none": "Aucun rôle ne l’accorde"
-    }
+    },
+    "groups": "Groupes de permissions"
   },
   "accounts": {
     "metaTitle": "Comptes · Seat 12A",
@@ -68,7 +69,9 @@
     "notFoundDescription": "Le numéro est peut-être faux, ou le compte n’est pas visible avec vos permissions.",
     "backToList": "Retour aux comptes",
     "tabs": {
-      "access": "Accès",
+      "overview": "Aperçu",
+      "roles": "Rôles",
+      "permissions": "Permissions",
       "status": "Statut",
       "activity": "Activité"
     },
@@ -99,7 +102,9 @@
       },
       "discard": "Annuler les modifications",
       "save": "Enregistrer les permissions",
-      "saved": "Permissions enregistrées"
+      "saved": "Permissions enregistrées",
+      "onlyChanged": "Modifiées seulement",
+      "noneChanged": "Aucune permission personnelle dans ce groupe."
     },
     "owner": {
       "title": "Propriétaire",
@@ -111,6 +116,18 @@
       "empty": "Aucune action enregistrée pour ce compte",
       "noAccess": "Le journal des actions demande la permission « Consulter le journal des actions ».",
       "all": "Voir tout dans le journal"
+    },
+    "actions": "Actions",
+    "overview": {
+      "manageRoles": "Gérer les rôles",
+      "seePermissions": "Voir les permissions",
+      "seeStatus": "Voir le statut",
+      "seeActivity": "Voir toute l’activité",
+      "personal": {
+        "zero": "Aucune permission personnelle",
+        "one": "{allowed} accordée, {denied} refusée",
+        "other": "{allowed} accordées, {denied} refusées"
+      }
     }
   },
   "status": {
@@ -232,6 +249,11 @@
       "members": "Membres",
       "permissions": "Permissions",
       "actions": "Actions"
+    },
+    "tabs": {
+      "general": "Général",
+      "permissions": "Permissions",
+      "quotas": "Limites quotidiennes"
     }
   },
   "quotas": {

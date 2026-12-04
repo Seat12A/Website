@@ -15,6 +15,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Textarea } from "@/components/ui/textarea"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { AccessGate, BusyButton, ExtLink, ListSkeleton, LoadError, Section, Sections, Term, useAction, useLoad } from "@/components/cases/staff/shared"
 import { VERACITIES } from "@/components/cases/staff/verdict-form"
@@ -52,116 +53,143 @@ export function DraftPage({ locale, sidebarOpen, id }: PageProps & { id: string 
 
 const DECIDED = ["validated", "rejected", "superseded", "published"]
 
+const TABS = ["note", "rationale", "controls", "group"] as const
+type DraftTab = (typeof TABS)[number]
+const tabFromHash = (): DraftTab => { const h = location.hash.slice(1) as DraftTab; return TABS.includes(h) ? h : "note" }
+
 function DraftView({ id }: { id: string }) {
   const { t, f, locale } = useI18n()
   const load = useLoad(() => call<Draft>("GET", `/v1/drafts/${id}`), [id])
+  const [tab, setTab] = React.useState<DraftTab>("note")
+  React.useEffect(() => { setTab(tabFromHash()); const on = () => setTab(tabFromHash()); window.addEventListener("hashchange", on); return () => window.removeEventListener("hashchange", on) }, [])
   const d = load.data
   if (!d) return load.error ? <LoadError error={load.error} onRetry={load.reload} /> : <ListSkeleton rows={8} />
   const claim = d.claim.text_fr ?? d.claim.text_original ?? ""
+  const failing = Object.values({ ...d.checks }).filter((v) => v === false).length
+  const hasGroup = !!(d.group || d.reusable_verdict || d.reference_fact || d.band || d.external_factchecks?.length)
+  const changeTab = (v: string) => { setTab(v as DraftTab); history.replaceState(null, "", `#${v}`) }
   return (
     <>
       <PageHeader title={claim || t("staff.draft.untitled")} description={t("staff.draft.description", { level: d.level, version: d.version })}
         actions={d.case?.short_id ? <Button variant="outline" size="sm" asChild><a href={`/fact-checks/${d.case.short_id}`}>{t("staff.draft.openCase")}<ArrowUpRightIcon data-icon="inline-end" /></a></Button> : undefined} />
-      {load.error && <LoadError error={load.error} onRetry={load.reload} />}
+      {load.error ? <LoadError error={load.error} onRetry={load.reload} /> : null}
       {d.outdated && <Alert><AlertTitle>{t("staff.draft.outdatedTitle")}</AlertTitle><AlertDescription>{t("staff.draft.outdatedDescription")}</AlertDescription></Alert>}
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
-        <Sections>
-          <Section title={t("staff.draft.claim")}>
-            <dl className="flex flex-col gap-4">
-              {d.claim.text_original && <Term label={t("staff.draft.original", { lang: languageName(locale, d.claim.lang) })}>{d.claim.text_original}</Term>}
-              {d.claim.text_fr && d.claim.text_fr !== d.claim.text_original && <Term label={t("staff.draft.french")}>{d.claim.text_fr}</Term>}
-              {d.content && <Term label={t("staff.draft.post")}>{d.content.url ? <ExtLink url={d.content.url} /> : `${valueLabel(t, locale, "platforms", d.content.platform)} ${d.content.external_id}`}</Term>}
-              {d.case && <Term label={t("staff.draft.case")}>{d.case.short_id ?? d.case.id} {valueLabel(t, locale, "caseStatus", d.case.status)}</Term>}
-            </dl>
-          </Section>
-
-          <Section title={t("staff.draft.outcome")}>
+        <div className="flex min-w-0 flex-col gap-8">
+          <section className="flex flex-col gap-5" aria-label={t("staff.draft.overview")}>
             <div className="flex flex-wrap items-center gap-2">
               <VerdictBadge veracity={d.veracity} />
               <Badge variant="outline">{valueLabel(t, locale, "contextNeed", d.context_need)}</Badge>
               {d.context_types.map((c) => <Badge key={c} variant="secondary">{valueLabel(t, locale, "contextTypes", c)}</Badge>)}
             </div>
-            <dl className="grid gap-4 sm:grid-cols-3">
+            <dl className="grid gap-4 sm:grid-cols-2">
+              {d.claim.text_original && <Term label={t("staff.draft.original", { lang: languageName(locale, d.claim.lang) })}>{d.claim.text_original}</Term>}
+              {d.claim.text_fr && d.claim.text_fr !== d.claim.text_original && <Term label={t("staff.draft.french")}>{d.claim.text_fr}</Term>}
+              {d.content && <Term label={t("staff.draft.post")}>{d.content.url ? <ExtLink url={d.content.url} /> : `${valueLabel(t, locale, "platforms", d.content.platform)} ${d.content.external_id}`}</Term>}
+              {d.case && <Term label={t("staff.draft.case")}>{d.case.short_id ?? d.case.id} {valueLabel(t, locale, "caseStatus", d.case.status)}</Term>}
               <Term label={t("staff.draft.confidence")}>{d.confidence_band ? t(`staff.draft.bands.${d.confidence_band}`) : t("common.none")}{d.confidence !== null && <span className="ms-2 text-muted-foreground tabular-nums">{new Intl.NumberFormat(locale, { style: d.confidence <= 1 ? "percent" : "decimal", maximumFractionDigits: 1 }).format(d.confidence)}</span>}</Term>
-              <Term label={t("staff.draft.level")}>{d.level}</Term>
-              <Term label={t("staff.draft.depth")}>{d.depth ?? t("common.none")}</Term>
+              <Term label={t("staff.draft.level")}>{d.level}{d.depth ? `, ${d.depth}` : ""}</Term>
             </dl>
-          </Section>
+          </section>
 
-          <Section title={t("staff.draft.notes")} description={t("staff.draft.notesHelp")}>
-            <div className="flex flex-col gap-4">
-              {Object.entries(d.notes).map(([lang, n]) => (
-                <div key={lang} className="flex flex-col gap-2 rounded-lg border p-4">
-                  <div className="flex items-center gap-2"><span className="text-sm font-medium">{languageName(locale, lang)}</span><Badge variant="outline">{hasKey(locale, `staff.draft.origins.${n.origin}`) ? t(`staff.draft.origins.${n.origin}`) : n.origin}</Badge></div>
-                  <p className="text-sm text-pretty whitespace-pre-line">{n.text}</p>
-                  {n.fact_sheet && (
-                    <Collapsible>
-                      <CollapsibleTrigger asChild><Button variant="ghost" size="sm" className="-ms-2">{t("staff.draft.factSheet")}</Button></CollapsibleTrigger>
-                      <CollapsibleContent><p className="pt-2 text-sm text-pretty whitespace-pre-line text-muted-foreground">{n.fact_sheet}</p></CollapsibleContent>
-                    </Collapsible>
-                  )}
-                </div>
-              ))}
-              {!Object.keys(d.notes).length && <p className="text-sm text-muted-foreground">{t("common.none")}</p>}
-            </div>
-          </Section>
+          <Tabs value={tab} onValueChange={changeTab} className="gap-5">
+            <TabsList className="h-auto w-full justify-start overflow-x-auto sm:w-fit">
+              <TabsTrigger value="note" className="flex-none px-3">{t("staff.draft.tabs.note")}</TabsTrigger>
+              <TabsTrigger value="rationale" className="flex-none px-3">{t("staff.draft.tabs.rationale")}<Badge variant="secondary" className="tabular-nums">{d.rationale.length}</Badge></TabsTrigger>
+              <TabsTrigger value="controls" className="flex-none px-3">{t("staff.draft.tabs.controls")}{failing > 0 && <Badge variant="destructive" className="tabular-nums">{failing}</Badge>}</TabsTrigger>
+              {hasGroup && <TabsTrigger value="group" className="flex-none px-3">{t("staff.draft.tabs.group")}</TabsTrigger>}
+            </TabsList>
 
-          <Section title={t("staff.draft.rationale")} description={t("staff.draft.rationaleHelp")}>
-            {d.rationale.length ? (
-              <ol className="flex flex-col gap-5">
-                {d.rationale.map((r, i) => (
-                  <li key={i} className="flex flex-col gap-2">
-                    <p className="text-sm font-medium text-pretty">{r.assertion}</p>
-                    {r.citations.map((c, j) => (
-                      <figure key={j} className="flex flex-col gap-1 border-s-2 ps-3">
-                        <blockquote className="text-sm text-pretty">{c.quote}</blockquote>
-                        {c.translation_fr && c.lang !== "fr" && <p className="text-sm text-pretty text-muted-foreground">{c.translation_fr}</p>}
-                        <figcaption className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                          {c.source && <ExtLink url={c.source.url} className="inline-flex max-w-64 items-center gap-1 text-xs text-primary underline-offset-4 hover:underline" />}
-                          {c.source && <Badge variant="outline">{t("staff.draft.tier", { tier: c.source.tier })}</Badge>}
-                          {c.label && <span>{c.label}</span>}
-                          {!c.valid && <Badge variant="destructive">{t("staff.draft.citationInvalid")}</Badge>}
-                        </figcaption>
-                      </figure>
+            <TabsContent value="note">
+              <Sections>
+                <Section title={t("staff.draft.notes")} description={t("staff.draft.notesHelp")}>
+                  <div className="flex flex-col gap-4">
+                    {Object.entries(d.notes).map(([lang, n]) => (
+                      <div key={lang} className="flex flex-col gap-2 rounded-lg border p-4">
+                        <div className="flex items-center gap-2"><span className="text-sm font-medium">{languageName(locale, lang)}</span><Badge variant="outline">{hasKey(locale, `staff.draft.origins.${n.origin}`) ? t(`staff.draft.origins.${n.origin}`) : n.origin}</Badge></div>
+                        <p className="text-sm text-pretty whitespace-pre-line">{n.text}</p>
+                        {n.fact_sheet && (
+                          <Collapsible>
+                            <CollapsibleTrigger asChild><Button variant="ghost" size="sm" className="-ms-2">{t("staff.draft.factSheet")}</Button></CollapsibleTrigger>
+                            <CollapsibleContent><p className="pt-2 text-sm text-pretty whitespace-pre-line text-muted-foreground">{n.fact_sheet}</p></CollapsibleContent>
+                          </Collapsible>
+                        )}
+                      </div>
                     ))}
-                  </li>
-                ))}
-              </ol>
-            ) : <p className="text-sm text-muted-foreground">{t("common.none")}</p>}
-          </Section>
+                    {!Object.keys(d.notes).length && <p className="text-sm text-muted-foreground">{t("common.none")}</p>}
+                  </div>
+                </Section>
+              </Sections>
+            </TabsContent>
 
-          <Section title={t("staff.draft.notInSources")} description={t("staff.draft.notInSourcesHelp")}><Bullets items={d.not_in_sources} /></Section>
-          <Section title={t("staff.draft.reviewPoints")} description={t("staff.draft.reviewPointsHelp")}><Bullets items={d.review_points} /></Section>
-          {d.objection && <Section title={t("staff.draft.objection")} description={t("staff.draft.objectionHelp")}><Generic value={d.objection} /></Section>}
-          {d.critic && <Section title={t("staff.draft.critic")} description={t("staff.draft.criticHelp")}><Generic value={d.critic} /></Section>}
-          <Section title={t("staff.draft.controls")} description={t("staff.draft.controlsHelp")}>
-            <Generic value={{ ...d.checks, ...d.flags }} />
-          </Section>
-          {d.sources.length > 0 && (
-            <Section title={t("staff.draft.sources")}>
-              <ul className="flex flex-col gap-2">
-                {d.sources.map((s) => (
-                  <li key={s.url} className="flex flex-wrap items-center gap-2 text-sm">
-                    <Badge variant="outline">{t("staff.draft.tier", { tier: s.tier })}</Badge>
-                    <ExtLink url={s.url} className="inline-flex max-w-72 items-center gap-1 text-sm text-primary underline-offset-4 hover:underline" />
-                    {(s.publisher || s.title) && <span className="text-muted-foreground">{[s.publisher, s.title].filter(Boolean).join(", ")}</span>}
-                  </li>
-                ))}
-              </ul>
-            </Section>
-          )}
-          {(d.group || d.reusable_verdict || d.reference_fact || d.band || d.external_factchecks?.length) && (
-            <Section title={t("staff.draft.group")} description={t("staff.draft.groupHelp")}>
-              <dl className="flex flex-col gap-4">
-                {d.group && <Term label={t("staff.draft.groupLabel")}>{t("staff.draft.groupValue", { level: d.group.level, count: d.group.members })}</Term>}
-                {d.reusable_verdict && <Term label={t("staff.draft.reusable")}><VerdictBadge veracity={d.reusable_verdict.veracity} /></Term>}
-                {d.reference_fact && <Term label={t("staff.draft.referenceFact")}>{d.reference_fact.label}{" "}<span className="tabular-nums">{d.reference_fact.value} {d.reference_fact.unit}</span>{" "}<span className="text-muted-foreground">{d.reference_fact.territory}, {t("staff.facts.period", { from: f.date(d.reference_fact.period_start), to: f.date(d.reference_fact.period_end) })}</span></Term>}
-                {d.band && <Term label={t("staff.draft.band")}>{d.band.label}<span className="ms-2 text-muted-foreground">{d.band.band}</span></Term>}
-                {d.external_factchecks && d.external_factchecks.length > 0 && <Term label={t("staff.draft.external")}><Generic value={d.external_factchecks} /></Term>}
-              </dl>
-            </Section>
-          )}
-        </Sections>
+            <TabsContent value="rationale">
+              <Sections>
+                <Section title={t("staff.draft.rationale")} description={t("staff.draft.rationaleHelp")}>
+                  {d.rationale.length ? (
+                    <ol className="flex flex-col gap-5">
+                      {d.rationale.map((r, i) => (
+                        <li key={i} className="flex flex-col gap-2">
+                          <p className="text-sm font-medium text-pretty">{r.assertion}</p>
+                          {r.citations.map((c, j) => (
+                            <figure key={j} className="flex flex-col gap-1 border-s-2 ps-3">
+                              <blockquote className="text-sm text-pretty">{c.quote}</blockquote>
+                              {c.translation_fr && c.lang !== "fr" && <p className="text-sm text-pretty text-muted-foreground">{c.translation_fr}</p>}
+                              <figcaption className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                                {c.source && <ExtLink url={c.source.url} className="inline-flex max-w-64 items-center gap-1 text-xs text-primary underline-offset-4 hover:underline" />}
+                                {c.source && <Badge variant="outline">{t("staff.draft.tier", { tier: c.source.tier })}</Badge>}
+                                {c.label && <span>{c.label}</span>}
+                                {!c.valid && <Badge variant="destructive">{t("staff.draft.citationInvalid")}</Badge>}
+                              </figcaption>
+                            </figure>
+                          ))}
+                        </li>
+                      ))}
+                    </ol>
+                  ) : <p className="text-sm text-muted-foreground">{t("common.none")}</p>}
+                </Section>
+                <Section title={t("staff.draft.notInSources")} description={t("staff.draft.notInSourcesHelp")}><Bullets items={d.not_in_sources} /></Section>
+                {d.sources.length > 0 && (
+                  <Section title={t("staff.draft.sources")}>
+                    <ul className="flex flex-col gap-2">
+                      {d.sources.map((s) => (
+                        <li key={s.url} className="flex flex-wrap items-center gap-2 text-sm">
+                          <Badge variant="outline">{t("staff.draft.tier", { tier: s.tier })}</Badge>
+                          <ExtLink url={s.url} className="inline-flex max-w-72 items-center gap-1 text-sm text-primary underline-offset-4 hover:underline" />
+                          {(s.publisher || s.title) && <span className="text-muted-foreground">{[s.publisher, s.title].filter(Boolean).join(", ")}</span>}
+                        </li>
+                      ))}
+                    </ul>
+                  </Section>
+                )}
+              </Sections>
+            </TabsContent>
+
+            <TabsContent value="controls">
+              <Sections>
+                <Section title={t("staff.draft.reviewPoints")} description={t("staff.draft.reviewPointsHelp")}><Bullets items={d.review_points} /></Section>
+                {d.objection && <Section title={t("staff.draft.objection")} description={t("staff.draft.objectionHelp")}><Generic value={d.objection} /></Section>}
+                {d.critic && <Section title={t("staff.draft.critic")} description={t("staff.draft.criticHelp")}><Generic value={d.critic} /></Section>}
+                <Section title={t("staff.draft.controls")} description={t("staff.draft.controlsHelp")}><Generic value={{ ...d.checks, ...d.flags }} /></Section>
+              </Sections>
+            </TabsContent>
+
+            {hasGroup && (
+              <TabsContent value="group">
+                <Sections>
+                  <Section title={t("staff.draft.group")} description={t("staff.draft.groupHelp")}>
+                    <dl className="flex flex-col gap-4">
+                      {d.group && <Term label={t("staff.draft.groupLabel")}>{t("staff.draft.groupValue", { level: d.group.level, count: d.group.members })}</Term>}
+                      {d.reusable_verdict && <Term label={t("staff.draft.reusable")}><VerdictBadge veracity={d.reusable_verdict.veracity} /></Term>}
+                      {d.reference_fact && <Term label={t("staff.draft.referenceFact")}>{d.reference_fact.label}{" "}<span className="tabular-nums">{d.reference_fact.value} {d.reference_fact.unit}</span>{" "}<span className="text-muted-foreground">{d.reference_fact.territory}, {t("staff.facts.period", { from: f.date(d.reference_fact.period_start), to: f.date(d.reference_fact.period_end) })}</span></Term>}
+                      {d.band && <Term label={t("staff.draft.band")}>{d.band.label}<span className="ms-2 text-muted-foreground">{d.band.band}</span></Term>}
+                      {d.external_factchecks && d.external_factchecks.length > 0 && <Term label={t("staff.draft.external")}><Generic value={d.external_factchecks} /></Term>}
+                    </dl>
+                  </Section>
+                </Sections>
+              </TabsContent>
+            )}
+          </Tabs>
+        </div>
         <ReviewPanel d={d} onChange={(next) => { load.setData(next); }} />
       </div>
     </>

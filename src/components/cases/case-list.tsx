@@ -16,7 +16,7 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group"
 import { Kbd } from "@/components/ui/kbd"
 import { Spinner } from "@/components/ui/spinner"
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { VerdictDot } from "@/components/cases/verdict-badge"
 import { useI18n } from "@/i18n/react"
 import { valueLabel, xPostId } from "@/lib/format"
@@ -53,17 +53,17 @@ export function CaseList({ filters, onFilters, list, selectedId, staff, searchRe
       </div>
 
       {staff && (
-        <div className="shrink-0 overflow-x-auto border-b px-3 py-2 [scrollbar-width:none]">
-          <ToggleGroup
-            type="single" size="sm" spacing={1} value={filters.status} aria-label={t("cases.list.statusLabel")}
-            onValueChange={(v) => v && onFilters({ status: v })} className="w-max"
-          >
-            {STATUS_TABS.map((s) => (
-              <ToggleGroupItem key={s} value={s} className="data-[state=on]:bg-accent">
-                {s === "all" ? t("cases.list.statusAll") : valueLabel(t, locale, "caseStatus", s)}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
+        <div className="shrink-0 border-b px-3 py-2">
+          <Select value={filters.status} onValueChange={(v) => onFilters({ status: v })}>
+            <SelectTrigger size="sm" className="w-full" aria-label={t("cases.list.statusLabel")}><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                {STATUS_TABS.map((s) => (
+                  <SelectItem key={s} value={s}>{s === "all" ? t("cases.list.statusAll") : valueLabel(t, locale, "caseStatus", s)}</SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
         </div>
       )}
 

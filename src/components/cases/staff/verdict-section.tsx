@@ -23,11 +23,11 @@ import type { Ctx, Review } from "./instruction-types"
 
 /* ---------- Verdict ---------- */
 
-export function VerdictSection({ ctx }: { ctx: Ctx }) {
+export function VerdictSection({ ctx, defaultEditing = false }: { ctx: Ctx; defaultEditing?: boolean }) {
   const { t, f } = useI18n()
   const { can, has } = useSession()
   const { busy, run } = useAction()
-  const [editing, setEditing] = React.useState(false)
+  const [editing, setEditing] = React.useState(defaultEditing)
   const { open, published } = ctx.verdict
   const investigating = ctx.kase.status === "investigating"
   const isDraft = !open || open.status === "draft"
@@ -308,9 +308,9 @@ export function ValidationSection({ ctx }: { ctx: Ctx }) {
   )
 }
 
-/* ---------- Automatic investigation ---------- */
+/* ---------- Automatic investigation (a button of the overview header) ---------- */
 
-export function AiSection({ ctx }: { ctx: Ctx }) {
+export function AiRequestButton({ ctx }: { ctx: Ctx }) {
   const { t } = useI18n()
   const { can } = useSession()
   const { busy, run } = useAction()
@@ -323,9 +323,8 @@ export function AiSection({ ctx }: { ctx: Ctx }) {
     ctx.changed()
   }
   return (
-    <Section title={t("staff.ai.title")} description={t("staff.ai.description")}
-      actions={<WithWhy why={why}><BusyButton variant="outline" size="sm" busy={busy} onClick={ask}><BotIcon data-icon="inline-start" />{t("staff.ai.action")}</BusyButton></WithWhy>}>
-      <p className="text-sm text-muted-foreground">{t("staff.ai.contribution")}</p>
-    </Section>
+    <WithWhy why={why}>
+      <BusyButton variant="outline" size="sm" busy={busy} onClick={ask}><BotIcon data-icon="inline-start" />{t("staff.ai.action")}</BusyButton>
+    </WithWhy>
   )
 }

@@ -48,16 +48,20 @@
     "meToo": "Moi aussi",
     "meTooDone": "Demande ajoutée",
     "tabs": {
-      "verification": "Vérification",
+      "overview": "Aperçu",
+      "sheet": "Fiche détaillée",
+      "sources": "Sources",
+      "post": "Post",
       "discussion": "Discussion",
+      "history": "Historique",
       "instruction": "Instruction",
-      "history": "Historique"
+      "info": "Informations"
     },
     "validatedOn": "Validé le {date}",
     "missing": "Ce qui manque au post",
-    "expiredTitle": "Ce verdict est périmé",
+    "expiredTitle": "Ce verdict est périmé : la situation a pu changer depuis.",
     "expiredBody": "Il date d’un moment où la situation était différente : elle a pu changer depuis.",
-    "supersededTitle": "Ce verdict a été remplacé",
+    "supersededTitle": "Ce verdict a été remplacé par une vérification plus récente.",
     "supersededBody": "Une vérification plus récente porte sur la même affirmation.",
     "underInvestigationTitle": "En instruction, pas un verdict",
     "underInvestigationBody": "L’équipe examine encore cette affirmation : rien de ce qui est affiché n’est définitif.",
@@ -82,7 +86,28 @@
     "allCorrections": "Toutes les corrections",
     "timeline": "Chronologie",
     "timelineBy": "par {actor}",
-    "properties": "Propriétés"
+    "properties": "Propriétés",
+    "sourcesCount": {
+      "one": "{count} source",
+      "other": "{count} sources"
+    },
+    "messagesCount": {
+      "zero": "Aucun message",
+      "one": "{count} message",
+      "other": "{count} messages"
+    },
+    "correctionsCount": {
+      "one": "{count} correction",
+      "other": "{count} corrections"
+    },
+    "sheetLink": "Fiche détaillée",
+    "postLink": "Le post",
+    "historyLink": "Historique",
+    "facts": "Repères",
+    "notePublic": "Note publique",
+    "staffHistory": "Journal de l'équipe",
+    "noSheet": "Aucune fiche détaillée.",
+    "postsCountShort": "Posts"
   },
   "props": {
     "status": "Statut",
@@ -108,7 +133,8 @@
     "level": "Niveau",
     "verdictStatus": "État du verdict",
     "version": "Version",
-    "discord": "Fil Discord"
+    "discord": "Fil Discord",
+    "copy": "Copier"
   },
   "post": {
     "metaTitle": "Un post · Seat 12A",

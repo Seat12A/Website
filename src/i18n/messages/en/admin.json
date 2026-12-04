@@ -36,7 +36,8 @@
       "allowed": "Granted to this person",
       "roles": "Through {roles}",
       "none": "No role grants it"
-    }
+    },
+    "groups": "Permission groups"
   },
   "accounts": {
     "metaTitle": "Accounts · Seat 12A",
@@ -68,7 +69,9 @@
     "notFoundDescription": "The number may be wrong, or the account is not visible with your permissions.",
     "backToList": "Back to accounts",
     "tabs": {
-      "access": "Access",
+      "overview": "Overview",
+      "roles": "Roles",
+      "permissions": "Permissions",
       "status": "Status",
       "activity": "Activity"
     },
@@ -99,7 +102,9 @@
       },
       "discard": "Discard changes",
       "save": "Save permissions",
-      "saved": "Permissions saved"
+      "saved": "Permissions saved",
+      "onlyChanged": "Modified only",
+      "noneChanged": "No personal permission in this group."
     },
     "owner": {
       "title": "Owner",
@@ -111,6 +116,18 @@
       "empty": "No action recorded for this account",
       "noAccess": "The audit log needs the “View the audit log” permission.",
       "all": "See everything in the audit log"
+    },
+    "actions": "Actions",
+    "overview": {
+      "manageRoles": "Manage roles",
+      "seePermissions": "See permissions",
+      "seeStatus": "See status",
+      "seeActivity": "See all activity",
+      "personal": {
+        "zero": "No personal permissions",
+        "one": "{allowed} granted, {denied} denied",
+        "other": "{allowed} granted, {denied} denied"
+      }
     }
   },
   "status": {
@@ -232,6 +249,11 @@
       "members": "Members",
       "permissions": "Permissions",
       "actions": "Actions"
+    },
+    "tabs": {
+      "general": "General",
+      "permissions": "Permissions",
+      "quotas": "Daily limits"
     }
   },
   "quotas": {

@@ -16,14 +16,14 @@ import { Decision, DecisionButtons, statusBadge } from "./evidence-section"
 import { NOTE_LIMIT, noteLength, splitLinks } from "./verdict-form"
 import type { Ctx } from "./instruction-types"
 
-export function NotesSection({ ctx }: { ctx: Ctx }) {
+export function NotesSection({ ctx, defaultOpen = false }: { ctx: Ctx; defaultOpen?: boolean }) {
   const { t, locale } = useI18n()
   const { can } = useSession()
   const open = ["requested", "investigating", "reviewing"].includes(ctx.kase.status)
   const notes = ctx.instruction.notes
   return (
     <Section title={t("staff.notes.title")} description={t("staff.notes.description")}
-      actions={can("cases:contribute") ? <WithWhy why={open ? null : t("staff.notes.whyClosed")}><ProposeNote ctx={ctx} /></WithWhy> : undefined}>
+      actions={can("cases:contribute") ? <WithWhy why={open ? null : t("staff.notes.whyClosed")}><ProposeNote ctx={ctx} defaultOpen={defaultOpen} /></WithWhy> : undefined}>
       {notes.length ? (
         <ul className="flex flex-col divide-y">
           {notes.map((n) => (
@@ -50,10 +50,10 @@ export function NotesSection({ ctx }: { ctx: Ctx }) {
   )
 }
 
-function ProposeNote({ ctx, disabled }: { ctx: Ctx; disabled?: boolean }) {
+function ProposeNote({ ctx, disabled, defaultOpen }: { ctx: Ctx; disabled?: boolean; defaultOpen?: boolean }) {
   const { t } = useI18n()
   const { busy, run } = useAction()
-  const [open, setOpen] = React.useState(false)
+  const [open, setOpen] = React.useState(!!defaultOpen)
   const [v, setV] = React.useState({ text: "", lang: "fr", links: "", ai_assisted: false, conflict_of_interest: "" })
   const [touched, setTouched] = React.useState(false)
   React.useEffect(() => { if (open) { setV({ text: "", lang: "fr", links: "", ai_assisted: false, conflict_of_interest: "" }); setTouched(false) } }, [open])
