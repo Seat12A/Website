@@ -1,0 +1,13 @@
+{
+  "title": "Corrections",
+  "description": "When a published fact-check changes, the new version appears with its reason and the old one stays available. A clarification or a substantive correction keeps the verdict; a verdict change changes the outcome.",
+  "unavailable": "The correction log isn’t available",
+  "emptyTitle": "No fact-check has been corrected",
+  "emptyDescription": "Each correction will appear here with its reason.",
+  "version": "Version {version}",
+  "became": "becomes",
+  "open": "See the fact-check",
+  "older": "Older corrections",
+  "metaTitle": "Corrections · Seat 12A",
+  "metaDescription": "Every fact-check corrected by Seat 12A, with the reason for each correction."
+}

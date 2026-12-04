@@ -1,0 +1,7 @@
+{
+  "title": "Settings",
+  "description": "Your account, appearance, language and security.",
+  "sections": { "profile": "Profile", "appearance": "Appearance", "language": "Language", "sign-in": "Sign-in", "security": "Security", "sessions": "Devices", "quotas": "Limits", "activity": "Activity" },
+  "appearance": { "title": "Theme", "description": "Automatic follows your device setting. The choice is kept in this browser.", "system": "Automatic", "light": "Light", "dark": "Dark" },
+  "language": { "title": "Interface language", "description": "Your browser’s language by default. The choice is kept in this browser. Fact-checks appear in this language when a translation exists." }
+}

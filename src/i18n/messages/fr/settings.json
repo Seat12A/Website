@@ -1,0 +1,7 @@
+{
+  "title": "Paramètres",
+  "description": "Votre compte, l’apparence, la langue et la sécurité.",
+  "sections": { "profile": "Profil", "appearance": "Apparence", "language": "Langue", "sign-in": "Connexion", "security": "Sécurité", "sessions": "Appareils", "quotas": "Limites", "activity": "Activité" },
+  "appearance": { "title": "Thème", "description": "Automatique suit le réglage de votre appareil. Le choix est gardé dans ce navigateur.", "system": "Automatique", "light": "Clair", "dark": "Sombre" },
+  "language": { "title": "Langue de l’interface", "description": "Par défaut, celle de votre navigateur. Le choix est gardé dans ce navigateur. Les vérifications s’affichent dans cette langue quand une traduction existe." }
+}

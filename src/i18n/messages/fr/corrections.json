@@ -1,0 +1,13 @@
+{
+  "title": "Corrections",
+  "description": "Quand une vérification publiée change, la nouvelle version paraît avec sa raison et l’ancienne reste consultable. Une précision ou une correction de fond garde le verdict ; un changement de verdict change l’issue.",
+  "unavailable": "Le journal des corrections n’est pas disponible",
+  "emptyTitle": "Aucune vérification n’a été corrigée",
+  "emptyDescription": "Chaque correction apparaîtra ici avec sa raison.",
+  "version": "Version {version}",
+  "became": "devient",
+  "open": "Voir la vérification",
+  "older": "Corrections plus anciennes",
+  "metaTitle": "Corrections · Seat 12A",
+  "metaDescription": "Toutes les vérifications corrigées par Seat 12A, avec la raison de chaque correction."
+}
