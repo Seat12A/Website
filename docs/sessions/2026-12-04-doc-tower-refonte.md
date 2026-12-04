@@ -10,6 +10,8 @@ implémenter la refonte côté site (pas seulement la messagerie).
   `badges.md`, `mcp.md`, `methodologie.md`, `objectivite.md`, `strategie.md`,
   `plan-refonte.md`, avec un `README.md` (rôle de chaque page, source de vérité, mise à jour).
 - `docs/README.md` : lien vers le dossier.
+- Ajout de `api-reference.md` (référence générée de l'API, champ par champ) et de
+  `error-handling.md` (format des erreurs), copie mise à jour au commit `fdbfda1`.
 
 ## Décisions
 - Copies et non résumés : la doc de Tower est précise et tenue à jour ; un résumé

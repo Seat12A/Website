@@ -3,7 +3,7 @@
 Copie des pages de documentation de **12A Tower** (dépôt `seat12a/tower`, dossier `docs/`)
 utiles pour implémenter la refonte côté site : connexion et comptes, rôles et
 permissions, nouveau circuit des cases, discussions, quotas, erreurs. Copiées le
-2026-12-04 depuis `main` (commit `b594e26`). **La source de vérité reste le dépôt Tower** :
+2026-12-04 depuis `main` (commit `fdbfda1`). **La source de vérité reste le dépôt Tower** :
 en cas de doute ou de différence, c'est sa version qui compte. Les liens vers des pages
 non copiées ici renvoient à `seat12a/tower/docs/`.
 
@@ -19,7 +19,9 @@ vérifier sur `https://api.seat12a.org`).
 
 | Page | Utile pour |
 |---|---|
-| [api.md](api.md) | **Tous les endpoints** : cases, instruction, verdicts, corrections, discussions, comptes, rôles, connexion, sessions, quotas |
+| [api.md](api.md) | **Vue d'ensemble de tous les endpoints** : permissions, règles, codes d'erreur par endpoint |
+| [api-reference.md](api-reference.md) | **Détail exact de chaque endpoint**, généré depuis le code : paramètres et contraintes, corps de requête, champs de chaque réponse avec leur type |
+| [error-handling.md](error-handling.md) | Format commun des erreurs (`{error: {code, message, details, request_id}}`) |
 | [auth.md](auth.md) | Connexion (X, Discord, Google, Apple, GitHub, e-mail, clé d'accès), sessions et cookies, session sécurisée (WebAuthn, TOTP), rôles et permissions à trois états, restriction des comptes |
 | [cases.md](cases.md) | Circuit des cases : statuts, file, instruction à charge et à décharge, contributions, verdicts, relecture, corrections, visibilité |
 | [discussions.md](discussions.md) | Discussions : messages Markdown, réponses, mentions `<@id>` et `<#id_court>`, réactions, modération, fermeture |
@@ -34,4 +36,5 @@ vérifier sur `https://api.seat12a.org`).
 | [plan-refonte.md](plan-refonte.md) | Plan des six sessions de la refonte et ce qui reste à faire côté site (section « Hors de ce dépôt ») |
 
 Pour mettre à jour ce dossier : recopier ces fichiers depuis `seat12a/tower/docs/` (et
-`docs/factcheck/objectivite.md`).
+`docs/factcheck/objectivite.md`). `api-reference.md` y est régénéré à chaque changement
+de l'API (`uv run tower api reference`).
