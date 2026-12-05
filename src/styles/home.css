@@ -18,7 +18,7 @@ body { margin: 0; background: #1A2357; color: var(--white); font: 14px/1.4 var(-
 /* ---------- Scroll track and sections (placed every frame by scroll.js) ---------- */
 #track { position: relative; height: 1000vh; z-index: 1; }
 .sec {
-  position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); will-change: transform;
+  position: fixed; left: 50%; top: calc(var(--vh, 1vh) * 50); transform: translate(-50%, -50%); will-change: transform;
   width: min(720px, calc(100% - 32px)); display: grid; justify-items: center; gap: 20px; text-align: center;
 }
 .sec h1, .sec h2 { margin: 0; font-weight: 500; letter-spacing: -.045em; text-wrap: balance; }

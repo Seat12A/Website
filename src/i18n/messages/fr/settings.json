@@ -1,0 +1,218 @@
+{
+  "title": "Paramètres",
+  "description": "Votre compte, l’apparence, la langue et la sécurité.",
+  "sections": {
+    "profile": "Profil",
+    "appearance": "Apparence",
+    "language": "Langue",
+    "sign-in": "Connexion",
+    "security": "Sécurité",
+    "sessions": "Appareils",
+    "quotas": "Limites",
+    "activity": "Activité"
+  },
+  "appearance": {
+    "title": "Thème",
+    "description": "Automatique suit le réglage de votre appareil. Le choix est gardé dans ce navigateur.",
+    "system": "Automatique",
+    "light": "Clair",
+    "dark": "Sombre"
+  },
+  "language": {
+    "title": "Langue de l’interface",
+    "description": "Par défaut, celle de votre navigateur. Le choix est gardé dans ce navigateur. Les vérifications s’affichent dans cette langue quand une traduction existe."
+  },
+  "loadFailed": "Impossible de charger cette section",
+  "copyFailed": "Impossible de copier : copiez le texte à la main",
+  "profile": {
+    "title": "Profil",
+    "description": "Les informations de votre compte Seat 12A.",
+    "name": "Nom",
+    "unnamed": "Sans nom",
+    "nameNote": "Le nom ne se modifie pas depuis le site.",
+    "owner": "Propriétaire",
+    "roles": "Rôles affichés",
+    "noRoles": "Aucun rôle affiché publiquement",
+    "status": "Statut",
+    "memberSince": "Membre depuis",
+    "accountId": "Identifiant du compte",
+    "restrictedTitle": "Votre compte est restreint",
+    "restrictedUntil": "Vous pouvez lire, mais pas écrire dans les discussions, contribuer ni demander de vérification, jusqu’au {date}.",
+    "restrictedOpen": "Vous pouvez lire, mais pas écrire dans les discussions, contribuer ni demander de vérification, jusqu’à ce que l’équipe lève la restriction."
+  },
+  "signIn": {
+    "title": "Méthodes de connexion",
+    "description": "Chacune de ces méthodes ouvre le même compte. Gardez-en au moins deux pour ne pas perdre l’accès.",
+    "added": "Ajoutée le {date}",
+    "remove": "Retirer",
+    "removed": "Méthode retirée",
+    "removeTitle": "Retirer cette méthode : {method} ?",
+    "removeDescription": "Vous ne pourrez plus vous connecter avec elle. Les autres méthodes continuent de fonctionner.",
+    "lastMethod": "C’est votre seule méthode de connexion : ajoutez-en une autre avant de la retirer.",
+    "recentTitle": "Reconnectez-vous d’abord",
+    "recentDescription": "Pour ajouter ou retirer une méthode, il faut s’être connecté il y a moins de dix minutes.",
+    "signAgain": "Se reconnecter",
+    "linkFailed": "La liaison n’a pas abouti",
+    "linkTitle": "Lier un autre compte",
+    "linkDescription": "Ajoutez un fournisseur pour vous connecter autrement avec le même compte Seat 12A. Un compte externe ne peut être lié qu’à un seul compte Seat 12A.",
+    "passkeyTitle": "Ajouter une clé d’accès",
+    "passkeyDescription": "Une clé d’accès remplace le mot de passe : votre téléphone ou votre ordinateur la garde, déverrouillée par votre empreinte, votre visage ou votre code.",
+    "passkeyName": "Nom de la clé",
+    "passkeyPlaceholder": "Mon téléphone",
+    "passkeyAdd": "Ajouter une clé d’accès",
+    "passkeyAdded": "Clé d’accès ajoutée",
+    "passkeyUnsupported": "Ce navigateur ne gère pas les clés d’accès."
+  },
+  "security": {
+    "secureTitle": "Session sécurisée",
+    "secureDescription": "Les permissions critiques de l’équipe (rôles, bannissements, journal des actions…) ne fonctionnent que dans une session sécurisée, ouverte avec une clé ou un code. Elle se ferme après 15 minutes sans activité.",
+    "secureOpen": "Session sécurisée ouverte",
+    "secureClosed": "Aucune session sécurisée",
+    "secureWith": "Ouverte avec : {factor}",
+    "factorNames": {
+      "webauthn": "clé de sécurité",
+      "totp": "application d’authentification",
+      "recovery_code": "code de secours",
+      "recovery": "code de secours"
+    },
+    "keysTitle": "Clés de sécurité",
+    "keysDescription": "Une clé physique ou une clé d’accès sert de second facteur pour ouvrir une session sécurisée.",
+    "keyUnnamed": "Clé sans nom",
+    "kindPasskey": "Clé d’accès",
+    "kindKey": "Clé de sécurité",
+    "lastUsed": "Utilisée {when}",
+    "neverUsed": "Jamais utilisée",
+    "keyPlaceholder": "Clé du bureau",
+    "keyAdd": "Ajouter une clé de sécurité",
+    "keyAdded": "Clé ajoutée",
+    "keyRemoved": "Clé retirée",
+    "keyAddNote": "La première clé demande une connexion récente ; les suivantes, une session sécurisée.",
+    "keyRemoveTitle": "Retirer la clé « {name} » ?",
+    "keyRemoveDescription": "Elle ne pourra plus ouvrir de session sécurisée. Le retrait demande une session sécurisée.",
+    "totpTitle": "Application d’authentification",
+    "totpDescription": "Une application génère un code à 6 chiffres toutes les 30 secondes. Tower n’utilise ni SMS ni e-mail.",
+    "totpActive": "Activée",
+    "totpSetup": "Configurer l’application",
+    "totpActivated": "Application activée",
+    "totpRemoved": "Application retirée",
+    "codesLeft": {
+      "zero": "Aucun code de secours restant",
+      "one": "{count} code de secours restant",
+      "other": "{count} codes de secours restants"
+    },
+    "regenerate": "Générer de nouveaux codes",
+    "regenerateTitle": "Générer de nouveaux codes de secours ?",
+    "regenerateDescription": "Les nouveaux codes ne seront affichés qu’une fois. Il faut une session sécurisée.",
+    "totpRemoveTitle": "Retirer l’application d’authentification ?",
+    "totpRemoveDescription": "Vous ne pourrez plus ouvrir de session sécurisée avec un code. Il faut une session sécurisée.",
+    "setupTitle": "Configurer l’application",
+    "setupDescription": "Ajoutez ce compte dans votre application d’authentification avec la clé ci-dessous, puis saisissez le code à 6 chiffres qu’elle affiche.",
+    "secret": "Clé secrète",
+    "openInApp": "Ouvrir dans l’application d’authentification",
+    "codeLabel": "Code à 6 chiffres",
+    "activate": "Activer l’application",
+    "codeRefused": "Ce code n’est pas valide. Vérifiez l’heure de votre appareil, puis saisissez le code suivant.",
+    "codesTitle": "Vos codes de secours",
+    "codesDescription": "Conservez ces dix codes hors ligne. Chacun ne sert qu’une fois, à la place d’un code de l’application. Ils ne seront plus affichés.",
+    "codesCopy": "Copier les codes",
+    "codesDownload": "Télécharger",
+    "codesDone": "J’ai enregistré mes codes",
+    "codesFileHeader": "Codes de secours Seat 12A (un seul usage chacun)"
+  },
+  "sessions": {
+    "title": "Appareils connectés",
+    "description": "Les navigateurs où votre compte est connecté. Déconnectez ceux que vous ne reconnaissez pas.",
+    "current": "Cet appareil",
+    "device": "{browser} sur {os}",
+    "unknown": "Appareil inconnu",
+    "kinds": {
+      "oauth": "Assistant",
+      "secure": "Session sécurisée"
+    },
+    "via": "Connecté avec : {method}",
+    "started": "Ouverte le {date}",
+    "lastSeen": "Actif {when}",
+    "revoke": "Déconnecter",
+    "revoked": "Appareil déconnecté",
+    "revokeOthers": "Déconnecter les autres appareils",
+    "revokedOthers": "Autres appareils déconnectés",
+    "revokeOthersTitle": {
+      "one": "Déconnecter {count} autre appareil ?",
+      "other": "Déconnecter {count} autres appareils ?"
+    },
+    "revokeOthersDescription": "Ils devront se reconnecter. Cet appareil reste connecté.",
+    "emptyTitle": "Aucun appareil connecté",
+    "emptyDescription": "Les appareils où vous vous connectez apparaîtront ici."
+  },
+  "quotas": {
+    "title": "Limites du jour",
+    "description": "Ce que votre compte peut encore faire aujourd’hui.",
+    "used": "{used} / {limit}",
+    "resets": "Se renouvelle {when}",
+    "off": "Indisponible pour votre compte",
+    "unlimited": "Sans limite",
+    "note": "Les compteurs reviennent à zéro chaque jour à minuit (UTC). Les comptes récents ont des limites plus basses, qui montent avec l’ancienneté.",
+    "emptyTitle": "Aucune limite à afficher",
+    "emptyDescription": "Les limites de votre compte apparaîtront ici.",
+    "names": {
+      "cases": {
+        "create": "Demandes de vérification"
+      },
+      "discussions": {
+        "post": "Messages dans les discussions"
+      },
+      "contributions": {
+        "submit": "Éléments de preuve proposés"
+      },
+      "factcheck": {
+        "ai_request": "Enquêtes automatiques demandées"
+      },
+      "mcp": {
+        "calls": "Appels depuis un assistant (MCP)"
+      },
+      "citations": {
+        "check": "Vérifications de citations"
+      }
+    }
+  },
+  "activity": {
+    "title": "Activité du compte",
+    "description": "Les actions faites avec votre compte, de la plus récente à la plus ancienne. Vous êtes la seule personne à les lire, avec les membres de l’équipe habilités à consulter le journal.",
+    "denied": "Refusée",
+    "older": "Afficher les actions plus anciennes",
+    "emptyTitle": "Aucune activité",
+    "emptyDescription": "Vos actions apparaîtront ici : connexions, demandes, messages.",
+    "actions": {
+      "auth": {
+        "signed_in": "Connexion",
+        "session_revoked": "Appareil déconnecté",
+        "identity_linked": "Méthode de connexion liée",
+        "identity_unlinked": "Méthode de connexion retirée",
+        "factor_added": "Second facteur ajouté",
+        "factor_removed": "Second facteur retiré",
+        "factor_failed": "Second facteur refusé",
+        "recovery_codes_regenerated": "Codes de secours régénérés",
+        "secure_session_opened": "Session sécurisée ouverte",
+        "secure_session_closed": "Session sécurisée fermée"
+      },
+      "account": {
+        "created": "Compte créé"
+      },
+      "case": {
+        "requested": "Vérification demandée",
+        "opened": "Vérification ouverte"
+      },
+      "discussion": {
+        "message_posted": "Message publié",
+        "reaction_added": "Réaction ajoutée",
+        "reaction_removed": "Réaction retirée"
+      },
+      "oauth": {
+        "authorized": "Assistant autorisé"
+      },
+      "secure": {
+        "read": "Lecture en session sécurisée"
+      }
+    }
+  }
+}

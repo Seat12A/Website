@@ -10,11 +10,14 @@ un chatbot pour demander une vérification. En attendant le chatbot, `/demander`
 et compte : `/connexion`, `/compte` (appels à Tower depuis le navigateur, voir `docs/fact-checks.md`). On ne vend rien, et tout le code est public. Seat 12A n'a pas encore de statut juridique :
 ne jamais écrire « association » sur le site.
 
-Pile : **Astro**, déployé sur **Vercel** (adaptateur `@astrojs/vercel`) : l'accueil est statique, les pages des
-fact-checks sont rendues côté serveur depuis l'API de Tower (`docs/fact-checks.md`, `docs/api-tower.md`). Ces pages-là
-utilisent **shadcn/ui** (style Maia, thème bleu ; Tailwind 4, React), en clair par défaut, avec le même en-tête que l'accueil
-(`src/styles/chrome.css`), en pleine largeur, sans pied de page, icônes Material Symbols. Pas de CDN externe au
-chargement : polices (Fontsource) et Lenis viennent de npm. Voir `docs/deploiement.md`.
+Pile : **Astro** (`output: 'server'`), déployé sur **Vercel** (adaptateur `@astrojs/vercel`). Depuis la refonte du
+04/12/2026 (`docs/refonte.md`, à lire) : toutes les pages sauf l'accueil sont une application **shadcn/ui** (style Maia,
+thème bleu ; Tailwind 4, React, icônes lucide) dans un cadre commun avec **barre latérale** (bloc sidebar-07,
+`src/components/app/AppShell.tsx`) et des **paramètres** en boîte de dialogue (bloc sidebar-13). Une seule interface pour
+tout le monde : ce qu'une personne n'a pas le droit d'utiliser est invisible (`src/lib/nav.ts`, `useSession()`).
+**Tous les textes sont des clés i18n** (`src/i18n/`, français et anglais, langue du navigateur par défaut) ; clair et
+sombre automatiques, réglables une fois connecté. L'accueil garde son en-tête (`Nav.astro`) et reste sombre. Pas de CDN
+externe au chargement : polices (Fontsource) et Lenis viennent de npm. Voir `docs/deploiement.md`.
 
 Le développeur principal s'appelle Jules. Il parle français ; répondre en français, honnêtement, et dire quand on ne
 sait pas.
@@ -41,9 +44,11 @@ sait pas.
 - Soleil et lune : jamais de position écrite à l'écran, une hauteur au-dessus de l'horizon (`flightPlan.js`).
 - Vérifier chaque changement visuel avec `npm run build` puis `node tools/captures.js <points du vol>` (accueil) ou
   `node tools/pages.js <adresses>` (fact-checks, en clair et avec `SOMBRE=1`), et regarder les images.
-- Les pages autres que l'accueil : composants officiels shadcn/ui (style Maia, thème bleu), minimalistes, inspirées de
-  Bluesky, sans style avion recopié (`docs/decisions.md`, `docs/fact-checks.md`). Après un `shadcn add`, remplacer
+- Les pages autres que l'accueil : composants officiels shadcn/ui, règles du skill `.agents/skills/shadcn` à la
+  lettre, direction « Linear », et le principe d'organisation de `docs/refonte.md` (une vue d'ensemble, puis tout rangé
+  derrière une navigation ; jamais une longue colonne qui empile les sujets). Après un `shadcn add`, remplacer
   `from "cn"` par `from "@/lib/utils"`.
+- Aucun texte visible en dur : une clé dans `src/i18n/messages/{fr,en}/`, toujours dans les deux langues.
 - Chaque session se termine par un résumé dans `docs/sessions/AAAA-MM-JJ-sujet.md`.
 
 ## Vérifier
@@ -53,7 +58,8 @@ npm install && npm run build            # d'abord : les captures utilisent dist/
 node tools/captures.js                  # vol complet en 11 images, dans tools/captures/
 node tools/captures.js 0.16 0.18 0.2    # zoom sur un passage
 LARGEUR=390 HAUTEUR=844 node tools/captures.js 0 0.55 1   # téléphone
-node tools/pages.js                     # pages des fact-checks (faux Tower local ; REEL=1 pour la vraie API)
+node tools/pages.js                     # pages de l'application (faux Tower local ; REEL=1 pour la vraie API)
+STAFF=1 SOMBRE=1 LANGUE=en node tools/pages.js /file   # toutes les permissions, sombre, anglais
 node tools/filtres.js                   # clique dans les filtres en chips de /fact-checks
 node tools/participation.js             # connecté (faux Tower) : discussion, signalement, demande, compte
 ```

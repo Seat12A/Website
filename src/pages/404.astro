@@ -7,17 +7,20 @@
 import Base from '../layouts/Base.astro';
 import Nav from '../components/Nav.astro';
 import '../styles/site.css';
+import { createT } from '../i18n';
+
+const t = createT(Astro.locals.locale ?? 'fr');
 ---
-<Base title="Page introuvable · Seat 12A" description="Cette page n'existe pas." noindex>
+<Base title={t('lost.meta.title')} description={t('lost.meta.description')} noindex forceDark>
   <Nav />
   <main class="lost">
-    <div class="art"><canvas id="plane" aria-hidden="true"></canvas></div>
+    <div class="art"><canvas id="plane" role="img" aria-label={t('lost.plane')}></canvas></div>
     <div class="text">
-      <h1>Cette porte d'embarquement n'existe pas.</h1>
-      <p>La page a peut-être changé d'adresse, ou n'a jamais existé.</p>
+      <h1>{t('lost.title')}</h1>
+      <p>{t('lost.text')}</p>
       <div class="ctas">
-        <a class="btn" href="/">Retour à l'accueil</a>
-        <a class="link" href="/fact-checks">Voir les fact-checks</a>
+        <a class="btn" href="/">{t('lost.home')}</a>
+        <a class="link" href="/fact-checks">{t('lost.factChecks')}</a>
       </div>
     </div>
   </main>

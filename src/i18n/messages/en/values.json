@@ -1,0 +1,113 @@
+{
+  "veracity": {
+    "true": "True",
+    "mostly_true": "Mostly true",
+    "misleading": "Misleading",
+    "false": "False",
+    "unverifiable": "Unverifiable"
+  },
+  "contextNeed": {
+    "none": "No context",
+    "useful": "Useful context",
+    "necessary": "Necessary context"
+  },
+  "contextTypes": {
+    "outdated": "Outdated information",
+    "recycled_media": "Old image or video reused",
+    "manipulated_media": "Manipulated media",
+    "cherry_picking": "Cherry-picked facts",
+    "missing_baseline": "Missing point of comparison",
+    "quote_integrity": "Truncated or distorted quote",
+    "misrepresented_source": "Misrepresented source",
+    "causation": "Correlation presented as cause",
+    "definition": "Definition problem",
+    "scope": "Overstated scope",
+    "procedure": "Misdescribed procedure",
+    "scientific_uncertainty": "Scientific uncertainty",
+    "satire": "Satire",
+    "missing_event_context": "Missing event context",
+    "developing": "Developing situation"
+  },
+  "claimTypes": {
+    "statistic": "Statistic",
+    "historical_fact": "Fact",
+    "quote": "Quote or attributed statement",
+    "legal_text": "Legal text",
+    "ongoing_situation": "Ongoing situation",
+    "procedure": "Procedure",
+    "record": "Track record",
+    "conduct": "Conduct of a person or organisation",
+    "accusation": "Accusation",
+    "prediction": "Prediction",
+    "opinion": "Opinion",
+    "causal": "Cause and effect",
+    "other": "Other"
+  },
+  "caseStatus": {
+    "requested": "Requested",
+    "investigating": "Investigating",
+    "reviewing": "In review",
+    "published": "Published",
+    "closed": "Closed",
+    "received": "Received",
+    "in_review": "Under review",
+    "validated": "Validated"
+  },
+  "verdictState": {
+    "current": "Current",
+    "expired": "Expired",
+    "superseded": "Superseded",
+    "draft": "Draft",
+    "rejected": "Rejected"
+  },
+  "correctionKinds": {
+    "clarification": "Clarification",
+    "substantive": "Substantive correction",
+    "verdict_change": "Verdict change"
+  },
+  "quotas": {
+    "cases.create": "Fact-check requests",
+    "discussions.post": "Discussion messages",
+    "contributions.submit": "Evidence proposed",
+    "factcheck.ai_request": "Automatic investigations requested",
+    "mcp.calls": "Calls from an assistant (MCP)",
+    "citations.check": "Citation checks"
+  },
+  "signInMethods": {
+    "passkey": "Passkey",
+    "email": "Email",
+    "x": "X",
+    "discord": "Discord",
+    "google": "Google",
+    "github": "GitHub",
+    "apple": "Apple",
+    "totp": "Authenticator app",
+    "webauthn": "Security key"
+  },
+  "platforms": {
+    "x": "X",
+    "bluesky": "Bluesky",
+    "threads": "Threads",
+    "mastodon": "Mastodon",
+    "youtube": "YouTube",
+    "tiktok": "TikTok",
+    "telegram": "Telegram",
+    "web": "Web"
+  },
+  "accountStatus": {
+    "active": "Active",
+    "restricted": "Restricted",
+    "banned": "Banned"
+  },
+  "jurisdiction": {
+    "EU": "European Union",
+    "INT": "International"
+  },
+  "permissionGroups": {
+    "cases": "Fact-checks",
+    "discussions": "Discussions",
+    "accounts": "Accounts and roles",
+    "sources": "Sources and badges",
+    "operations": "Operations"
+  }
+}

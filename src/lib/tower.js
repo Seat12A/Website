@@ -70,9 +70,9 @@ export function caseStats(filters) {
   return get('/v1/cases/stats', filters);
 }
 
-/** Everything for the page of a case (§3.2), by short id or UUID. Throws ApiError (see isNotFound) when unknown or unpublished. */
-export function caseDetails(caseId) {
-  return get(`/v1/cases/${encodeURIComponent(caseId)}/details`, { lang: 'fr' });
+/** Everything for the page of a case (§3.2), by short id or UUID; `lang` = language of the note (the visitor's). Throws ApiError (see isNotFound) when unknown or unpublished. */
+export function caseDetails(caseId, lang = 'fr') {
+  return get(`/v1/cases/${encodeURIComponent(caseId)}/details`, { lang });
 }
 
 /** The discussion of a published case (§3.5), oldest message first. */

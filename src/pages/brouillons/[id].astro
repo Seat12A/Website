@@ -1,0 +1,15 @@
+---
+/* One draft waiting for review. The id is a UUID; anything else is a 404. */
+import App from '../../layouts/App.astro';
+import { DraftPage } from '../../components/pages/draft';
+import { createT } from '../../i18n/index';
+
+const { locale, sidebarOpen } = Astro.locals;
+const t = createT(locale);
+const id = (Astro.params.id ?? '').toLowerCase();
+if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id)) return Astro.rewrite('/404');
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+---
+<App title={t('staff.draft.metaTitle')} description={t('staff.draft.metaDescription')} noindex>
+  <DraftPage client:load locale={locale} sidebarOpen={sidebarOpen} id={id} />
+</App>

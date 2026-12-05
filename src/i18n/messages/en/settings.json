@@ -1,0 +1,218 @@
+{
+  "title": "Settings",
+  "description": "Your account, appearance, language and security.",
+  "sections": {
+    "profile": "Profile",
+    "appearance": "Appearance",
+    "language": "Language",
+    "sign-in": "Sign-in",
+    "security": "Security",
+    "sessions": "Devices",
+    "quotas": "Limits",
+    "activity": "Activity"
+  },
+  "appearance": {
+    "title": "Theme",
+    "description": "Automatic follows your device setting. The choice is kept in this browser.",
+    "system": "Automatic",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "language": {
+    "title": "Interface language",
+    "description": "Your browser’s language by default. The choice is kept in this browser. Fact-checks appear in this language when a translation exists."
+  },
+  "loadFailed": "Couldn’t load this section",
+  "copyFailed": "Couldn’t copy: select the text and copy it by hand",
+  "profile": {
+    "title": "Profile",
+    "description": "The details of your Seat 12A account.",
+    "name": "Name",
+    "unnamed": "No name",
+    "nameNote": "The name can’t be changed from the site.",
+    "owner": "Owner",
+    "roles": "Displayed roles",
+    "noRoles": "No publicly displayed role",
+    "status": "Status",
+    "memberSince": "Member since",
+    "accountId": "Account ID",
+    "restrictedTitle": "Your account is restricted",
+    "restrictedUntil": "You can read, but not post in discussions, contribute or request a fact-check, until {date}.",
+    "restrictedOpen": "You can read, but not post in discussions, contribute or request a fact-check, until the team lifts the restriction."
+  },
+  "signIn": {
+    "title": "Sign-in methods",
+    "description": "Each of these methods opens the same account. Keep at least two so you don’t lose access.",
+    "added": "Added {date}",
+    "remove": "Remove",
+    "removed": "Method removed",
+    "removeTitle": "Remove this method: {method}?",
+    "removeDescription": "You won’t be able to sign in with it any more. Your other methods keep working.",
+    "lastMethod": "This is your only sign-in method: add another one before removing it.",
+    "recentTitle": "Sign in again first",
+    "recentDescription": "To add or remove a method, you must have signed in less than ten minutes ago.",
+    "signAgain": "Sign in again",
+    "linkFailed": "The link didn’t go through",
+    "linkTitle": "Link another account",
+    "linkDescription": "Add a provider to sign in another way with the same Seat 12A account. An external account can be linked to one Seat 12A account only.",
+    "passkeyTitle": "Add a passkey",
+    "passkeyDescription": "A passkey replaces the password: your phone or computer keeps it, unlocked by your fingerprint, your face or your code.",
+    "passkeyName": "Key name",
+    "passkeyPlaceholder": "My phone",
+    "passkeyAdd": "Add a passkey",
+    "passkeyAdded": "Passkey added",
+    "passkeyUnsupported": "This browser doesn’t support passkeys."
+  },
+  "security": {
+    "secureTitle": "Secure session",
+    "secureDescription": "The team’s critical permissions (roles, bans, the audit log…) only work in a secure session, opened with a key or a code. It closes after 15 minutes without activity.",
+    "secureOpen": "Secure session open",
+    "secureClosed": "No secure session",
+    "secureWith": "Opened with: {factor}",
+    "factorNames": {
+      "webauthn": "security key",
+      "totp": "authenticator app",
+      "recovery_code": "recovery code",
+      "recovery": "recovery code"
+    },
+    "keysTitle": "Security keys",
+    "keysDescription": "A physical key or a passkey is a second factor for opening a secure session.",
+    "keyUnnamed": "Unnamed key",
+    "kindPasskey": "Passkey",
+    "kindKey": "Security key",
+    "lastUsed": "Used {when}",
+    "neverUsed": "Never used",
+    "keyPlaceholder": "Office key",
+    "keyAdd": "Add a security key",
+    "keyAdded": "Key added",
+    "keyRemoved": "Key removed",
+    "keyAddNote": "The first key needs a recent sign-in; the next ones need a secure session.",
+    "keyRemoveTitle": "Remove the key “{name}”?",
+    "keyRemoveDescription": "It will no longer open a secure session. Removing it needs a secure session.",
+    "totpTitle": "Authenticator app",
+    "totpDescription": "An app generates a 6-digit code every 30 seconds. Tower uses neither SMS nor e-mail.",
+    "totpActive": "On",
+    "totpSetup": "Set up the app",
+    "totpActivated": "Authenticator app on",
+    "totpRemoved": "Authenticator app removed",
+    "codesLeft": {
+      "zero": "No recovery codes left",
+      "one": "{count} recovery code left",
+      "other": "{count} recovery codes left"
+    },
+    "regenerate": "Generate new codes",
+    "regenerateTitle": "Generate new recovery codes?",
+    "regenerateDescription": "The new codes are shown only once. This needs a secure session.",
+    "totpRemoveTitle": "Remove the authenticator app?",
+    "totpRemoveDescription": "You won’t be able to open a secure session with a code. This needs a secure session.",
+    "setupTitle": "Set up the app",
+    "setupDescription": "Add this account to your authenticator app with the key below, then enter the 6-digit code it shows.",
+    "secret": "Secret key",
+    "openInApp": "Open in the authenticator app",
+    "codeLabel": "6-digit code",
+    "activate": "Turn on the app",
+    "codeRefused": "This code isn’t valid. Check your device’s clock, then enter the next code.",
+    "codesTitle": "Your recovery codes",
+    "codesDescription": "Keep these ten codes offline. Each works once, in place of an app code. They won’t be shown again.",
+    "codesCopy": "Copy the codes",
+    "codesDownload": "Download",
+    "codesDone": "I saved my codes",
+    "codesFileHeader": "Seat 12A recovery codes (each works once)"
+  },
+  "sessions": {
+    "title": "Signed-in devices",
+    "description": "The browsers where your account is signed in. Sign out the ones you don’t recognise.",
+    "current": "This device",
+    "device": "{browser} on {os}",
+    "unknown": "Unknown device",
+    "kinds": {
+      "oauth": "Assistant",
+      "secure": "Secure session"
+    },
+    "via": "Signed in with: {method}",
+    "started": "Opened {date}",
+    "lastSeen": "Active {when}",
+    "revoke": "Sign out",
+    "revoked": "Device signed out",
+    "revokeOthers": "Sign out the other devices",
+    "revokedOthers": "Other devices signed out",
+    "revokeOthersTitle": {
+      "one": "Sign out {count} other device?",
+      "other": "Sign out {count} other devices?"
+    },
+    "revokeOthersDescription": "They will have to sign in again. This device stays signed in.",
+    "emptyTitle": "No signed-in device",
+    "emptyDescription": "The devices you sign in on will appear here."
+  },
+  "quotas": {
+    "title": "Today’s limits",
+    "description": "What your account can still do today.",
+    "used": "{used} / {limit}",
+    "resets": "Resets {when}",
+    "off": "Not available for your account",
+    "unlimited": "No limit",
+    "note": "Counters go back to zero every day at midnight (UTC). New accounts have lower limits, which rise with age.",
+    "emptyTitle": "No limit to show",
+    "emptyDescription": "Your account’s limits will appear here.",
+    "names": {
+      "cases": {
+        "create": "Fact-check requests"
+      },
+      "discussions": {
+        "post": "Discussion messages"
+      },
+      "contributions": {
+        "submit": "Evidence proposed"
+      },
+      "factcheck": {
+        "ai_request": "Automatic investigations requested"
+      },
+      "mcp": {
+        "calls": "Assistant calls (MCP)"
+      },
+      "citations": {
+        "check": "Citation checks"
+      }
+    }
+  },
+  "activity": {
+    "title": "Account activity",
+    "description": "The actions done with your account, newest first. Only you can read them, along with team members allowed to read the audit log.",
+    "denied": "Denied",
+    "older": "Show older actions",
+    "emptyTitle": "No activity",
+    "emptyDescription": "Your actions will appear here: sign-ins, requests, messages.",
+    "actions": {
+      "auth": {
+        "signed_in": "Signed in",
+        "session_revoked": "Device signed out",
+        "identity_linked": "Sign-in method linked",
+        "identity_unlinked": "Sign-in method removed",
+        "factor_added": "Second factor added",
+        "factor_removed": "Second factor removed",
+        "factor_failed": "Second factor refused",
+        "recovery_codes_regenerated": "Recovery codes regenerated",
+        "secure_session_opened": "Secure session opened",
+        "secure_session_closed": "Secure session closed"
+      },
+      "account": {
+        "created": "Account created"
+      },
+      "case": {
+        "requested": "Fact-check requested",
+        "opened": "Fact-check opened"
+      },
+      "discussion": {
+        "message_posted": "Message posted",
+        "reaction_added": "Reaction added",
+        "reaction_removed": "Reaction removed"
+      },
+      "oauth": {
+        "authorized": "Assistant authorized"
+      },
+      "secure": {
+        "read": "Read in a secure session"
+      }
+    }
+  }
+}

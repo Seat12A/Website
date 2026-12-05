@@ -1,0 +1,13 @@
+---
+/* The audit log (staff, critical permission: secure session). One island; data is loaded in the browser. */
+import App from '../../layouts/App.astro';
+import { AuditPage } from '../../components/pages/audit';
+import { createT } from '../../i18n/index';
+
+const { locale, sidebarOpen } = Astro.locals;
+const t = createT(locale);
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+---
+<App title={t('admin.audit.metaTitle')} description={t('admin.audit.description')} noindex>
+  <AuditPage client:load locale={locale} sidebarOpen={sidebarOpen} />
+</App>

@@ -1,0 +1,13 @@
+---
+/* Roles and their permissions (staff). One island; data is loaded in the browser with the person's session. */
+import App from '../../layouts/App.astro';
+import { RolesPage } from '../../components/pages/roles';
+import { createT } from '../../i18n/index';
+
+const { locale, sidebarOpen } = Astro.locals;
+const t = createT(locale);
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+---
+<App title={t('admin.roles.metaTitle')} description={t('admin.roles.description')} noindex>
+  <RolesPage client:load locale={locale} sidebarOpen={sidebarOpen} />
+</App>

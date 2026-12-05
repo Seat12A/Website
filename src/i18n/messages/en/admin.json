@@ -1,0 +1,393 @@
+{
+  "loadFailed": "Could not load the data",
+  "secure": {
+    "title": "Secure session required",
+    "description": "Your permissions for this page are dormant: they only work in a secure session.",
+    "open": "Open a secure session"
+  },
+  "gate": {
+    "visitor": "This page is for the team. Sign in with your account.",
+    "noAccess": "Your account does not have access to this page",
+    "noAccessHint": "It needs the “{permission}” permission. Ask someone who manages roles."
+  },
+  "apiErrors": {
+    "TWR-ACC-001": "This account does not exist.",
+    "TWR-ACC-002": "Owners cannot be modified.",
+    "TWR-ACC-003": "This person or role is at your level or above: you cannot manage it.",
+    "TWR-ACC-004": "This role does not exist or was deleted. Reload the page.",
+    "TWR-ACC-005": "A role already has this name. Pick another one.",
+    "TWR-ACC-006": "The base and Visitors roles cannot be deleted, moved or assigned. Only their permissions can change.",
+    "TWR-ACC-008": "One of the audit log filters is not valid.",
+    "TWR-STF-006": "You can only grant, deny or remove permissions you hold yourself.",
+    "TWR-STF-007": "A permission is unknown or cannot be assigned.",
+    "TWR-AUTH-021": "This action needs confirmation with your security key. Try again.",
+    "TWR-QTA-002": "A quota name is unknown or a limit is not valid (integer from 0 to 1,000,000)."
+  },
+  "matrix": {
+    "inherit": "Inherited",
+    "allow": "Granted",
+    "deny": "Denied",
+    "critical": "Critical",
+    "count": "{granted} of {total}",
+    "escalation": "You do not hold this permission: you cannot grant, deny or remove it.",
+    "source": {
+      "owner": "Owner: every permission",
+      "denied": "Denied to this person, even if a role grants it",
+      "allowed": "Granted to this person",
+      "roles": "Through {roles}",
+      "none": "No role grants it"
+    },
+    "groups": "Permission groups"
+  },
+  "accounts": {
+    "metaTitle": "Accounts · Seat 12A",
+    "title": "Accounts",
+    "description": "People who have an account, their highest role and their status. Open an account to manage its roles and permissions.",
+    "search": "Search a name or number",
+    "filterRole": "Filter by role",
+    "allRoles": "All roles",
+    "unnamed": "Account",
+    "baseRole": "Base role",
+    "more": "Load more",
+    "emptyTitle": "No account matches",
+    "emptyDescription": "Try another name, or remove the role filter. Search only covers the accounts already loaded.",
+    "columns": {
+      "account": "Account",
+      "role": "Role",
+      "status": "Status",
+      "discord": "Discord",
+      "created": "Created"
+    }
+  },
+  "account": {
+    "metaTitle": "Account · Seat 12A",
+    "crumb": "Account details",
+    "description": "Roles, personal permissions, status and activity of this account.",
+    "id": "ID",
+    "you": "You",
+    "notFoundTitle": "This account does not exist",
+    "notFoundDescription": "The number may be wrong, or the account is not visible with your permissions.",
+    "backToList": "Back to accounts",
+    "tabs": {
+      "overview": "Overview",
+      "roles": "Roles",
+      "permissions": "Permissions",
+      "status": "Status",
+      "activity": "Activity"
+    },
+    "ownerLocked": "This is an owner: nobody can modify them.",
+    "rankLocked": "This person is at your highest role’s level, or above.",
+    "roleAbove": "This role is at your highest role’s level, or above.",
+    "needRoles": "It needs the “Manage roles” permission.",
+    "needOthers": "It needs the “Change other people’s permissions” permission.",
+    "needSelf": "It needs the “Change your own permissions” permission to act on your own account.",
+    "roleAdded": "Role {role} added",
+    "roleRemoved": "Role {role} removed",
+    "roles": {
+      "title": "Roles",
+      "description": "The permissions of all roles add up. A personal denial then wins.",
+      "baseHint": "Every signed-in account has this role, without being assigned.",
+      "none": "No other role",
+      "add": "Add a role",
+      "remove": "Remove the {role} role",
+      "search": "Search a role",
+      "noMatch": "No role available"
+    },
+    "permissions": {
+      "title": "Personal permissions",
+      "description": "Inherited follows the roles. Granted adds the permission, Denied removes it even if a role grants it.",
+      "pending": {
+        "one": "{count} unsaved change",
+        "other": "{count} unsaved changes"
+      },
+      "discard": "Discard changes",
+      "save": "Save permissions",
+      "saved": "Permissions saved",
+      "onlyChanged": "Modified only",
+      "noneChanged": "No personal permission in this group."
+    },
+    "owner": {
+      "title": "Owner",
+      "description": "An owner has every assignable permission, no denial applies and no role ranks above them."
+    },
+    "activity": {
+      "title": "Activity",
+      "description": "This account’s latest actions in the audit log.",
+      "empty": "No action recorded for this account",
+      "noAccess": "The audit log needs the “View the audit log” permission.",
+      "all": "See everything in the audit log"
+    },
+    "actions": "Actions",
+    "overview": {
+      "manageRoles": "Manage roles",
+      "seePermissions": "See permissions",
+      "seeStatus": "See status",
+      "seeActivity": "See all activity",
+      "personal": {
+        "zero": "No personal permissions",
+        "one": "{allowed} granted, {denied} denied",
+        "other": "{allowed} granted, {denied} denied"
+      }
+    }
+  },
+  "status": {
+    "title": "Account status",
+    "description": "A restriction removes writing (discussions, requests, contributions) but keeps reading. A ban excludes the account and closes its sessions.",
+    "self": "You cannot change the status of your own account.",
+    "activeHint": "This account can write and take part normally.",
+    "bannedHint": "This account is excluded from the platform.",
+    "restrictedUntil": "Restricted until {date}",
+    "restrictedOpen": "Restricted until the restriction is lifted",
+    "restrictionEffect": "A restriction removes the “Post in discussions”, “Contribute” and “Request a fact-check” permissions.",
+    "reasonRequired": "Give a reason.",
+    "reasonHint": "The reason is kept in the audit log.",
+    "until": "End of the restriction",
+    "untilHint": "Optional, one year at most. Without a date, the restriction lasts until it is lifted.",
+    "keyNotice": "To ban, Tower asks you to confirm with your security key. Your browser will prompt for it.",
+    "keyCancelled": "The key confirmation was cancelled. Nothing was changed.",
+    "actions": {
+      "restrict": "Restrict the account",
+      "lift": "Lift the restriction",
+      "ban": "Ban the account",
+      "unban": "Lift the ban"
+    },
+    "done": {
+      "restrict": "Account restricted",
+      "lift": "Restriction lifted",
+      "ban": "Account banned",
+      "unban": "Ban lifted"
+    },
+    "dialog": {
+      "restrict": {
+        "title": "Restrict the account",
+        "description": "{name} will not be able to write until the restriction ends."
+      },
+      "lift": {
+        "title": "Lift the restriction",
+        "description": "{name} will be able to write and take part again."
+      },
+      "ban": {
+        "title": "Ban the account",
+        "description": "{name} will be excluded from the platform and lose every session."
+      },
+      "unban": {
+        "title": "Lift the ban",
+        "description": "{name} will get access to their account back."
+      }
+    }
+  },
+  "roles": {
+    "metaTitle": "Roles · Seat 12A",
+    "title": "Roles",
+    "description": "Roles group permissions. The higher a role sits in the list, the higher it ranks: you only manage what is below your own role.",
+    "count": {
+      "one": "{count} role",
+      "other": "{count} roles"
+    },
+    "create": "Create a role",
+    "createTitle": "Create a role",
+    "createDescription": "The role appears at the bottom of the custom roles. You can then move it up the list.",
+    "createAction": "Create the role",
+    "created": "Role {role} created",
+    "name": "Role name",
+    "nameRequired": "Give the role a name.",
+    "publicLabel": "Show publicly",
+    "publicHint": "The role name is visible on the profile of the people who hold it.",
+    "public": "Public",
+    "permissions": "Permissions",
+    "saved": "Role {role} saved",
+    "deleted": "Role {role} deleted",
+    "delete": "Delete the role",
+    "moved": "Role {role} moved",
+    "deleteTitle": "Delete the {role} role?",
+    "deleteDescription": {
+      "zero": "Nobody has this role. Deletion is permanent.",
+      "one": "{count} person will lose this role and the permissions it gives. Deletion is permanent.",
+      "other": "{count} people will lose this role and the permissions it gives. Deletion is permanent."
+    },
+    "dangerTitle": "Delete this role",
+    "dangerDescription": "People who hold it lose it. Their other roles and personal permissions do not change.",
+    "sheetDescription": {
+      "zero": "Custom role, no members.",
+      "one": "Custom role, {count} member.",
+      "other": "Custom role, {count} members."
+    },
+    "rankLocked": "This role is at your highest role’s level, or above: you can look at it but not change it.",
+    "orderHint": "Drag a custom role or use the arrows to move it. The base and Visitors roles stay at the bottom.",
+    "moveUp": "Move the {role} role up",
+    "moveDown": "Move the {role} role down",
+    "moveAbove": "You cannot place a role at your own level or above.",
+    "actionsFor": "Actions for the {role} role",
+    "fixed": "Fixed position",
+    "everyone": "Every signed-in account",
+    "members": {
+      "zero": "No members",
+      "one": "{count} member",
+      "other": "{count} members"
+    },
+    "permissionCount": {
+      "zero": "No permissions",
+      "one": "{count} permission",
+      "other": "{count} permissions"
+    },
+    "kind": {
+      "base": "Base",
+      "visitors": "Visitors"
+    },
+    "fixedHint": {
+      "base": "Base role: every signed-in account has it.",
+      "visitors": "Role of people who are not signed in.",
+      "custom": ""
+    },
+    "explain": {
+      "base": "Every signed-in account holds this role without being assigned. It cannot be deleted, moved or assigned: only its permissions change.",
+      "visitors": "This role applies to people who are not signed in. It stays limited to reads and to badge requests or reports. It cannot be deleted, moved or assigned."
+    },
+    "columns": {
+      "order": "Order",
+      "role": "Role",
+      "members": "Members",
+      "permissions": "Permissions",
+      "actions": "Actions"
+    },
+    "tabs": {
+      "general": "General",
+      "permissions": "Permissions",
+      "quotas": "Daily limits"
+    }
+  },
+  "quotas": {
+    "title": "Daily limits",
+    "description": "Number of actions per account per day. Leave empty for the default limit, enter 0 to disable the quota. An account keeps the highest limit among its roles. Saving replaces every limit of this role: Tower does not return the current list.",
+    "default": "Default: {count}",
+    "save": "Save the limits",
+    "saved": "Limits of the {role} role saved",
+    "invalid": "Each limit is an integer from 0 to 1,000,000."
+  },
+  "audit": {
+    "metaTitle": "Audit log · Seat 12A",
+    "title": "Audit log",
+    "description": "Every team action and every refused attempt, newest first. Critical entries are chained: tampering shows.",
+    "emptyTitle": "No entry matches",
+    "emptyDescription": "Change or clear the filters to widen the search.",
+    "older": "Older entries",
+    "account": "Account {id}",
+    "entryId": "Entry {id}",
+    "data": "Data",
+    "columns": {
+      "when": "Date",
+      "action": "Action",
+      "actor": "Actor",
+      "target": "Target",
+      "outcome": "Outcome"
+    },
+    "fields": {
+      "account": "Account",
+      "channel": "Channel",
+      "reason": "Reason",
+      "request": "Request"
+    },
+    "filters": {
+      "account": "Account (number)",
+      "action": "Action",
+      "targetType": "Target type",
+      "targetId": "Target ID"
+    },
+    "outcome": {
+      "all": "All outcomes",
+      "done": "Done",
+      "denied": "Denied"
+    }
+  },
+  "usage": {
+    "metaTitle": "Usage and budgets · Seat 12A",
+    "title": "Usage and budgets",
+    "description": "The free allowance of model providers and what has been spent, by scope.",
+    "period": "Billing period",
+    "periodRange": "{start} to {end}",
+    "day": "Day",
+    "tier": "Usage tier",
+    "tokens": {
+      "one": "{count} token",
+      "other": "{count} tokens"
+    },
+    "free": {
+      "title": "Free allowance",
+      "description": "Tokens used out of each provider’s free allowance.",
+      "empty": "No free allowance",
+      "provider": "Provider",
+      "group": "Group",
+      "used": "Usage",
+      "ratio": "{used} of {allowance} ({percent}%)"
+    },
+    "spend": {
+      "title": "Budgets",
+      "description": "Spend in US dollars by scope. Reserved is for calls in progress.",
+      "empty": "No budget scope",
+      "scope": "Scope",
+      "global": "Global",
+      "spent": "Spent",
+      "reserved": "Reserved",
+      "cap": "Cap",
+      "share": "Used",
+      "noCap": "No cap"
+    }
+  },
+  "errors": {
+    "metaTitle": "Errors · Seat 12A",
+    "title": "Errors",
+    "description": "Errors Tower has kept, grouped by fingerprint, with their occurrence count. Mark them as resolved once handled.",
+    "filterCode": "Filter by code",
+    "allCodes": "All codes",
+    "includeResolved": "Show resolved errors",
+    "emptyTitle": "No error to handle",
+    "emptyDescription": "Errors kept by Tower will appear here with their trace.",
+    "open": "To handle",
+    "resolved": "Resolved",
+    "yes": "Yes",
+    "no": "No",
+    "sheetTitle": "Error details",
+    "hint": "Hint",
+    "lastMessage": "Last message",
+    "context": "Last context",
+    "trace": "Trace",
+    "noTrace": "No trace kept.",
+    "resolvedOn": "Resolved on {date}",
+    "noNote": "No note.",
+    "note": "Resolution note",
+    "notePlaceholder": "What was done",
+    "noteHint": "Optional. The note stays attached to the error.",
+    "resolve": "Mark as resolved",
+    "resolvedToast": "Error marked as resolved",
+    "columns": {
+      "error": "Error",
+      "severity": "Severity",
+      "process": "Process",
+      "occurrences": "Occurrences",
+      "lastSeen": "Last seen",
+      "status": "Status"
+    },
+    "fields": {
+      "process": "Process",
+      "location": "Location",
+      "exception": "Exception",
+      "firstSeen": "First seen",
+      "retryable": "Can be retried"
+    },
+    "severity": {
+      "info": "Info",
+      "warning": "Warning",
+      "error": "Error",
+      "critical": "Critical"
+    }
+  },
+  "quotaNames": {
+    "cases_create": "Fact-check requests",
+    "discussions_post": "Discussion messages",
+    "contributions_submit": "Evidence submitted",
+    "factcheck_ai_request": "Automatic investigations requested",
+    "mcp_calls": "Assistant calls (MCP)",
+    "citations_check": "Citation checks",
+    "signups_ip": "Sign-ups per network"
+  }
+}

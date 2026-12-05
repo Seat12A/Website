@@ -1,27 +1,21 @@
 ---
 /*
- * "Has this post been checked?" Starts from a post, not from a fact-check: GET /v1/content/{platform}/{id}/verdict
- * (docs/api-tower.md §4), the same route as the extension. Only verdicts in force come back (an expired or replaced one
- * is absent), and there is no link to the fact-check page. Reached from the search field of /fact-checks when a link
- * is pasted. Not indexed: these pages exist for any post id.
+ * "Has this post been checked?" GET /v1/content/{platform}/{id}/verdict (same route as the extension): only verdicts in
+ * force come back. Reached from the search field of /fact-checks when an X link is pasted. Not indexed: these pages
+ * exist for any post id.
  */
 export const prerender = false;
 
-import Page from '../../../layouts/Page.astro';
-import PostEmbed from '../../../components/PostEmbed.astro';
-import BackLink from '../../../components/fc/BackLink.astro';
-import PanelHeader from '../../../components/fc/PanelHeader.astro';
-import { Sources } from '../../../components/fc/Sources';
-import { SearchBox } from '../../../components/fc/SearchBox';
-import { VerdictBadge } from '../../../components/fc/VerdictBadge';
-import { Badge } from '../../../components/ui/badge';
-import { buttonVariants } from '../../../components/ui/button';
+import App from '../../../layouts/App.astro';
+import { PostPage } from '../../../components/pages/post';
+import { ApiError, factcheckStatus, postVerdict } from '../../../lib/tower.js';
+import { createT } from '../../../i18n/index';
 
-import { ApiError, factcheckStatus, postVerdict, CACHE_NONE, CACHE_NOT_FOUND, CACHE_OK } from '../../../lib/tower.js';
-import { CONTEXT_NEED, CONTEXT_TYPES, PLATFORMS, longDate, quote, safeUrl } from '../../../lib/labels.js';
-
+const { locale, sidebarOpen } = Astro.locals;
+const t = createT(locale);
 const { platform = '', id = '' } = Astro.params;
-const known = platform in PLATFORMS && /^[A-Za-z0-9_.:-]{1,64}$/.test(id) && (platform !== 'x' || /^\d{1,20}$/.test(id));
+const PLATFORMS = ['x', 'bluesky', 'threads', 'mastodon', 'youtube', 'tiktok', 'telegram', 'web'];
+const known = PLATFORMS.includes(platform) && /^[A-Za-z0-9_.:-]{1,64}$/.test(id) && (platform !== 'x' || /^\d{1,20}$/.test(id));
 
 let post = null, none = !known, failed = false;
 if (known) {
@@ -35,96 +29,16 @@ if (known) {
     }
   }
 }
-/* no verdict in force: is a fact-check under way, or is there an older one (expired, replaced)? */
-let status = null;
-if (none && known) status = await factcheckStatus(platform, id).catch(() => null);
-const inProgress = status?.status === 'in_progress';
-const older = status?.status === 'verified' && status.case ? status.case : null;
+/* the fact-check of the post (a link to it), or an older / running one when no verdict is in force */
+const status = known ? await factcheckStatus(platform, id).catch(() => null) : null;
+const claims = post?.claims ?? [];
+const state = claims.length ? 'verified' : status?.status === 'in_progress' ? 'in_progress' : status?.status === 'verified' && status.case ? 'older' : 'unverified';
+const postUrl = post?.url ?? (platform === 'x' && known ? `https://x.com/i/status/${id}` : null);
 
 Astro.response.status = !known ? 404 : failed ? 503 : 200;
-Astro.response.headers.set('Cache-Control', failed ? CACHE_NONE : post ? CACHE_OK : CACHE_NOT_FOUND);
-
-const postUrl = post?.url ?? (platform === 'x' && known ? `https://x.com/i/status/${id}` : null);
-const claims = post?.claims ?? [];
-const h3 = 'text-base font-semibold';
-const heading = failed ? 'La vérification de ce post n’est pas disponible pour le moment.'
-  : claims.length ? (claims.length > 1 ? `Ce post contient ${claims.length} affirmations vérifiées.` : 'Ce post a été vérifié.')
-  : inProgress ? 'Une vérification de ce post est en cours.'
-  : older ? 'Ce post a une vérification publiée, sans verdict en vigueur.'
-  : known ? 'Ce post n’a pas (encore) été vérifié par Seat 12A.' : 'Ce lien n’est pas reconnu.';
+Astro.response.headers.set('Cache-Control', 'private, no-cache');
 ---
-<Page title={`${heading} · Seat 12A`} description="Ce post a-t-il été vérifié par Seat 12A ?" current="/fact-checks" noindex>
-  <div class="grid min-h-[calc(100svh-var(--top))] lg:grid-cols-[minmax(0,1fr)_26rem] xl:grid-cols-[minmax(0,1fr)_32rem]">
-    <div class="min-w-0 lg:border-r">
-      <BackLink label="Un post" />
-      <div class="flex flex-col gap-8 px-4 pt-8 pb-16 md:px-6 xl:px-10">
-        <header class="flex flex-col gap-3">
-          <h1 class="type-title">{heading}</h1>
-          {failed && <p class="text-base leading-relaxed text-muted-foreground">Le service qui fournit les vérifications ne répond pas. Réessayez dans quelques minutes.</p>}
-          {none && known && inProgress && <p class="text-base leading-relaxed text-muted-foreground">Elle sera publiée ici si elle aboutit. Vous pouvez ajouter votre demande{'\u00A0'}: le nombre de demandes fait partie des critères qui ordonnent la file de l'équipe.</p>}
-          {none && known && older && <p class="text-base leading-relaxed text-muted-foreground">Son verdict a pu expirer ou être remplacé{'\u00A0'}: la page de la vérification dit ce qu'il en est.</p>}
-          {none && known && !inProgress && !older && <p class="text-base leading-relaxed text-muted-foreground">Seuls les verdicts en vigueur sont affichés{'\u00A0'}: une vérification ancienne ou remplacée par une plus récente n'apparaît pas ici. Vous pouvez demander une vérification, ou chercher l'affirmation avec quelques mots.</p>}
-          {none && known && (
-            <div class="flex flex-wrap gap-2">
-              {older
-                ? <a class={buttonVariants()} href={`/fact-checks/${older}`}>Voir la vérification</a>
-                : platform === 'x' && <a class={buttonVariants()} href={`/demander?post=${id}`}>{inProgress ? 'Ajouter ma demande' : 'Demander une vérification'}</a>}
-            </div>
-          )}
-          {!known && <p class="text-base leading-relaxed text-muted-foreground">Collez le lien complet d'un post X, du type https://x.com/compte/status/1234…</p>}
-        </header>
-
-        {(none || !known) && <SearchBox label="Chercher une affirmation ou coller un autre lien X" />}
-
-        {claims.map((cl) => {
-          const need = CONTEXT_NEED[cl.context_need ?? 'none'];
-          const links = (cl.note?.links ?? []).map(safeUrl).filter(Boolean);
-          return (
-            <article class="flex flex-col gap-6 border-t pt-8">
-              <div class="flex flex-col gap-2">
-                <p class="text-[13px] text-muted-foreground">Affirmation vérifiée</p>
-                <h2 class="text-2xl leading-snug font-semibold tracking-tight text-pretty">{quote(cl.text)}</h2>
-              </div>
-              <dl class="flex flex-wrap gap-x-10 gap-y-4 rounded-xl bg-muted/60 px-5 py-4">
-                <div class="flex flex-col gap-1.5"><dt class="text-[13px] text-muted-foreground">Verdict</dt><dd><VerdictBadge veracity={cl.veracity} size="lg" /></dd></div>
-                {need && <div class="flex flex-col gap-1.5"><dt class="text-[13px] text-muted-foreground">Contexte</dt><dd class="flex h-7 items-center text-sm font-medium">{need}</dd></div>}
-                {cl.validated_at && <div class="flex flex-col gap-1.5"><dt class="text-[13px] text-muted-foreground">Vérifié le</dt><dd class="flex h-7 items-center text-sm"><time datetime={cl.validated_at}>{longDate(cl.validated_at)}</time></dd></div>}
-              </dl>
-              {cl.note?.text && <section class="flex flex-col gap-3 border-t pt-6"><h3 class={h3}>Ce qu'il faut savoir</h3><p class="text-[17px] leading-[1.7]">{cl.note.text}</p></section>}
-              {cl.note?.machine_translated && <p class="text-xs text-muted-foreground">Traduit automatiquement.</p>}
-              {cl.inherited && (
-                <p class="text-sm text-muted-foreground">
-                  {cl.inherited.rule === 'band' ? 'Le même chiffre a déjà été vérifié dans un autre post.' : 'La même affirmation a déjà été vérifiée dans un autre post.'}
-                  {safeUrl(cl.inherited.origin_url) && <> <a class="font-medium text-primary underline-offset-4 hover:underline" href={safeUrl(cl.inherited.origin_url)} rel="noopener noreferrer" target="_blank">Voir le post d'origine</a></>}
-                </p>
-              )}
-              {cl.context_types?.length > 0 && (
-                <section class="flex flex-col gap-3 border-t pt-6">
-                  <h3 class={h3}>Ce qui manque au post</h3>
-                  <ul class="flex flex-wrap gap-2">
-                    {cl.context_types.map((t) => <li><Badge variant="secondary" className="h-7 px-3 text-[13px] font-normal">{CONTEXT_TYPES[t] ?? t}</Badge></li>)}
-                  </ul>
-                </section>
-              )}
-              {links.length > 0 && (
-                <section class="flex flex-col gap-3 border-t pt-6">
-                  <h3 class={h3}>Sources <span class="font-normal text-muted-foreground tabular-nums">{links.length}</span></h3>
-                  <Sources links={links} />
-                </section>
-              )}
-            </article>
-          );
-        })}
-      </div>
-    </div>
-
-    {postUrl && (
-      <aside class="min-w-0 max-lg:border-t">
-        <PanelHeader title="Le post" />
-        <div class="px-4 py-6 md:px-6">
-          <PostEmbed url={postUrl} platform={platform} externalId={id} />
-        </div>
-      </aside>
-    )}
-  </div>
-</Page>
+<App title={t('cases.post.metaTitle')} description={t('cases.post.metaDescription')} noindex>
+  <PostPage client:load locale={locale} sidebarOpen={sidebarOpen} platform={platform} id={id} known={known} failed={failed}
+    claims={claims} postUrl={postUrl} state={state} caseId={status?.status === 'verified' ? status.case : null} />
+</App>

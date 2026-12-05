@@ -1,18 +1,5 @@
 ---
-/*
- * The account of the signed-in person. Static shell: everything is read in the browser (components/account/Account.tsx),
- * since Tower's session cookie is on the API host.
- */
-import Page from '../layouts/Page.astro';
-import { Account } from '../components/account/Account';
+/* The account page moved into the settings dialog of every page. */
+export const prerender = false;
+return Astro.redirect('/fact-checks?parametres=profile', 302);
 ---
-<Page title="Mon compte · Seat 12A" description="Votre compte Seat 12A." current="/compte" noindex>
-  <div class="min-h-[calc(100svh-var(--top))]">
-    <header class="flex h-14 items-center border-b px-4 md:px-6">
-      <h1 class="text-lg font-semibold tracking-tight">Mon compte</h1>
-    </header>
-    <div class="max-w-2xl px-4 pb-16 md:px-6">
-      <Account client:load />
-    </div>
-  </div>
-</Page>

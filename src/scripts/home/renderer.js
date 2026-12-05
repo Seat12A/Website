@@ -5,6 +5,7 @@
  * Cell size as on Aria: about 480 cells across, and each cell is a whole number of device pixels, so squares stay sharp.
  */
 import SKY_FS from './shaders/sky.frag.glsl?raw';
+import { viewportHeight } from './viewport.js';
 
 const VS = `#version 300 es
 in vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
@@ -21,7 +22,7 @@ const UNIFORMS = ['uRes', 'uTime', 'uPal', 'uSea', 'uFog', 'uCover', 'uTop', 'uB
 /** Size of a cell: in device pixels (a whole number, so squares stay sharp) and in CSS pixels. Shared with the
  *  pixel-art drawn over the scene (pictograms, button glint, the window blind), so it uses the same grid. */
 export function cellSize() {
-  const w = innerWidth, hgt = innerHeight, dpr = Math.min(devicePixelRatio || 1, 3);
+  const w = innerWidth, hgt = viewportHeight(), dpr = Math.min(devicePixelRatio || 1, 3);
   /* phones: cells of 2 CSS px (about 195 across) rather than 3 (130 across, far too coarse on a narrow screen) */
   const cellCss = Math.max(w < 600 ? 2 : 3, Math.round(Math.max(w, hgt * 1.4) / 480));
   const dev = Math.max(1, Math.round(cellCss * dpr));
@@ -62,9 +63,12 @@ export function createRenderer(canvas) {
   const size = { gw: 1, gh: 1, cell: 3, devW: 1, devH: 1 };
 
   function resize() {
-    const w = innerWidth, hgt = innerHeight, { dev, dpr } = cellSize();
+    const w = innerWidth, hgt = viewportHeight(), { dev, dpr } = cellSize();
+    const devW = Math.round(w * dpr), devH = Math.round(hgt * dpr);
+    /* nothing changed (e.g. a resize event from the phone's address bar): do not reallocate, which would clear the canvas */
+    if (dev === size.cell && devW === size.devW && devH === size.devH && size.gw > 1) return;
     size.cell = dev;
-    size.devW = Math.round(w * dpr); size.devH = Math.round(hgt * dpr);
+    size.devW = devW; size.devH = devH;
     size.gw = Math.ceil(size.devW / size.cell); size.gh = Math.ceil(size.devH / size.cell);
     canvas.width = size.devW; canvas.height = size.devH;
     canvas.style.width = w + 'px'; canvas.style.height = hgt + 'px';

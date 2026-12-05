@@ -1,9 +1,10 @@
 /*
- * Pages other than the home page (fact-checks, a post): Tailwind + shadcn/ui, style radix-maia, theme "blue" on the
- * "mist" base (preset applied with the shadcn CLI, see docs/fact-checks.md). Light by default, dark when the visitor's
- * computer is (prefers-color-scheme; no toggle). Inspired by Bluesky's restraint: one saturated blue for the action,
- * a cool slate ink ladder, hairlines, pills, rounded cards, no shadows on surfaces.
- * The navigation bar and the footer are the home page's (chrome.css): the site reads as one.
+ * Every page except the home page: Tailwind 4 + shadcn/ui (style radix-maia, blue theme). Direction (Jules, 04/12/2026):
+ * Linear-like. A quiet, cool neutral ramp carries the chrome; one blue for actions, selection and focus; hairlines and
+ * surface steps instead of shadows; dense rows for daily work. Verdict colours are the only other hues, and they always
+ * come with their label.
+ * Light and dark follow the computer by default; a signed-in person can force one (src/lib/theme.ts). The `.dark` class
+ * on <html> drives both Tailwind's dark: variant and the tokens below.
  * Rules (docs/decisions.md): no all-caps text, single-colour titles, no frosted glass, no glow.
  */
 @import "tailwindcss";
@@ -11,43 +12,49 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
-@import "./chrome.css";
 
-@custom-variant dark (@media (prefers-color-scheme: dark));
+@custom-variant dark (&:is(.dark *));
 
 :root {
   color-scheme: light;
-  --top: 72px;                    /* under the fixed navigation bar (layouts/Page.astro) */
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.148 0.004 228.8);
+  --background: oklch(0.993 0.001 260);
+  --foreground: oklch(0.21 0.01 265);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.148 0.004 228.8);
+  --card-foreground: oklch(0.21 0.01 265);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.148 0.004 228.8);
-  --primary: oklch(0.488 0.243 264.376);
-  --primary-foreground: oklch(0.97 0.014 254.604);
-  --secondary: oklch(0.967 0.001 286.375);
-  --secondary-foreground: oklch(0.21 0.006 285.885);
-  --muted: oklch(0.963 0.002 197.1);
-  --muted-foreground: oklch(0.56 0.021 213.5);
-  --accent: oklch(0.963 0.002 197.1);
-  --accent-foreground: oklch(0.218 0.008 223.9);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.925 0.005 214.3);
-  --input: oklch(0.925 0.005 214.3);
-  --ring: oklch(0.723 0.014 214.4);
+  --popover-foreground: oklch(0.21 0.01 265);
+  --primary: oklch(0.53 0.2 262);
+  --primary-foreground: oklch(0.985 0.005 255);
+  --secondary: oklch(0.962 0.003 265);
+  --secondary-foreground: oklch(0.25 0.01 265);
+  --muted: oklch(0.965 0.003 265);
+  --muted-foreground: oklch(0.52 0.014 265);
+  --accent: oklch(0.955 0.005 265);
+  --accent-foreground: oklch(0.21 0.01 265);
+  --destructive: oklch(0.577 0.215 27);
+  --border: oklch(0.915 0.004 265);
+  --input: oklch(0.9 0.005 265);
+  --ring: oklch(0.53 0.2 262 / 55%);
   --chart-1: oklch(0.809 0.105 251.813);
   --chart-2: oklch(0.623 0.214 259.815);
   --chart-3: oklch(0.546 0.245 262.881);
   --chart-4: oklch(0.488 0.243 264.376);
   --chart-5: oklch(0.424 0.199 265.638);
-  /* the blue accent of active filters (chips, filter button): a soft tint of the theme's primary */
+  --sidebar: oklch(0.975 0.002 265);
+  --sidebar-foreground: oklch(0.3 0.01 265);
+  --sidebar-primary: oklch(0.53 0.2 262);
+  --sidebar-primary-foreground: oklch(0.985 0.005 255);
+  --sidebar-accent: oklch(0.935 0.004 265);
+  --sidebar-accent-foreground: oklch(0.21 0.01 265);
+  --sidebar-border: oklch(0.915 0.004 265);
+  --sidebar-ring: oklch(0.53 0.2 262 / 55%);
+  /* a soft tint of the blue for active filters and the selected row */
   --filter: color-mix(in oklab, var(--primary) 9%, var(--background));
   --filter-hover: color-mix(in oklab, var(--primary) 15%, var(--background));
   --filter-border: color-mix(in oklab, var(--primary) 30%, var(--background));
   --filter-foreground: var(--primary);
-  /* verdicts: darker shades on white, lighter ones on the night; never shown by colour alone */
+  /* verdicts: darker shades on light, lighter ones on dark; never shown by colour alone */
   --v-true: #0E7C68;
   --v-mostly_true: #4C7A2C;
   --v-misleading: #A35F00;
@@ -55,38 +62,44 @@
   --v-unverifiable: #5A6176;
 }
 
-/* Dark: the home page's night blue as the floor, so both halves of the site meet. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --background: #0B1030;
-    --foreground: oklch(0.987 0.002 197.1);
-    --card: #10163A;
-    --card-foreground: oklch(0.987 0.002 197.1);
-    --popover: #121940;
-    --popover-foreground: oklch(0.987 0.002 197.1);
-    --primary: oklch(0.623 0.214 259.815);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: #182050;
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: #151C46;
-    --muted-foreground: oklch(0.74 0.03 262);
-    --accent: #1A2252;
-    --accent-foreground: oklch(0.987 0.002 197.1);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.6 0.05 262);
-    --filter: color-mix(in oklab, var(--primary) 18%, var(--background));
-    --filter-hover: color-mix(in oklab, var(--primary) 26%, var(--background));
-    --filter-border: color-mix(in oklab, var(--primary) 45%, var(--background));
-    --filter-foreground: oklch(0.82 0.1 255);
-    --v-true: #3FC1A6;
-    --v-mostly_true: #9BCB7C;
-    --v-misleading: #F0B043;
-    --v-false: #F27A68;
-    --v-unverifiable: #A3ABBD;
-  }
+/* Dark: a graphite with a trace of the home page's night blue, so both halves of the site still meet. */
+.dark {
+  color-scheme: dark;
+  --background: oklch(0.175 0.008 268);
+  --foreground: oklch(0.94 0.004 265);
+  --card: oklch(0.2 0.009 268);
+  --card-foreground: oklch(0.94 0.004 265);
+  --popover: oklch(0.215 0.01 268);
+  --popover-foreground: oklch(0.94 0.004 265);
+  --primary: oklch(0.66 0.17 260);
+  --primary-foreground: oklch(0.16 0.02 265);
+  --secondary: oklch(0.245 0.01 268);
+  --secondary-foreground: oklch(0.94 0.004 265);
+  --muted: oklch(0.235 0.009 268);
+  --muted-foreground: oklch(0.7 0.012 265);
+  --accent: oklch(0.255 0.011 268);
+  --accent-foreground: oklch(0.96 0.004 265);
+  --destructive: oklch(0.69 0.19 22);
+  --border: oklch(1 0 0 / 8%);
+  --input: oklch(1 0 0 / 12%);
+  --ring: oklch(0.66 0.17 260 / 60%);
+  --sidebar: oklch(0.155 0.008 268);
+  --sidebar-foreground: oklch(0.82 0.008 265);
+  --sidebar-primary: oklch(0.66 0.17 260);
+  --sidebar-primary-foreground: oklch(0.16 0.02 265);
+  --sidebar-accent: oklch(0.225 0.01 268);
+  --sidebar-accent-foreground: oklch(0.96 0.004 265);
+  --sidebar-border: oklch(1 0 0 / 7%);
+  --sidebar-ring: oklch(0.66 0.17 260 / 60%);
+  --filter: color-mix(in oklab, var(--primary) 16%, var(--background));
+  --filter-hover: color-mix(in oklab, var(--primary) 24%, var(--background));
+  --filter-border: color-mix(in oklab, var(--primary) 40%, var(--background));
+  --filter-foreground: oklch(0.8 0.11 258);
+  --v-true: #3FC1A6;
+  --v-mostly_true: #9BCB7C;
+  --v-misleading: #F0B043;
+  --v-false: #F27A68;
+  --v-unverifiable: #A3ABBD;
 }
 
 @theme inline {
@@ -123,30 +136,36 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-verdict-true: var(--v-true);
+  --color-verdict-mostly-true: var(--v-mostly_true);
+  --color-verdict-misleading: var(--v-misleading);
+  --color-verdict-false: var(--v-false);
+  --color-verdict-unverifiable: var(--v-unverifiable);
   --color-filter: var(--filter);
   --color-filter-hover: var(--filter-hover);
   --color-filter-border: var(--filter-border);
   --color-filter-foreground: var(--filter-foreground);
 }
 
-/* Type scale (Bluesky-like: one face, weight and size do the work; tracking only on the large tiers). */
-@utility type-display {
-  font-size: clamp(30px, 2.4vw + 18px, 44px);
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.022em;
-}
-@utility type-title {
-  font-size: clamp(24px, 1.6vw + 16px, 34px);
-  font-weight: 600;
-  line-height: 1.15;
-  letter-spacing: -0.018em;
-}
+/* Type roles for app screens (dense UI): title 24, heading 15/16, body 14, label 13, caption 12. Tracking only on titles. */
+@utility type-title { font-size: 1.5rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.015em; }
+@utility type-heading { font-size: 0.9375rem; font-weight: 600; line-height: 1.4; }
 
 @layer base {
   * { @apply border-border outline-ring/50; }
   html { @apply font-sans; }
-  body { @apply bg-background text-foreground antialiased; }
+  body { @apply bg-background text-foreground; }
+  .dark body { -webkit-font-smoothing: antialiased; }
+  ::selection { background: color-mix(in oklab, var(--primary) 25%, transparent); }
+  .tabular { font-variant-numeric: tabular-nums; }
   h1, h2, h3 { text-wrap: balance; }
   p { text-wrap: pretty; }
 }

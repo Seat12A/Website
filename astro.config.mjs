@@ -11,7 +11,7 @@ const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 
 export default defineConfig({
   site: process.env.SITE_URL || (vercelHost ? `https://${vercelHost}` : undefined),
-  output: 'static',
+  output: 'server',
   adapter: vercel(),
   // React + Tailwind only for the shadcn/ui components of the pages other than the home page (src/components/ui).
   // They are rendered on the server: no React is sent to the browser unless a component asks for client:*.

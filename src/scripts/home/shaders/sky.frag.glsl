@@ -289,6 +289,12 @@ void main(){
   vec2 r = vec2(cs * cc.x - sn * cc.y, sn * cc.x + cs * cc.y);
   float sx = r.x, sy = r.y + .5 - uHorizon, ry = r.y + .5;   /* sy: height above the horizon */
   vec2 p = vec2(r.x + .5 * asp, ry);
+  /* Portrait screens show a narrow slice of the sky (asp × uZoom ≈ 0.8 instead of 1.6 and more). Layers that are wide and
+     flat by nature (the top of the sea of clouds, the haze bank, the fog banks) are noise functions of x with few lattice
+     cells across, so on a phone they read as a straight, flat edge. kx raises the horizontal noise frequency so that the
+     same number of undulations fits across the narrow screen as on a computer. 1 on wide screens (nothing changes). */
+  float kx = uZoom > 1.001 ? clamp(1.6 / (asp * uZoom), 1., 2.6) : 1.;
+  vec2 pk = vec2(p.x * kx, p.y);
   bool gnd = uGround > .5;
   /* calm zone behind the text being read: a very soft ellipse, no visible edge */
   vec2 cc0 = (uCalm.xy + uCalm.zw) * .5, chs = max((uCalm.zw - uCalm.xy) * .5, vec2(.01));
@@ -306,7 +312,7 @@ void main(){
        heights from the sun; the sky just inside it is a little darker, as in reality. The sun dogs: bright patches on
        each side, at the height of the sun, with a tail pointing away from it; a faint line joins them. Patchy, like
        the veil that makes them. */
-    float R = .485, k = uHalo * (1. - calm * .5) * (.55 + .7 * fbm3(p * 2.6 + vec2(uTime * .015, 0.)));
+    float R = .485, k = uHalo * (1. - calm * .5) * (.55 + .7 * fbm3(pk * 2.6 + vec2(uTime * .015, 0.)));
     float hal = exp(-pow((d - R) / .022, 2.)) * .13 - (d < R ? smoothstep(R - .16, R - .015, d) * .035 : 0.);
     for (int i = 0; i < 2; i++) {
       float sg = i == 0 ? -1. : 1.;
@@ -367,7 +373,7 @@ void main(){
   }
   if (gnd) T += uNight * uCity * .12 * exp(-max(sy, 0.) * 9.);                           /* the city glow on the horizon */
   if (uCover > .01) {                                                                   /* soft high veils */
-    float nf = fbm(p * vec2(1.1, 2.2) + vec2(uTime * .02 + uFlightX * .25, uOffY * .4));
+    float nf = fbm(pk * vec2(1.1, 2.2) + vec2(uTime * .02 + uFlightX * .25, uOffY * .4));
     float cf = smoothstep(1. - uCover, 1. - uCover + .3, nf) * (gnd ? smoothstep(.16, .3, sy) : 1.) * (1. - calm * .9);
     T = mix(T, mix(uLo, uHi, .55 + .3 * nf), cf * .7);
   }
@@ -407,7 +413,7 @@ void main(){
         float wS = max(1. - smoothstep(.05, .32, sy), smoothstep(30000., 60000., zr));
         float dens = dP, lit0 = lP;
         if (wS > 0.) {
-          vec2 sq = vec2(sx * 2.4 + uTravel / 7000. + uTime * .022, sy * 6.5 + uH / 900.);
+          vec2 sq = vec2(sx * kx * kx * 2.4 + uTravel / 7000. + uTime * .022, sy * 6.5 + uH / 900.);
           vec2 sv = vec2(fbm3(sq * .7 + 4.), fbm3(sq * .7 + 9.1));
           float dS = fbm(sq + sv * 1.1) + (.12 - sy) * .5, lS = fbm(sq + vec2(tl.x * 3., .35) + sv * 1.1) + (.12 - sy - .05) * .5;
           dens = mix(dP, dS, wS); lit0 = mix(lP, lS, wS);
@@ -423,6 +429,9 @@ void main(){
           float sunNear = uSun.z > 0. ? exp(-d * d / (uSun.z * uSun.z * 40.)) : 0.;          /* near the sun, clouds brighten and thin out */
           ct += sunNear * .3; a *= 1. - sunNear * .55;
           a *= smoothstep(Hc - 8., Hc - 320., uH);                                       /* it fades while we enter it */
+          /* the layer ends at the horizon (this branch is sy > 0): on a phone, where it would otherwise stop dead along a
+             straight line across the screen, it thins out over the last cells above the horizon */
+          if (uZoom > 1.001) a *= smoothstep(0., .07, sy);
           T = mix(T, ct, a * (1. - far * .3) * (1. - calm * .85));
         }
       }
@@ -443,11 +452,14 @@ void main(){
         float haze = clamp(1. - exp(-z / 13000.) + uH / 3000. * .15, 0., 1.);
         T = mix(T, mix(G(.66), uBot - .16, smoothstep(.6, .99, haze) * .7), haze);  /* far away, the ground melts into the horizon */
         if (haze > .85) emit = 0.;
+        /* the ground is only drawn up to z = 90 km, beyond it comes the bare sky: a hard, straight step across the screen where the
+           two tones differ. On a phone (uZoom > 1) the ground melts into the sky's horizon tone before that limit. */
+        if (uZoom > 1.001) T = mix(T, uBot, smoothstep(30000., 90000., z));
       }
     }
     /* right at the horizon: a bank of haze and distant low clouds, so that no empty band shows */
     if (abs(sy) < .09) {
-      vec2 mq = vec2(sx * 2.6 + uFlightX * .12 + uTime * .006, sy * 16.);
+      vec2 mq = vec2(sx * kx * kx * 2.6 + uFlightX * .12 + uTime * .006, sy * 16.);
       float md = fbm(mq + vec2(fbm3(mq * .7 + 3.), 0.) * .8) - .42 - abs(sy - .012) * 7.;
       if (md > -.04) {
         float lit = clamp((md - (fbm(mq + vec2(.25, .4)) - .42 - abs(sy + .013) * 7.)) * 4. + .5, 0., 1.);
@@ -507,11 +519,11 @@ void main(){
   }
 
   /* ---- sea of clouds (never moves while visible) and fog (we fly through it) ---- */
-  float e = (fbm3(vec2(p.x * 2.2 + uTime * .05 + uFlightX, 7.)) - .5) * .16;
-  float tw = max(0., fbm3(vec2(p.x * 1.1 + 31. + uTime * .025 + uFlightX * .5, 2.)) - .5) * .8;
+  float e = (fbm3(vec2(pk.x * 2.2 + uTime * .05 + uFlightX, 7.)) - .5) * .16 * uZoom;      /* uZoom: same amplitude on screen as on a computer */
+  float tw = max(0., fbm3(vec2(pk.x * 1.1 + 31. + uTime * .025 + uFlightX * .5, 2.)) - .5) * .8 * uZoom;
   float msc = smoothstep(uSea + e + tw + .03, uSea + e + tw - .03, ry);
   if (msc > 0.) {
-    vec2 q = p * 2.2 + vec2(uTime * .06 + uFlightX, 0.);
+    vec2 q = pk * 2.2 + vec2(uTime * .06 + uFlightX, 0.);
     float n = fbm(q), nl = fbm(q + vec2(0., -.05));
     float lt = clamp((n - nl) * 4. + .5, .2, 1.);
     float tc = mix(uLo, uHi, clamp(n * 1.2 - .1, 0., 1.) * .55 + lt * .45);
@@ -520,12 +532,12 @@ void main(){
   float fogM = 0., fogT = 0., flashL = 0.;
   if (uFog > 0.) {
     /* banks of cloud scrolling past, tighter and tighter */
-    float nfog = fbm(p * vec2(1.05, 1.45) + vec2(uTime * .07 + uFlightX * 1.6, uOffY * 3.4));
+    float nfog = fbm(pk * vec2(1.05, 1.45) + vec2(uTime * .07 + uFlightX * 1.6, uOffY * 3.4));
     fogM = clamp((uFog * 1.4 - nfog * .95 - .05) / .3, 0., 1.);
     /* we enter the cloud from the side it is on: from the top when climbing, from the bottom when descending */
     float gy = uFogDir > 0. ? ry : 1. - ry;
     fogM *= smoothstep(1.2 - uFog * 1.55, 1.45 - uFog * 1.55, gy + (nfog - .5) * .45);
-    float tf = mix(uLo, uHi, .56 + (fbm(p * vec2(1.2, 2.) + vec2(uTime * .09 + uFlightX * 1.6, uOffY * 1.4)) - .5) * .5);
+    float tf = mix(uLo, uHi, .56 + (fbm(pk * vec2(1.2, 2.) + vec2(uTime * .09 + uFlightX * 1.6, uOffY * 1.4)) - .5) * .5);
     /* in the cloud, each strobe flash lights the fog from the wing tip: mostly a wide, diffuse glow that fades with
        distance (we are inside the lit cloud), faint shafts where the cloud is thinner (they change from one flash to
        the next), and the billows of the cloud show for an instant. That is why pilots may switch them off in clouds: they dazzle. Faint in a white daytime cloud, strong
@@ -534,7 +546,7 @@ void main(){
       vec2 su = strobeUv(asp), dl = p - vec2((su.x - .5) * asp * uZoom + .5 * asp, (su.y - .5) * uZoom + .5);
       float dist = length(dl);
       float shafts = .78 + .5 * pow(vn(vec2(atan(dl.y, dl.x) * 4. + 17., floor(uTime / 1.4) * 3.1)), 2.);
-      float billow = fbm(p * vec2(2.6, 3.8) + vec2(uFlightX * 1.6 + uTime * .09, uOffY * 2.));
+      float billow = fbm(pk * vec2(2.6, 3.8) + vec2(uFlightX * 1.6 + uTime * .09, uOffY * 2.));
       flashL = uStrobe * clamp(exp(-dist * 2.2) * shafts * (.45 + billow) + .1 * (.5 + billow), 0., 1.);
       tf = mix(tf, .97, flashL);
     }

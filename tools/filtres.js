@@ -1,52 +1,72 @@
 /*
- * Interaction test of the filter chips of /fact-checks, against the local stand-in for Tower (tools/tower-mock.js):
- * adds a verdict filter (its editor must open by itself), ticks two verdicts, adds a type and closes it empty (the chip
- * must disappear), picks a date preset, reloads (the chips must come back from the address). Prints the addresses and
- * console errors; screenshots go to tools/captures/ (or OUT=…).
- *   node tools/filtres.js            SOMBRE=1 node tools/filtres.js
+ * Interaction test of the fact-check workspace (/fact-checks) against the local stand-in for Tower (tools/tower-mock.js,
+ * test data only): selecting a row (address changes, no reload), search, filters menu, active filter badges, j/k keys,
+ * back button, the Discussion tab, the team's status tabs (STAFF=1). Prints the addresses and console errors;
+ * screenshots go to tools/captures/ (or OUT=…).
+ *   PORT=4402 node tools/filtres.js        SOMBRE=1 STAFF=1 node tools/filtres.js
  */
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { startTowerMock } from './tower-mock.js';
+if (process.env.STAFF) { process.env.MOCK_PERMS = 'all'; process.env.CONNECTE = '1'; }
+const { MOCK_CASES, startTowerMock } = await import('./tower-mock.js');
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const out = process.env.OUT || new URL('./captures/', import.meta.url).pathname;
+const port = Number(process.env.PORT || 4392);
 const mock = await startTowerMock();
 process.env.TOWER_API_URL = `http://127.0.0.1:${mock.address().port}`;
 const { dev } = await import('astro');
-const server = await dev({ root: new URL('..', import.meta.url), logLevel: 'warn', server: { port: 4392, host: '127.0.0.1' } });
+const server = await dev({ root: new URL('..', import.meta.url), logLevel: 'warn', server: { port, host: '127.0.0.1' } });
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, colorScheme: process.env.SOMBRE ? 'dark' : 'light' });
+const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: process.env.SOMBRE ? 'dark' : 'light' });
+if (process.env.CONNECTE) await context.addCookies([{ name: 't12a_session', value: 'mock', domain: '127.0.0.1', path: '/' }]);
+const page = await context.newPage();
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
-page.on('console', (m) => m.type() === 'error' && !/status of (401|403)/.test(m.text()) && errors.push(m.text()));   // 401/403: /v1/me for a visitor
-const shot = (n) => page.screenshot({ path: path.join(out, n) });
+page.on('console', (m) => m.type() === 'error' && !/status of (401|403|404)/.test(m.text()) && errors.push(m.text()));
+const shot = (n) => page.screenshot({ path: path.join(out, `ws-${n}${process.env.STAFF ? '-staff' : ''}${process.env.SOMBRE ? '-sombre' : ''}.png`) });
 const wait = (ms) => page.waitForTimeout(ms);
-await page.goto('http://127.0.0.1:4392/fact-checks', { waitUntil: 'networkidle' });
-await wait(1500);
-// add verdict: chip + popover open automatically
-await page.getByRole('button', { name: 'Filtrer', exact: true }).click(); await wait(300);
-await shot('chips-1-menu.png');
-await page.getByRole('menuitem', { name: 'Verdict' }).click(); await wait(700);
-await shot('chips-2-verdict-open.png');
-await page.getByText('Faux', { exact: true }).last().click(); await wait(200);
-await page.getByText('Trompeur', { exact: true }).last().click(); await wait(1200);
-await page.keyboard.press('Escape'); await wait(600);
-console.log('url after verdict:', page.url());
-await shot('chips-3-verdict-set.png');
-// add type then escape without value -> chip must disappear
-await page.getByRole('button', { name: 'Filtrer', exact: true }).first().click(); await wait(300);
-await page.getByRole('menuitem', { name: 'Type' }).click(); await wait(700);
-await page.keyboard.press('Escape'); await wait(500);
-console.log('type chip present after empty close:', await page.getByRole('button', { name: /^Type/ }).count());
-// date preset
-await page.getByRole('button', { name: 'Filtrer', exact: true }).last().click(); await wait(300);
-await page.getByRole('menuitem', { name: 'Date' }).click(); await wait(700);
-await shot('chips-4-date-open.png');
-await page.getByRole('button', { name: '7 derniers jours' }).click(); await wait(1500);
-console.log('url after date:', page.url());
-await shot('chips-5-final.png');
+const path_ = () => new URL(page.url()).pathname + new URL(page.url()).search + new URL(page.url()).hash;
+
+await page.goto(`http://127.0.0.1:${port}/fact-checks`, { waitUntil: 'networkidle' });
+await page.evaluate(() => { window.__same = true; });
+await wait(800);
+await page.locator('#case-' + MOCK_CASES[1].id).click(); await wait(800);
+console.log('after click:', path_(), 'no reload:', await page.evaluate(() => window.__same === true));
+await shot('1-selected');
+await page.keyboard.press('j'); await wait(500);
+console.log('after j:', path_());
+await page.keyboard.press('k'); await wait(300);
+console.log('after k:', path_());
+await page.goBack(); await wait(600);
+console.log('after back:', path_());
+await page.goForward(); await wait(400);
+// search
+await page.getByRole('searchbox').fill('chômage'); await wait(900);
+console.log('after search:', path_(), '|', (await page.getByText(/résultat/).first().textContent()));
+await page.getByRole('searchbox').press('Escape'); await wait(900);
+console.log('after Esc:', path_());
+// filters
+await page.getByRole('button', { name: /Filtrer/ }).click(); await wait(300);
+await page.getByRole('menuitem', { name: 'Verdict' }).click(); await wait(300);
+await shot('2-filter-menu');
+await page.getByRole('menuitemcheckbox', { name: 'Faux' }).click(); await wait(300);
+await page.getByRole('menuitemcheckbox', { name: 'Trompeur' }).click(); await wait(300);
+await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await wait(1000);
+console.log('after filters:', path_(), '|', (await page.getByText(/résultat/).first().textContent()));
+await shot('3-filtered');
+// discussion tab
+await page.locator('#case-' + MOCK_CASES[0].id).click(); await wait(600);
+await page.getByRole('tab', { name: /Discussion/ }).click(); await wait(1200);
+console.log('tab:', path_());
+await shot('4-discussion');
+if (process.env.STAFF) {
+  await page.getByRole('combobox').first().click(); await page.getByRole('option', { name: 'En instruction' }).click(); await wait(1000);
+  console.log('staff status:', path_());
+  await shot('5-status');
+}
 await page.reload({ waitUntil: 'networkidle' }); await wait(1000);
-await shot('chips-6-reloaded.png');
+console.log('after reload:', path_());
+await shot('6-reloaded');
 console.log(errors.length ? 'ERRORS:\n' + errors.join('\n') : 'no console errors');
 await browser.close(); await server.stop(); mock.close();

@@ -7,18 +7,19 @@
  */
 import Lenis from 'lenis';
 import { clamp, smooth } from './util.js';
+import { viewportHeight } from './viewport.js';
 
 /** The flight lasts 9 screens × STRETCH of scrolling. */
 const STRETCH = 1.4;
 
 export function createScroll({ track, sections, reducedMotion }) {
   const secF = sections.map((el) => parseFloat(el.style.getPropertyValue('--f')));
-  let H = innerHeight;
+  let H = viewportHeight();
   const span = () => 9 * H * STRETCH;
   const fOf = (sc) => clamp(sc / span());
   const sOf = (f) => f * span();
   
-  function layout() { H = innerHeight; track.style.height = H + span() + 'px'; }
+  function layout() { H = viewportHeight(); track.style.height = H + span() + 'px'; }
   layout();
   addEventListener('resize', layout);
 

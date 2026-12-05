@@ -5,7 +5,7 @@
  * credentials, and an `Origin` check on every write): https://seat12a.org, not the Vercel preview domains.
  *
  * Public reads stay on the server (src/lib/tower.js) so that pages render without JavaScript and are cached.
- * The API address comes from <meta name="tower-api"> (layouts/Page.astro), the same as the server's TOWER_API_URL.
+ * The API address comes from <meta name="tower-api"> (layouts/App.astro), the same as the server's TOWER_API_URL.
  */
 
 export class TowerError extends Error {
@@ -102,9 +102,9 @@ export async function signInWithPasskey(): Promise<void> {
   await call('POST', '/v1/auth/passkey', { handle, credential: credentialJSON(cred) });
 }
 
-/** Register a passkey on the signed-in account (Tower asks for a recent sign-in for the first one). */
-export async function addPasskey(name: string): Promise<void> {
-  const { handle, options: o } = await call<{ handle: string; options: any }>('POST', '/v1/auth/webauthn/options', { passkey: true });
+/** Register a passkey (or, with passkey=false, a plain security key) on the signed-in account (Tower asks for a recent sign-in for the first one). */
+export async function addPasskey(name: string, passkey = true): Promise<void> {
+  const { handle, options: o } = await call<{ handle: string; options: any }>('POST', '/v1/auth/webauthn/options', { passkey });
   const cred = (await navigator.credentials.create({
     publicKey: {
       ...o, challenge: fromB64(o.challenge), user: { ...o.user, id: fromB64(o.user.id) },
@@ -117,3 +117,23 @@ export async function addPasskey(name: string): Promise<void> {
 
 /** The user cancelled the browser's passkey dialog (not an error to show). */
 export const cancelled = (e: unknown) => e instanceof DOMException && (e.name === 'NotAllowedError' || e.name === 'AbortError');
+
+/** Signs a WebAuthn challenge sent by Tower (secure session, reconfirmation) and returns the credential JSON. */
+export async function signChallenge(o: any): Promise<Record<string, unknown>> {
+  const cred = (await navigator.credentials.get({
+    publicKey: {
+      ...o, challenge: fromB64(o.challenge),
+      allowCredentials: (o.allowCredentials ?? []).map((c: any) => ({ ...c, id: fromB64(c.id) })),
+    },
+  })) as PublicKeyCredential | null;
+  if (!cred) throw new TowerError(0, null);
+  return credentialJSON(cred);
+}
+
+/** Query string with repeated keys for arrays; empty values skipped. */
+export function qs(params: Record<string, unknown> = {}): string {
+  const q = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) for (const x of Array.isArray(v) ? v : [v]) if (x != null && x !== '') q.append(k, String(x));
+  const s = q.toString();
+  return s ? `?${s}` : '';
+}

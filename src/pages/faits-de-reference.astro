@@ -1,0 +1,13 @@
+---
+/* Reference facts. Page pattern: one island (components/pages/reference-facts.tsx); the data needs a session, so the browser loads it. */
+import App from '../layouts/App.astro';
+import { ReferenceFactsPage } from '../components/pages/reference-facts';
+import { createT } from '../i18n/index';
+
+const { locale, sidebarOpen } = Astro.locals;
+const t = createT(locale);
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+---
+<App title={t('staff.facts.metaTitle')} description={t('staff.facts.metaDescription')} noindex>
+  <ReferenceFactsPage client:load locale={locale} sidebarOpen={sidebarOpen} />
+</App>

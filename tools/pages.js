@@ -12,6 +12,9 @@
  *   SOMBRE=1 ...                                         # the computer in dark mode (light by default)
  *   ATTENTE=6000 ...                                     # wait (ms) after loading, e.g. for the X embed
  *   CONNECTE=1 ...                                       # signed in (faux Tower only: a fake session cookie)
+ *   STAFF=1 ...                                          # signed in with every permission (implies CONNECTE)
+ *   LANGUE=en ...                                        # interface language cookie (default: browser's, i.e. fr)
+ *   PORT=4401 ...                                        # dev server port (default 4391), to run several at once
  *
  * Images go to tools/captures/ (ignored by git).
  */
@@ -19,7 +22,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import { MOCK_CASES, startTowerMock } from './tower-mock.js';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -29,13 +31,15 @@ const out = path.resolve(here, 'captures');
 fs.mkdirSync(out, { recursive: true });
 
 let mock = null;
+if (process.env.STAFF) { process.env.MOCK_PERMS = 'all'; process.env.CONNECTE = '1'; }
+const { MOCK_CASES, startTowerMock } = await import('./tower-mock.js');
 if (!process.env.REEL) {
   mock = await startTowerMock();
   process.env.TOWER_API_URL = `http://127.0.0.1:${mock.address().port}`;
 }
 const { dev } = await import('astro');
-const server = await dev({ root: new URL('..', import.meta.url), logLevel: 'warn', server: { port: 4391, host: '127.0.0.1' } });
-const base = 'http://127.0.0.1:4391';
+const server = await dev({ root: new URL('..', import.meta.url), logLevel: 'warn', server: { port: Number(process.env.PORT || 4391), host: '127.0.0.1' } });
+const base = `http://127.0.0.1:${process.env.PORT || 4391}`;
 
 const defaults = ['/fact-checks', `/fact-checks/${MOCK_CASES[0].id}`, `/post/x/${MOCK_CASES[2].post}`, '/post/x/1', '/fact-checks/ffffffff',
   '/corrections', '/connexion', '/compte', `/demander?post=${MOCK_CASES[0].post}`];
@@ -47,6 +51,7 @@ const browser = await chromium.launch();
 const dark = Boolean(process.env.SOMBRE);
 const context = await browser.newContext({ viewport: { width, height }, colorScheme: dark ? 'dark' : 'light' });
 if (process.env.CONNECTE && mock) await context.addCookies([{ name: 't12a_session', value: 'mock', domain: '127.0.0.1', path: '/' }]);
+if (process.env.LANGUE) await context.addCookies([{ name: 's12a_lang', value: process.env.LANGUE, domain: '127.0.0.1', path: '/' }]);
 const page = await context.newPage();
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
@@ -57,7 +62,7 @@ for (const p of list) {
   await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 600) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); } window.scrollTo(0, 0); });
   await page.waitForLoadState('networkidle');
   if (process.env.ATTENTE) await page.waitForTimeout(Number(process.env.ATTENTE));   // e.g. let the X embed render
-  const name = `page${p.replace(/[^a-z0-9]+/gi, '-').replace(/-$/, '')}-${width}${dark ? '-sombre' : ''}.png`;
+  const name = `page${p.replace(/[^a-z0-9]+/gi, '-').replace(/-$/, '')}-${width}${dark ? '-sombre' : ''}${process.env.LANGUE ? '-' + process.env.LANGUE : ''}${process.env.STAFF ? '-staff' : ''}.png`;
   await page.screenshot({ path: path.join(out, name), fullPage: full });
   console.log(res?.status(), name);
 }

@@ -10,6 +10,18 @@
  * `t12a_session=mock` (set by tools/pages.js with CONNECTE=1) stands for a session; there is no real sign-in.
  */
 import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+/* Extra routes live in tools/mock/<area>.js, one file per area of the site, each exporting
+   `export default async function handle({ req, url, p, method, me, perms, send, error, body }) { ... }`:
+   return true when it answered, anything else to let the next one try. `body()` reads the JSON body.
+   `perms` = the session's permissions. MOCK_PERMS=all gives the session every permission (a staff owner). */
+const MOCK_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'mock');
+const MODULES = await Promise.all((fs.existsSync(MOCK_DIR) ? fs.readdirSync(MOCK_DIR) : []).filter((f) => f.endsWith('.js')).sort()
+  .map(async (f) => (await import(pathToFileURL(path.join(MOCK_DIR, f)).href)).default));
+export const ALL_PERMISSIONS = ['cases:read_public','cases:read','cases:create','cases:contribute','cases:review','cases:respond','cases:decide','cases:publish','queue:manage','factcheck:ai_request','claim_groups:manage','reference_facts:write','reference_facts:validate','discussions:read','discussions:post','discussions:moderate','users:read','users:restrict','users:manage','users:ban','roles:manage','permissions:manage_others','permissions:manage_self','hierarchy:bypass','registry:read','registry:write','watchlist:read','watchlist:write','badges:read_public','badges:submit','badges:read','badges:manage','usage:read','quotas:manage','errors:read','errors:manage','audit:read','ops:execute'];
 
 const day = (d, h = 10) => `2026-11-${String(d).padStart(2, '0')}T${String(h).padStart(2, '0')}:00:00Z`;
 const route = (d) => [
@@ -84,10 +96,12 @@ const CORRECTIONS = [
   { id: 'c0c0c0c0-0000-4000-8000-000000000001', case: CASES[1].short_id, version: 2, kind: 'clarification', reason: 'La note précise que la phrase citée vient d’une interview et non d’un discours.', previous_veracity: 'misleading', veracity: 'misleading', date: at(24, 15) },
   { id: 'c0c0c0c0-0000-4000-8000-000000000002', case: CASES[3].short_id, version: 2, kind: 'verdict_change', reason: 'Le décret publié le 22 novembre confirme une hausse de 10 % : le verdict passe de « Trompeur » à « Plutôt vrai ».', previous_veracity: 'misleading', veracity: 'mostly_true', date: at(23, 11) },
 ];
-const MODERATOR = process.env.MOCK_MODERATOR === '1';   // the session gets discussions:moderate
-const ME = { id: '900', display_name: 'Camille D.', status: 'active', discord_id: null, is_owner: false, rank: 0, roles: [], allowed: [], denied: [],
-  effective_permissions: ['discussions:read', 'discussions:post', 'cases:create', 'cases:read_public', ...(MODERATOR ? ['discussions:moderate'] : [])], restricted_until: null, created_at: at(2, 10),
-  actor_permissions: ['discussions:read', 'discussions:post', 'cases:create', 'cases:read_public', ...(MODERATOR ? ['discussions:moderate'] : [])] };
+const STAFF = process.env.MOCK_PERMS === 'all';
+const MODERATOR = STAFF || process.env.MOCK_MODERATOR === '1';   // the session gets discussions:moderate
+const ME = { id: '900', display_name: 'Camille D.', status: 'active', discord_id: null, is_owner: STAFF, rank: 0, roles: [], allowed: [], denied: [],
+  effective_permissions: STAFF ? ALL_PERMISSIONS : ['discussions:read', 'discussions:post', 'cases:create', 'cases:read_public', ...(MODERATOR ? ['discussions:moderate'] : [])], restricted_until: null, created_at: at(2, 10),
+  actor_permissions: STAFF ? ALL_PERMISSIONS : ['discussions:read', 'discussions:post', 'cases:create', 'cases:read_public', ...(MODERATOR ? ['discussions:moderate'] : [])] };
+export { CASES as MOCK_CASE_ROWS, ME as MOCK_ME, details as mockDetails, publicFields as mockPublicFields };
 const signedIn = (req) => /(?:^|;\s*)t12a_session=mock/.test(req.headers.cookie ?? '');
 const readBody = (req) => new Promise((resolve) => { let b = ''; req.on('data', (c) => { b += c; }); req.on('end', () => { try { resolve(JSON.parse(b || '{}')); } catch { resolve({}); } }); });
 
@@ -116,6 +130,11 @@ export function startTowerMock(port = 0) {
     const send = (status, body, headers = {}) => { res.writeHead(status, { 'content-type': 'application/json', ...cors, ...headers }); res.end(body === undefined ? '' : JSON.stringify(body)); };
     const error = (status, code) => send(status, { error: { code, message: code, details: {}, request_id: 'mock' } });
     const p = url.pathname;
+    let parsed;
+    const ctx = { req, url, p, method: req.method, me: signedIn(req), perms: signedIn(req) ? ME.actor_permissions : [], send, error,
+      body: async () => (parsed ??= await readBody(req)) };
+    for (const handle of MODULES) if ((await handle(ctx)) === true) return;
+    if (p === '/v1/auth/session') return signedIn(req) ? send(200, { account_id: ME.id, session_id: '41', channel: 'web', secure: false, secure_factor: null, critical_dormant: [] }) : error(401, 'TWR-AUTH-007');
     if (p === '/v1/cases/search') {
       const all = search(url.searchParams), per = Number(url.searchParams.get('per_page') ?? 20), page = Number(url.searchParams.get('page') ?? 1);
       return send(200, { items: all.slice((page - 1) * per, page * per).map(publicFields), page, per_page: per, total: all.length, pages: Math.ceil(all.length / per) });

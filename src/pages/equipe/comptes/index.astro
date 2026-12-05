@@ -1,0 +1,13 @@
+---
+/* Accounts of the team and the public (staff). One island; data is loaded in the browser with the person's session. */
+import App from '../../../layouts/App.astro';
+import { AccountsPage } from '../../../components/pages/accounts';
+import { createT } from '../../../i18n/index';
+
+const { locale, sidebarOpen } = Astro.locals;
+const t = createT(locale);
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+---
+<App title={t('admin.accounts.metaTitle')} description={t('admin.accounts.description')} noindex>
+  <AccountsPage client:load locale={locale} sidebarOpen={sidebarOpen} />
+</App>
