@@ -3,12 +3,10 @@
   "replyLabel": "Your reply",
   "messageLabel": "Your message",
   "replyPlaceholder": "Write a reply",
-  "messagePlaceholder": "Write a message, a question, a source",
-  "language": "Message language",
+  "messagePlaceholder": "Write a message. @ to mention someone, # for a fact-check",
   "aiAssisted": "Prepared with an AI",
   "reply": "Reply",
   "send": "Post",
-  "composerHelp": "Markdown accepted. Type @ to mention someone, # to mention a fact-check.",
   "hideTitle": "Hide this message",
   "hideDescription": "The message keeps its place, with this reason visible to everyone, without its text.",
   "publicReason": "Public reason",
@@ -47,5 +45,6 @@
   "hiddenNoReason": "Message hidden by moderators.",
   "reactionLabel": "{emoji}, {count}",
   "moderate": "Moderate",
-  "react": "React"
+  "react": "React",
+  "aiAssistedOn": "Prepared with an AI: on"
 }

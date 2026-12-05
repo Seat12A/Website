@@ -34,9 +34,35 @@ doit rester rangé, mais mieux. Composants shadcn/ui, composants maison seulemen
 - Sur téléphone, « Moi aussi » devient une icône dans la barre d'outils (il débordait).
 - Docs : `docs/refonte.md` (« Le détail d'un fact-check »), `docs/decisions.md`, renvoi dans `docs/fact-checks.md`.
 
+## Suite de la session (retours de Jules)
+
+- **Recherche à la Discord** (proposée par Jules, « c'est trop chargé, trop de séparateurs ») : l'en-tête de la liste
+  empilait quatre bandes à filet (recherche + bouton filtre avec un « 2 », statut, pastilles, compte + « Effacer »).
+  Il ne reste qu'un champ (`src/components/cases/search-filters.tsx`) : on tape `verdict:faux`, `type:statistique`,
+  `contexte:utile`, `statut:publié` (équipe), `tri:anciens` ; une valeur reconnue devient une pastille dans le champ
+  (Espace, Entrée ou clic sur une suggestion), Retour arrière dans le champ vide retire la dernière. Champ vide ou clé
+  en cours : une liste suggère les clés puis leurs valeurs (cmdk dans un `Popover`). Clés en français et en anglais,
+  valeurs par libellé (accents facultatifs, ou un mot unique du libellé : `statut:instruction`) ou nom d'API.
+  Entrée lance la recherche tant qu'aucune suggestion n'est choisie aux flèches. Le menu de filtres, la rangée de
+  statut, la rangée de pastilles et le compte visible ont disparu (compte lu par les lecteurs d'écran seulement).
+  L'équipe voit toujours la pastille `statut: Publié` (le statut par défaut), qu'elle peut retirer (tous les statuts).
+- **Barre d'outils du détail** : flèches précédent / suivant retirées (j / k restent) et le trait vertical qui
+  « dépassait » : le `Separator` vertical de shadcn s'étire (`self-stretch`) et, avec une hauteur fixe, se collait en
+  haut. Corrigé aussi dans l'en-tête général (`AppShell`) avec `data-vertical:self-center`.
+- **Zone de saisie de la discussion** simplifiée : plus de menu de langue (le message part dans la langue de
+  l'interface), « Préparé avec une IA » devient un bouton-icône à bascule (`Toggle`, infobulle), envoi par un bouton
+  rond (infobulle avec ⌘↵), le compteur n'apparaît qu'à 500 caractères de la limite, l'aide @ / # est dans le texte
+  d'exemple du champ.
+- **Colonne des propriétés** redessinée : une icône lucide et un libellé court par ligne (« Type », « Posts » avec
+  une infobulle), valeurs sur deux lignes au plus, groupes espacés sans filets.
+
 ## Vérifications
 
 - `npm run build` vert ; `tsc` sans erreur sur les fichiers touchés.
+- `tools/filtres.js` adapté à la recherche à la Discord : passe en visiteur (suggestions, clic, `verdict:trompeur` +
+  Espace, Entrée, Retour arrière), aucune erreur. En mode équipe il échoue comme avant cette session (faux Tower).
+  Parcours jetable de la recherche : « tri » + Entrée cherche « tri », flèches, valeur partielle, saisie complète,
+  bouton d'effacement.
 - Captures (faux Tower) regardées : équipe en instruction, en relecture, publié ; visiteur aperçu, historique,
   verdict périmé ; sombre + anglais ; 1100 px (liste d'étapes en `Select`) ; 390 px.
 - Parcours cliqué (script jetable) : changement d'étape et adresse, lien profond `#instruction/notes`, bouton de

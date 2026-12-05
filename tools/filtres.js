@@ -42,17 +42,23 @@ await page.goBack(); await wait(600);
 console.log('after back:', path_());
 await page.goForward(); await wait(400);
 // search
-await page.getByRole('searchbox').fill('chômage'); await wait(900);
+const box = page.getByRole('combobox', { name: /Rechercher/ });
+await box.fill('chômage'); await wait(900);
 console.log('after search:', path_(), '|', (await page.getByText(/résultat/).first().textContent()));
-await page.getByRole('searchbox').press('Escape'); await wait(900);
+await box.press('Escape'); await wait(900);
 console.log('after Esc:', path_());
-// filters
-await page.getByRole('button', { name: /Filtrer/ }).click(); await wait(300);
-await page.getByRole('menuitem', { name: 'Verdict' }).click(); await wait(300);
+// filters typed in the search field, as in Discord: suggestions of keys, then of values
+await box.click(); await wait(300);
+await shot('2a-keys');
+await page.getByRole('option', { name: /^verdict:/ }).click(); await wait(300);
 await shot('2-filter-menu');
-await page.getByRole('menuitemcheckbox', { name: 'Faux' }).click(); await wait(300);
-await page.getByRole('menuitemcheckbox', { name: 'Trompeur' }).click(); await wait(300);
-await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await wait(1000);
+await page.getByRole('option', { name: 'Faux' }).click(); await wait(600);
+await box.pressSequentially('verdict:trompeur '); await wait(600);
+await box.pressSequentially('type:stat'); await wait(300);
+await box.press('Enter'); await wait(600);
+await box.press('Backspace'); await wait(600);
+console.log('pills:', (await page.getByRole('search').innerText()).replace(/\s+/g, ' '));
+await box.press('Escape'); await wait(1000);
 console.log('after filters:', path_(), '|', (await page.getByText(/résultat/).first().textContent()));
 await shot('3-filtered');
 // discussion tab
@@ -61,7 +67,8 @@ await page.getByRole('tab', { name: /Discussion/ }).click(); await wait(1200);
 console.log('tab:', path_());
 await shot('4-discussion');
 if (process.env.STAFF) {
-  await page.getByRole('combobox').first().click(); await page.getByRole('option', { name: 'En instruction' }).click(); await wait(1000);
+  const field = page.getByRole('combobox', { name: /Rechercher/ });
+  await field.click(); await field.press('Backspace'); await field.pressSequentially('statut:instruction '); await wait(1000);
   console.log('staff status:', path_());
   await shot('5-status');
 }

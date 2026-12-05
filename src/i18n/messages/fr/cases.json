@@ -3,8 +3,7 @@
   "metaDescription": "Les posts vérifiés par Seat 12A : un verdict, le contexte qui manque et les sources, pour chacun.",
   "list": {
     "untitled": "Sans titre ({id})",
-    "statusLabel": "Statut",
-    "statusAll": "Tous",
+    "statusAll": "Tous les statuts",
     "label": "Liste des vérifications",
     "failedTitle": "La liste n’a pas pu être chargée",
     "failedDescription": "Le service qui fournit les vérifications ne répond pas. Réessayez dans quelques minutes.",
@@ -15,19 +14,11 @@
     "loadMore": "Charger plus",
     "searchPlaceholder": "Rechercher",
     "searchLabel": "Rechercher une affirmation ou coller un lien X",
-    "clearSearch": "Effacer la recherche",
-    "filters": "Filtres",
-    "verdict": "Verdict",
-    "context": "Contexte",
-    "contextAny": "Tous",
-    "claimType": "Type d’affirmation",
-    "sort": "Tri",
     "sorts": {
       "newest": "Les plus récents",
       "oldest": "Les plus anciens",
       "relevance": "Les plus pertinents"
     },
-    "activeFilters": "Filtres actifs",
     "removeFilter": "Retirer le filtre {label}"
   },
   "detail": {
@@ -38,8 +29,6 @@
     "failedTitle": "Cette vérification n’est pas disponible",
     "failedDescription": "Le service qui fournit les vérifications ne répond pas.",
     "back": "Retour à la liste",
-    "prev": "Vérification précédente",
-    "next": "Vérification suivante",
     "copyId": "Copier l’identifiant",
     "idCopied": "Identifiant copié",
     "linkCopied": "Lien copié",
@@ -89,7 +78,7 @@
   },
   "props": {
     "status": "Statut",
-    "claimType": "Type d’affirmation",
+    "claimType": "Type",
     "subject": "Sujet",
     "place": "Lieu",
     "jurisdictions": {
@@ -99,7 +88,7 @@
     "language": "Langue",
     "period": "Période",
     "periodRange": "du {start} au {end}",
-    "posts": "Posts avec la même affirmation",
+    "posts": "Posts",
     "created": "Créé",
     "published": "Publié",
     "priority": "Priorité",
@@ -111,7 +100,8 @@
       "claim": "Affirmation",
       "dates": "Dates",
       "team": "Équipe"
-    }
+    },
+    "postsHelp": "Nombre de posts qui font la même affirmation"
   },
   "post": {
     "metaTitle": "Un post · Seat 12A",
@@ -141,5 +131,25 @@
     "inheritedSame": "La même affirmation a déjà été vérifiée dans un autre post.",
     "seeOrigin": "Voir le post d’origine",
     "postTitle": "Le post"
+  },
+  "search": {
+    "placeholder": "Rechercher ou filtrer",
+    "clear": "Effacer la recherche et les filtres",
+    "filterBy": "Filtrer par",
+    "noValue": "Aucune valeur ne correspond",
+    "keys": {
+      "verdict": "verdict",
+      "type": "type",
+      "context": "contexte",
+      "status": "statut",
+      "sort": "tri"
+    },
+    "help": {
+      "verdict": "faux, trompeur, vrai…",
+      "type": "statistique, citation…",
+      "context": "utile, nécessaire…",
+      "status": "publié, en instruction…",
+      "sort": "plus récents, plus anciens"
+    }
   }
 }

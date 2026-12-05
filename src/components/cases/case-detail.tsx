@@ -1,5 +1,5 @@
 /*
- * The right pane: a toolbar (id, status for the team, previous / next, actions), the claim with its verdict line, then
+ * The right pane: a toolbar (id, status for the team, actions; j / k move through the list), the claim with its verdict line, then
  * ONE row of tabs: Aperçu (note, missing context, sources), Instruction (team), Fiche détaillée, Post, Discussion,
  * Historique, and Informations when the properties rail does not fit. The rail sits on the right of the wide pane,
  * except on Instruction, whose list of steps needs the width. With no tab in the address ("auto"), the team lands on
@@ -7,15 +7,13 @@
  */
 import * as React from "react"
 import {
-  ArrowLeftIcon, ChevronDownIcon, ChevronUpIcon, ClipboardListIcon, ExternalLinkIcon, HandIcon, LinkIcon, SearchXIcon, TriangleAlertIcon,
+  ArrowLeftIcon, ClipboardListIcon, ExternalLinkIcon, HandIcon, LinkIcon, SearchXIcon, TriangleAlertIcon,
 } from "lucide-react"
 import { toast } from "sonner"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
-import { Kbd } from "@/components/ui/kbd"
-import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -48,9 +46,6 @@ interface Props {
   state: DetailState | null
   tab: Tab
   onTab: (t: Tab) => void
-  prev: string | null
-  next: string | null
-  onSelect: (id: string) => void
   onBack: () => void
   onChanged: () => void
   onRequest: () => void
@@ -118,7 +113,7 @@ function DetailSkeleton() {
 
 /* ---------- toolbar ---------- */
 
-function Toolbar({ d, id, prev, next, onSelect, onBack, onChanged, onRetry: _r }: Props & { d: CaseDetails | null }) {
+function Toolbar({ d, id, onBack, onChanged }: Props & { d: CaseDetails | null }) {
   const { t, locale, f } = useI18n()
   const { has, can } = useSession()
   const [busy, setBusy] = React.useState(false)
@@ -134,14 +129,6 @@ function Toolbar({ d, id, prev, next, onSelect, onBack, onChanged, onRetry: _r }
     try { await call("POST", `/v1/cases/${encodeURIComponent(d.short_id)}/requests`); toast.success(t("cases.detail.meTooDone")); onChanged() }
     catch (e) { toast.error(errorMessage(e, t, locale, f)) } finally { setBusy(false) }
   }
-  const nav = (label: string, key: string, target: string | null, icon: React.ReactNode) => (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button variant="ghost" size="icon-sm" disabled={!target} aria-label={label} aria-keyshortcuts={key.toLowerCase()} onClick={() => target && onSelect(target)}>{icon}</Button>
-      </TooltipTrigger>
-      <TooltipContent>{label} <Kbd>{key}</Kbd></TooltipContent>
-    </Tooltip>
-  )
   return (
     <div className="flex h-14 shrink-0 items-center gap-1.5 border-b px-3">
       <Button variant="ghost" size="icon-sm" className="lg:hidden" aria-label={t("cases.detail.back")} onClick={onBack}><ArrowLeftIcon /></Button>
@@ -152,9 +139,6 @@ function Toolbar({ d, id, prev, next, onSelect, onBack, onChanged, onRetry: _r }
         <TooltipContent>{t("cases.detail.copyId")}</TooltipContent>
       </Tooltip>
       {d && status && has("cases:read") && <Badge variant="secondary" className="max-sm:hidden">{valueLabel(t, locale, "caseStatus", status)}</Badge>}
-      <Separator orientation="vertical" className="mx-1 data-[orientation=vertical]:h-4" />
-      {nav(t("cases.detail.prev"), "K", prev, <ChevronUpIcon />)}
-      {nav(t("cases.detail.next"), "J", next, <ChevronDownIcon />)}
       <div className="ml-auto flex items-center gap-1.5">
         {d && (
           <>

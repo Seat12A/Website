@@ -120,3 +120,14 @@ arrive, une vue d'ensemble ; après, si on le souhaite, on appuie sur Discussion
 - Un état d'avertissement court (verdict périmé, remplacé) est une pastille dans la ligne du verdict ; son explication
   complète est dans l'Aperçu.
 
+## Liste des fact-checks et discussion (Jules, 05/12/2026)
+
+- **Les filtres s'écrivent dans la recherche**, comme sur Discord (`verdict:faux`, `statut:publié`) et deviennent
+  des pastilles dans le champ ; des suggestions apparaissent quand le champ est vide ou qu'une clé est tapée. Pas de
+  bouton de filtre, de rangée de pastilles ni de compte visible sous la recherche : un seul filet sous le champ.
+- Pas de flèches précédent / suivant dans la barre d'un détail (le clavier j / k suffit).
+- La zone de saisie d'un message : le texte, un bouton-icône « Préparé avec une IA » et un bouton d'envoi rond. La
+  langue du message est celle de l'interface.
+- Les propriétés d'une colonne : une icône et un libellé court par ligne, en groupes.
+- `Separator` vertical à hauteur fixe : toujours `data-vertical:self-center` (sinon il se colle en haut).
+

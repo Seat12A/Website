@@ -223,6 +223,10 @@ complété au passage en bêta puis le 25/11/2026 (textes, illustrations, bouton
   « beaucoup trop d'informations au même endroit ». Remplacé par une liste d'étapes verticale à gauche, un seul rang
   d'onglets, l'arrivée sur la prochaine action et une colonne de propriétés allégée. Règles : `docs/refonte.md`,
   « Le détail d'un fact-check ».
+- **Refusé (05/12/2026)** : l'en-tête de la liste en bandes empilées (recherche, statut, pastilles de filtres, compte),
+  « trop chargé, trop de séparateurs ». Jules a proposé la recherche à la Discord (`statut:published`) : faite. Retirés
+  aussi : les flèches précédent / suivant du détail, le menu de langue de la zone de saisie (langue de l'interface).
+  Demandé : des icônes dans la colonne des propriétés.
 
 ## Points à valider avec Jules ou l'équipe
 

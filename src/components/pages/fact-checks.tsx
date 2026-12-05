@@ -84,9 +84,6 @@ function Workspace({ initialId, filters: initialFilters, list: initialList, deta
   const onHover = React.useCallback((nid: string) => prefetchCase(nid, locale, staff), [locale, staff])
 
   const items = list.items
-  const index = id ? items.findIndex((c) => c.short_id === id) : -1
-  const prev = index > 0 ? items[index - 1].short_id : null
-  const next = index >= 0 && index < items.length - 1 ? items[index + 1].short_id : null
 
   /* keep the selected row in view; follow the details into the row (team actions) */
   React.useEffect(() => { if (id) document.getElementById(`case-${id}`)?.scrollIntoView({ block: "nearest" }) }, [id, items.length])
@@ -133,8 +130,8 @@ function Workspace({ initialId, filters: initialFilters, list: initialList, deta
         </ResizablePanel>
         <ResizableHandle className="max-lg:hidden" />
         <ResizablePanel id="detail" defaultSize="75%" minSize="40%" className={cn(!id && "hide-m")}>
-          <CaseDetailPane id={id} state={detail} tab={tab} onTab={onTab} prev={prev} next={next}
-            onSelect={(nid) => open(nid)} onBack={() => open(null)} onChanged={onChanged}
+          <CaseDetailPane id={id} state={detail} tab={tab} onTab={onTab}
+            onBack={() => open(null)} onChanged={onChanged}
             onRequest={() => { location.href = "/demander" }} onRetry={reload} />
         </ResizablePanel>
       </ResizablePanelGroup>

@@ -3,12 +3,10 @@
   "replyLabel": "Votre réponse",
   "messageLabel": "Votre message",
   "replyPlaceholder": "Écrire une réponse",
-  "messagePlaceholder": "Écrire un message, une question, une source",
-  "language": "Langue du message",
+  "messagePlaceholder": "Écrire un message. @ pour citer quelqu’un, # pour une vérification",
   "aiAssisted": "Préparé avec une IA",
   "reply": "Répondre",
   "send": "Publier",
-  "composerHelp": "Markdown accepté. Tapez @ pour citer quelqu’un, # pour citer une vérification.",
   "hideTitle": "Masquer ce message",
   "hideDescription": "Le message garde sa place, avec ce motif visible de tous, sans son texte.",
   "publicReason": "Motif public",
@@ -47,5 +45,6 @@
   "hiddenNoReason": "Message masqué par la modération.",
   "reactionLabel": "{emoji}, {count}",
   "moderate": "Modérer",
-  "react": "Réagir"
+  "react": "Réagir",
+  "aiAssistedOn": "Préparé avec une IA : activé"
 }
