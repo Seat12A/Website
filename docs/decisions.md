@@ -218,6 +218,15 @@ complété au passage en bêta puis le 25/11/2026 (textes, illustrations, bouton
   d'informations juste en défilant c'est horrible ; fais que tout soit classé sous quelque chose »). Règle : une vue
   d'ensemble à l'arrivée, puis onglets / sous-onglets, un sujet à la fois.
 - Les préférences (langue, thème) vivent dans un cookie du navigateur : Tower n'en stocke aucune.
+- **Refusé (05/12/2026)** : l'instruction en sous-onglets (une rangée de boutons Vue d'ensemble / Cadrage / Éléments /
+  Notes / Verdict / Relecture / Validation sous la rangée d'onglets) : « sous-sous-onglets compliqués, pas intuitifs »,
+  « beaucoup trop d'informations au même endroit ». Remplacé par une liste d'étapes verticale à gauche, un seul rang
+  d'onglets, l'arrivée sur la prochaine action et une colonne de propriétés allégée. Règles : `docs/refonte.md`,
+  « Le détail d'un fact-check ».
+- **Refusé (05/12/2026)** : l'en-tête de la liste en bandes empilées (recherche, statut, pastilles de filtres, compte),
+  « trop chargé, trop de séparateurs ». Jules a proposé la recherche à la Discord (`statut:published`) : faite. Retirés
+  aussi : les flèches précédent / suivant du détail, le menu de langue de la zone de saisie (langue de l'interface).
+  Demandé : des icônes dans la colonne des propriétés.
 
 ## Points à valider avec Jules ou l'équipe
 

@@ -1,19 +1,19 @@
 /*
- * The right pane: a toolbar (id, state, previous / next, actions), then the fact-check in two columns (text and
- * properties rail) when the pane is wide, one column otherwise. Tabs: Vérification, Discussion and, for the team,
- * Instruction and Historique (components of src/components/cases/staff).
+ * The right pane: a toolbar (id, status for the team, actions; j / k move through the list), the claim with its verdict line, then
+ * ONE row of tabs: Aperçu (note, missing context, sources), Instruction (team), Fiche détaillée, Post, Discussion,
+ * Historique, and Informations when the properties rail does not fit. The rail sits on the right of the wide pane,
+ * except on Instruction, whose list of steps needs the width. With no tab in the address ("auto"), the team lands on
+ * Instruction for a fact-check still in progress, everyone else on Aperçu.
  */
 import * as React from "react"
 import {
-  ArrowLeftIcon, ChevronDownIcon, ChevronUpIcon, ClipboardListIcon, ExternalLinkIcon, HandIcon, LinkIcon, SearchXIcon, TriangleAlertIcon,
+  ArrowLeftIcon, ClipboardListIcon, ExternalLinkIcon, HandIcon, LinkIcon, SearchXIcon, TriangleAlertIcon,
 } from "lucide-react"
 import { toast } from "sonner"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
-import { Kbd } from "@/components/ui/kbd"
-import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -28,16 +28,16 @@ import { errorMessage } from "@/lib/errors"
 import { quote, safeUrl, valueLabel } from "@/lib/format"
 import { call } from "@/lib/tower-browser"
 import { CaseProperties } from "./case-properties"
-import { Overview, PostTab, PublicHistory, SheetTab } from "./case-tabs"
-import { Sources } from "./sources"
+import { Correction, Overview, PostTab, PublicHistory, SheetTab } from "./case-tabs"
 import { cn } from "@/lib/utils"
 import { Discussion } from "./discussion"
 import type { CaseDetails } from "./types"
 import { useCaseVerdict, type DetailState } from "./use-case-data"
 import { useDiscussion } from "./use-discussion"
 
-export type Tab = "overview" | "sheet" | "sources" | "post" | "discussion" | "history" | "instruction" | "info"
-export const TABS: Tab[] = ["overview", "sheet", "sources", "post", "discussion", "history", "instruction", "info"]
+export type Tab = "auto" | "overview" | "instruction" | "sheet" | "post" | "discussion" | "history" | "info"
+export const TABS: Tab[] = ["overview", "instruction", "sheet", "post", "discussion", "history", "info"]
+const IN_PROGRESS = ["requested", "investigating", "reviewing"]
 /* The properties rail needs this much pane width: 52rem in the container queries below, 832 px for the observer. */
 const REMEMBER_RAIL = 832
 
@@ -46,9 +46,6 @@ interface Props {
   state: DetailState | null
   tab: Tab
   onTab: (t: Tab) => void
-  prev: string | null
-  next: string | null
-  onSelect: (id: string) => void
   onBack: () => void
   onChanged: () => void
   onRequest: () => void
@@ -116,7 +113,7 @@ function DetailSkeleton() {
 
 /* ---------- toolbar ---------- */
 
-function Toolbar({ d, id, prev, next, onSelect, onBack, onChanged, onRetry: _r }: Props & { d: CaseDetails | null }) {
+function Toolbar({ d, id, onBack, onChanged }: Props & { d: CaseDetails | null }) {
   const { t, locale, f } = useI18n()
   const { has, can } = useSession()
   const [busy, setBusy] = React.useState(false)
@@ -132,14 +129,6 @@ function Toolbar({ d, id, prev, next, onSelect, onBack, onChanged, onRetry: _r }
     try { await call("POST", `/v1/cases/${encodeURIComponent(d.short_id)}/requests`); toast.success(t("cases.detail.meTooDone")); onChanged() }
     catch (e) { toast.error(errorMessage(e, t, locale, f)) } finally { setBusy(false) }
   }
-  const nav = (label: string, key: string, target: string | null, icon: React.ReactNode) => (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button variant="ghost" size="icon-sm" disabled={!target} aria-label={label} aria-keyshortcuts={key.toLowerCase()} onClick={() => target && onSelect(target)}>{icon}</Button>
-      </TooltipTrigger>
-      <TooltipContent>{label} <Kbd>{key}</Kbd></TooltipContent>
-    </Tooltip>
-  )
   return (
     <div className="flex h-14 shrink-0 items-center gap-1.5 border-b px-3">
       <Button variant="ghost" size="icon-sm" className="lg:hidden" aria-label={t("cases.detail.back")} onClick={onBack}><ArrowLeftIcon /></Button>
@@ -149,10 +138,7 @@ function Toolbar({ d, id, prev, next, onSelect, onBack, onChanged, onRetry: _r }
         </TooltipTrigger>
         <TooltipContent>{t("cases.detail.copyId")}</TooltipContent>
       </Tooltip>
-      {d && (d.veracity ? <VerdictBadge veracity={d.veracity} className="max-sm:hidden" /> : status ? <Badge variant="secondary">{valueLabel(t, locale, "caseStatus", status)}</Badge> : null)}
-      <Separator orientation="vertical" className="mx-1 data-[orientation=vertical]:h-4" />
-      {nav(t("cases.detail.prev"), "K", prev, <ChevronUpIcon />)}
-      {nav(t("cases.detail.next"), "J", next, <ChevronDownIcon />)}
+      {d && status && has("cases:read") && <Badge variant="secondary" className="max-sm:hidden">{valueLabel(t, locale, "caseStatus", status)}</Badge>}
       <div className="ml-auto flex items-center gap-1.5">
         {d && (
           <>
@@ -174,9 +160,14 @@ function Toolbar({ d, id, prev, next, onSelect, onBack, onChanged, onRetry: _r }
               </Tooltip>
             )}
             {meToo && (
-              <Button variant="outline" size="sm" disabled={busy} onClick={requestToo}>
-                {busy ? <Spinner data-icon="inline-start" /> : <HandIcon data-icon="inline-start" />}{t("cases.detail.meToo")}
-              </Button>
+              <>
+                <Button variant="outline" size="sm" disabled={busy} onClick={requestToo} className="max-sm:hidden">
+                  {busy ? <Spinner data-icon="inline-start" /> : <HandIcon data-icon="inline-start" />}{t("cases.detail.meToo")}
+                </Button>
+                <Button variant="outline" size="icon-sm" disabled={busy} onClick={requestToo} aria-label={t("cases.detail.meToo")} className="sm:hidden">
+                  {busy ? <Spinner /> : <HandIcon />}
+                </Button>
+              </>
             )}
             {has("cases:read") && <CaseStaffActions caseId={d.short_id} onChanged={onChanged} />}
           </>
@@ -220,9 +211,11 @@ function Loaded(p: Props & { d: CaseDetails }) {
   const hasPost = !!(d.content?.url || d.url)
   const messages = discussion.thread?.messages.length ?? 0
 
-  const available: Tab[] = ["overview", ...(hasSheet ? ["sheet" as const] : []), ...(sources.length ? ["sources" as const] : []),
-    ...(hasPost ? ["post" as const] : []), "discussion", "history", ...(staff ? ["instruction" as const] : []), "info"]
-  const current: Tab = !available.includes(tab) || (tab === "info" && wide) ? "overview" : tab
+  const available: Tab[] = ["overview", ...(staff ? ["instruction" as const] : []), ...(hasSheet ? ["sheet" as const] : []),
+    ...(hasPost ? ["post" as const] : []), "discussion", "history", "info"]
+  const wanted: Tab = tab === "auto" ? (staff && IN_PROGRESS.includes(d.status ?? "") ? "instruction" : "overview") : tab
+  const current: Tab = !available.includes(wanted) || (wanted === "info" && wide) ? "overview" : wanted
+  const rail = current !== "instruction"
 
   React.useEffect(() => { content.current?.scrollTo({ top: 0 }) }, [current, d.short_id])
   const trigger = "flex-none px-1.5"
@@ -238,40 +231,42 @@ function Loaded(p: Props & { d: CaseDetails }) {
                 {claim ? quote(locale, claim) : t("cases.list.untitled", { id: d.short_id })}
               </h1>
               {veracity ? (
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl bg-muted/60 px-3 py-2">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 self-start rounded-xl bg-muted/60 px-3 py-2">
                   <VerdictBadge veracity={veracity} size="lg" />
                   {need && need !== "none" && <span className="text-sm font-medium">{valueLabel(t, locale, "contextNeed", need)}</span>}
                   {validated && <span className="text-sm text-muted-foreground">{t("cases.detail.validatedOn", { date: f.date(validated) })}</span>}
+                  {old && (
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Badge variant="outline" tabIndex={0} className="gap-1 text-muted-foreground"><TriangleAlertIcon data-icon="inline-start" />{valueLabel(t, locale, "verdictState", state!)}</Badge>
+                      </TooltipTrigger>
+                      <TooltipContent className="max-w-64">{t(`cases.detail.${state}Title`)}</TooltipContent>
+                    </Tooltip>
+                  )}
                 </div>
               ) : null}
-              {old && (
-                <Alert className="py-2"><TriangleAlertIcon /><AlertTitle>{t(`cases.detail.${state}Title`)}</AlertTitle></Alert>
-              )}
             </div>
             <TabsList variant="line" ref={(el) => el?.querySelector<HTMLElement>("[data-state=active]")?.scrollIntoView({ block: "nearest", inline: "nearest" })} className="mt-3 h-10 w-full shrink-0 justify-start gap-0.5 overflow-x-auto rounded-none border-b bg-background p-0 px-3 md:px-5 lg:px-7 [scrollbar-width:none]">
               <TabsTrigger value="overview" className={trigger}>{t("cases.detail.tabs.overview")}</TabsTrigger>
+              {staff && <TabsTrigger value="instruction" className={trigger}>{t("cases.detail.tabs.instruction")}</TabsTrigger>}
               {hasSheet && <TabsTrigger value="sheet" className={trigger}>{t("cases.detail.tabs.sheet")}</TabsTrigger>}
-              {sources.length > 0 && <TabsTrigger value="sources" className={trigger}>{t("cases.detail.tabs.sources")}<span className="text-muted-foreground tabular-nums">{sources.length}</span></TabsTrigger>}
               {hasPost && <TabsTrigger value="post" className={trigger}>{t("cases.detail.tabs.post")}</TabsTrigger>}
               <TabsTrigger value="discussion" className={trigger}>{t("cases.detail.tabs.discussion")}{messages > 0 && <span className="text-muted-foreground tabular-nums">{messages}</span>}</TabsTrigger>
               <TabsTrigger value="history" className={trigger}>{t("cases.detail.tabs.history")}</TabsTrigger>
-              {staff && <TabsTrigger value="instruction" className={trigger}>{t("cases.detail.tabs.instruction")}</TabsTrigger>}
               <TabsTrigger value="info" className={cn(trigger, "@[52rem]:hidden")}>{t("cases.detail.tabs.info")}</TabsTrigger>
             </TabsList>
 
             <div ref={content} className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
-              <div className={cn("w-full px-4 py-6 md:px-6 lg:px-8", current === "instruction" ? "max-w-240" : "max-w-180")}>
+              <div className={cn("w-full px-4 py-6 md:px-6 lg:px-8", current === "instruction" ? "max-w-260" : "max-w-180")}>
                 <TabsContent value="overview">
-                  <Overview d={d} info={info} sources={sources.length} hasSheet={hasSheet} messages={messages} onJump={(x) => onTab(x)} />
-                </TabsContent>
-                <TabsContent value="sheet"><SheetTab d={d} /></TabsContent>
-                <TabsContent value="sources"><Sources links={sources} /></TabsContent>
-                <TabsContent value="post"><PostTab d={d} /></TabsContent>
-                <TabsContent value="history" className="flex flex-col gap-8">
-                  <PublicHistory d={d} info={info} staff={staff} />
-                  {staff && <HistoryTab caseId={d.short_id} />}
+                  <Overview d={d} info={info} sources={sources} old={old ? state : null} />
                 </TabsContent>
                 {staff && <TabsContent value="instruction"><InstructionTab caseId={d.short_id} onChanged={onChanged} /></TabsContent>}
+                <TabsContent value="sheet"><SheetTab d={d} /></TabsContent>
+                <TabsContent value="post"><PostTab d={d} /></TabsContent>
+                <TabsContent value="history">
+                  {staff ? <div className="flex flex-col gap-6"><Correction info={info} /><HistoryTab caseId={d.short_id} /></div> : <PublicHistory d={d} info={info} />}
+                </TabsContent>
                 <TabsContent value="info"><CaseProperties d={d} staff={staff} /></TabsContent>
               </div>
               <TabsContent value="discussion" className="flex min-h-0 w-full max-w-180 flex-1 flex-col px-4 pb-4 md:px-6 lg:px-8">
@@ -280,9 +275,11 @@ function Loaded(p: Props & { d: CaseDetails }) {
             </div>
           </Tabs>
         </div>
-        <aside aria-label={t("cases.detail.properties")} className={"hidden w-72 shrink-0 overflow-y-auto overscroll-contain border-l px-4 py-5 @[52rem]:block"}>
-          <CaseProperties d={d} staff={staff} />
-        </aside>
+        {rail && (
+          <aside aria-label={t("cases.detail.properties")} className="hidden w-72 shrink-0 overflow-y-auto overscroll-contain border-l px-4 py-5 @[52rem]:block">
+            <CaseProperties d={d} staff={staff} />
+          </aside>
+        )}
       </div>
     </>
   )

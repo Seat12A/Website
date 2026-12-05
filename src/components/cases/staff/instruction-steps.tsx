@@ -1,30 +1,30 @@
 /*
- * "Vue d'ensemble" of the instruction circuit: one line per step (like the sub-tasks of an issue) with its state, who did
- * it, and the single next action the current person can take. The same summary feeds the badges of the sub-navigation.
+ * The steps of the instruction circuit (docs/tower/cases.md), in order: framing, elements, notes, verdict, review,
+ * validation. Each step has a state, who did it, and the single next action the current person can take there. They
+ * feed the vertical step list of the instruction tab (which is also its overview) and the "next step" callout.
  */
 import { CheckCircle2Icon, CircleDashedIcon, CircleDotIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item"
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useSession } from "@/components/app/session"
 import { useI18n } from "@/i18n/react"
-import { valueLabel } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { orientationDone } from "./verdict-form"
 import type { Ctx } from "./instruction-types"
-import { AiRequestButton } from "./verdict-section"
 import { useIsMe } from "./shared"
 
-export type Topic = "overview" | "framing" | "elements" | "notes" | "verdict" | "review" | "validation"
+export type Topic = "framing" | "elements" | "notes" | "verdict" | "review" | "validation"
 export type Intent = "edit" | "add"
-export const TOPICS: Topic[] = ["overview", "framing", "elements", "notes", "verdict", "review", "validation"]
+export const TOPICS: Topic[] = ["framing", "elements", "notes", "verdict", "review", "validation"]
 
 export interface Step {
-  topic: Exclude<Topic, "overview">; done: boolean; started: boolean; state: string; count: number | null; pending: number
+  topic: Topic; done: boolean; started: boolean; state: string; count: number | null; pending: number
   who: string | null; next: { label: string; topic: Topic; intent?: Intent; primary?: boolean } | null
 }
 
 export function useSteps(ctx: Ctx): Step[] {
-  const { t, locale } = useI18n()
+  const { t } = useI18n()
   const { can, has } = useSession()
   const isMe = useIsMe()
   const { kase, instruction, verdict, isInvestigator } = ctx
@@ -75,41 +75,83 @@ export function useSteps(ctx: Ctx): Step[] {
     state: status === "published" ? t("staff.overview.validated") : status === "reviewing" && approved ? t("staff.overview.ready") : t("staff.overview.waiting"),
     next: can("cases:decide") && status === "reviewing" && approved && !author ? { label: t("staff.validation.action"), topic: "validation", primary: true } : null,
   }
-  void locale; void valueLabel
   return [framingStep, elementsStep, notesStep, verdictStep, ...(has("cases:review") ? [reviewStep] : []), ...(has("cases:decide") ? [validationStep] : [])]
 }
 
-export function Overview({ ctx, steps, go }: { ctx: Ctx; steps: Step[]; go: (t: Topic, i?: Intent) => void }) {
-  const { t, locale } = useI18n()
-  const { can } = useSession()
+/* The steps that belong to each phase of a fact-check: an action there comes before one left over from an earlier phase. */
+const PHASE: Record<string, Topic[]> = {
+  requested: ["elements", "notes"], investigating: ["framing", "elements", "verdict", "notes"], reviewing: ["review", "validation"],
+}
+
+/** The step that holds the person's next action: in the current phase first, then a primary one, in circuit order. */
+export function nextStep(steps: Step[], status: string) {
+  const phase = PHASE[status] ?? []
+  const rank = (s: Step) => (phase.includes(s.topic) ? 0 : 2) + (s.next?.primary ? 0 : 1)
+  return steps.filter((s) => s.next).sort((x, y) => rank(x) - rank(y))[0] ?? null
+}
+
+/** Where the tab opens: the person's next action, else the first step not done yet, else the last step. */
+export const defaultStep = (steps: Step[], status: string): Topic =>
+  (nextStep(steps, status) ?? steps.find((s) => !s.done) ?? steps[steps.length - 1]).topic
+
+function StepIcon({ step }: { step: Step }) {
+  const Icon = step.done ? CheckCircle2Icon : step.started ? CircleDotIcon : CircleDashedIcon
+  return <Icon className={step.done ? "text-primary" : "text-muted-foreground"} aria-hidden="true" />
+}
+
+function stateLine(t: ReturnType<typeof useI18n>["t"], s: Step) {
+  return s.who ? `${s.state} ${t("staff.overview.by", { who: s.who })}` : s.state
+}
+
+/** The vertical list of steps: icon of the state, name, state on one line, "À vous" or the count to decide. */
+export function StepList({ steps, current, mine, onSelect }: { steps: Step[]; current: Topic; mine: Topic | null; onSelect: (t: Topic) => void }) {
+  const { t } = useI18n()
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="secondary">{valueLabel(t, locale, "caseStatus", ctx.kase.status)}</Badge>
-          <span className="text-sm text-muted-foreground">
-            {ctx.isInvestigator ? t("staff.overview.youInvestigate") : ctx.kase.investigator_id ? t("staff.overview.investigator", { who: ctx.kase.assigned_to ?? ctx.kase.investigator_id }) : t("staff.overview.noInvestigator")}
-          </span>
-        </div>
-        {can("factcheck:ai_request") && <AiRequestButton ctx={ctx} />}
-      </div>
-      <ol className="flex flex-col divide-y rounded-lg border">
+    <nav aria-label={t("staff.nav.label")}>
+      <ol className="flex flex-col gap-0.5">
         {steps.map((s) => {
-          const Icon = s.done ? CheckCircle2Icon : s.started ? CircleDotIcon : CircleDashedIcon
+          const active = s.topic === current
           return (
-            <li key={s.topic} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5">
-              <Icon className={cn("size-4 shrink-0", s.done ? "text-primary" : "text-muted-foreground")} aria-hidden="true" />
-              <button type="button" onClick={() => go(s.topic)} className="flex min-w-0 flex-1 basis-40 flex-col items-start rounded-sm text-start outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
-                <span className="text-sm font-medium">{t(`staff.nav.${s.topic}`)}</span>
-                <span className="text-xs text-muted-foreground">{s.state}{s.who ? ` ${t("staff.overview.by", { who: s.who })}` : ""}</span>
-              </button>
-              {s.pending > 0 && <Badge variant="secondary">{t("staff.nav.pending", { count: s.pending })}</Badge>}
-              {s.next && <Button size="sm" variant={s.next.primary ? "default" : "outline"} onClick={() => go(s.next!.topic, s.next!.intent)}>{s.next.label}</Button>}
+            <li key={s.topic}>
+              <Item asChild size="xs" variant={active ? "muted" : "default"} className={cn("cursor-pointer flex-nowrap text-start", !active && "hover:bg-muted/50")}>
+                <button type="button" aria-current={active ? "step" : undefined} onClick={() => onSelect(s.topic)}>
+                  <ItemMedia variant="icon"><StepIcon step={s} /></ItemMedia>
+                  <ItemContent className="min-w-0 gap-0">
+                    <ItemTitle>{t(`staff.nav.${s.topic}`)}</ItemTitle>
+                    <ItemDescription className="truncate text-xs" title={stateLine(t, s)}>{stateLine(t, s)}</ItemDescription>
+                  </ItemContent>
+                  {s.topic === mine ? (
+                    <ItemActions><Badge>{t("staff.steps.yourTurn")}</Badge></ItemActions>
+                  ) : s.pending > 0 ? (
+                    <ItemActions><Badge variant="secondary" aria-label={t("staff.nav.pending", { count: s.pending })} className="tabular-nums">{s.pending}</Badge></ItemActions>
+                  ) : null}
+                </button>
+              </Item>
             </li>
           )
         })}
       </ol>
-      <p className="text-xs text-muted-foreground">{t("staff.overview.hint")}</p>
-    </div>
+    </nav>
+  )
+}
+
+/** The same steps in a Select, for narrow panes. */
+export function StepSelect({ steps, current, mine, onSelect }: { steps: Step[]; current: Topic; mine: Topic | null; onSelect: (t: Topic) => void }) {
+  const { t } = useI18n()
+  return (
+    <Select value={current} onValueChange={(v) => onSelect(v as Topic)}>
+      <SelectTrigger className="w-full" aria-label={t("staff.nav.label")}><SelectValue /></SelectTrigger>
+      <SelectContent>
+        <SelectGroup>
+          {steps.map((s) => (
+            <SelectItem key={s.topic} value={s.topic}>
+              <StepIcon step={s} />
+              {t(`staff.nav.${s.topic}`)}
+              <span className="text-muted-foreground">{s.topic === mine ? t("staff.steps.yourTurn") : s.state}</span>
+            </SelectItem>
+          ))}
+        </SelectGroup>
+      </SelectContent>
+    </Select>
   )
 }

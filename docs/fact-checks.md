@@ -74,6 +74,11 @@ Repris du système de filtres du dashboard Moddy (guide fourni par Jules le 25/1
 
 ## Design
 
+> **Mise à jour du 05/12/2026** : la description qui suit date d'avant la refonte en application. Le détail actuel
+> d'un fact-check (un rang d'onglets Aperçu / Instruction / Fiche détaillée / Post / Discussion / Historique, la liste
+> d'étapes verticale de l'instruction, la colonne des propriétés en groupes) est décrit dans `docs/refonte.md`,
+> « Le détail d'un fact-check ». Code : `src/components/cases/case-detail.tsx` et `src/components/cases/staff/`.
+
 Historique (25/11/2026) : une version « tableau des arrivées » ; puis une version shadcn jugée « catastrophique » ; puis
 Maia + thème bleu avec en-tête et pied de page de l'accueil ; enfin la version actuelle, demandée par Jules : **sans
 pied de page, en pleine largeur, embed X automatique, sans cartes à contour, icônes Material, sans icônes pixel, un

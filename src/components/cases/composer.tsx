@@ -1,25 +1,24 @@
 /*
- * The message box: Markdown text, language, "prepared with an AI" flag, ⌘/Ctrl+Enter to send. Typing @ suggests the
+ * The message box: Markdown text, a "prepared with an AI" toggle, a round send button, ⌘/Ctrl+Enter to send. The
+ * message is in the interface language (no language menu); the remaining characters show only near the limit. Typing @ suggests the
  * people of the discussion, # suggests fact-checks (GET /v1/cases/search); the choice inserts Tower's syntax
  * (`<@id>`, `<#short_id>`).
  */
 import * as React from "react"
-import { ArrowUpIcon } from "lucide-react"
-import { Checkbox } from "@/components/ui/checkbox"
+import { ArrowUpIcon, BotIcon } from "lucide-react"
 import { Command, CommandGroup, CommandItem, CommandList } from "@/components/ui/command"
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupText, InputGroupTextarea } from "@/components/ui/input-group"
 import { Kbd } from "@/components/ui/kbd"
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover"
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Spinner } from "@/components/ui/spinner"
+import { Toggle } from "@/components/ui/toggle"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { useI18n } from "@/i18n/react"
 import { call, qs } from "@/lib/tower-browser"
 import { errorMessage } from "@/lib/errors"
-import { languageName } from "@/lib/format"
 
 const MAX_BODY = 4000
-const LANGS = ["fr", "en", "es", "de", "it", "pt", "ar", "nl"]
 
 interface Suggestion { insert: string; label: string; hint?: string }
 
@@ -36,7 +35,6 @@ export function Composer({ caseId, parentId, names, autoFocus, onDone, onCancel,
   const { t, f, locale } = useI18n()
   const [body, setBody] = React.useState("")
   const [ai, setAi] = React.useState(false)
-  const [lang, setLang] = React.useState<string>(locale)
   const [busy, setBusy] = React.useState(false)
   const [problem, setProblem] = React.useState<string | null>(null)
   const [suggest, setSuggest] = React.useState<{ start: number; items: Suggestion[] } | null>(null)
@@ -78,7 +76,7 @@ export function Composer({ caseId, parentId, names, autoFocus, onDone, onCancel,
     if (busy || !body.trim()) return
     setBusy(true); setProblem(null)
     try {
-      await call("POST", `/v1/cases/${encodeURIComponent(caseId)}/discussion/messages`, { body: body.trim(), lang, ai_assisted: ai, ...(parentId ? { parent_id: parentId } : {}) })
+      await call("POST", `/v1/cases/${encodeURIComponent(caseId)}/discussion/messages`, { body: body.trim(), lang: locale, ai_assisted: ai, ...(parentId ? { parent_id: parentId } : {}) })
       setBody(""); setAi(false)
       await onDone()
     } catch (e) {
@@ -106,33 +104,32 @@ export function Composer({ caseId, parentId, names, autoFocus, onDone, onCancel,
             <PopoverAnchor asChild>
               <InputGroup>
                 <InputGroupTextarea
-                  id={`${id}-body`} ref={area} value={body} rows={parentId ? 2 : 3} maxLength={MAX_BODY} autoFocus={autoFocus}
+                  id={`${id}-body`} ref={area} value={body} rows={2} maxLength={MAX_BODY} autoFocus={autoFocus}
                   placeholder={parentId ? t("discussion.replyPlaceholder") : t("discussion.messagePlaceholder")}
                   aria-invalid={problem ? true : undefined} aria-autocomplete="list" aria-expanded={!!suggest}
-                  className="min-h-16 text-sm"
+                  className="min-h-12 text-sm"
                   onChange={(e) => { setBody(e.target.value); lookup(e.target.value, e.target.selectionStart) }}
                   onKeyDown={onKeyDown} onBlur={() => setTimeout(() => setSuggest(null), 150)}
                 />
-                <InputGroupAddon align="block-end" className="flex-wrap gap-x-3 gap-y-2">
-                  <Select value={lang} onValueChange={setLang}>
-                    <SelectTrigger size="sm" aria-label={t("discussion.language")} className="w-32"><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectGroup>
-                        {LANGS.map((l) => <SelectItem key={l} value={l}>{languageName(locale, l)}</SelectItem>)}
-                      </SelectGroup>
-                    </SelectContent>
-                  </Select>
-                  <label htmlFor={`${id}-ai`} className="flex cursor-pointer items-center gap-2 text-xs font-normal">
-                    <Checkbox id={`${id}-ai`} checked={ai} onCheckedChange={(v) => setAi(v === true)} />
-                    {t("discussion.aiAssisted")}
-                  </label>
-                  <InputGroupText className="ml-auto text-xs tabular-nums">{f.number(body.length)} / {f.number(MAX_BODY)}</InputGroupText>
-                  {onCancel && <InputGroupButton variant="ghost" size="sm" onClick={onCancel}>{cancelLabel ?? t("common.cancel")}</InputGroupButton>}
-                  <InputGroupButton type="submit" variant="default" size="sm" disabled={busy || !body.trim()}>
-                    {busy ? <Spinner data-icon="inline-start" /> : <ArrowUpIcon data-icon="inline-start" />}
-                    {parentId ? t("discussion.reply") : t("discussion.send")}
-                    <Kbd className="max-sm:hidden">⌘↵</Kbd>
-                  </InputGroupButton>
+                <InputGroupAddon align="block-end" className="gap-2">
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Toggle size="sm" pressed={ai} onPressedChange={setAi} aria-label={t("discussion.aiAssisted")}><BotIcon /></Toggle>
+                    </TooltipTrigger>
+                    <TooltipContent>{ai ? t("discussion.aiAssistedOn") : t("discussion.aiAssisted")}</TooltipContent>
+                  </Tooltip>
+                  {body.length > MAX_BODY - 500 && <InputGroupText className="text-xs tabular-nums">{f.number(MAX_BODY - body.length)}</InputGroupText>}
+                  <div className="ml-auto flex items-center gap-1">
+                    {onCancel && <InputGroupButton variant="ghost" size="sm" onClick={onCancel}>{cancelLabel ?? t("common.cancel")}</InputGroupButton>}
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <InputGroupButton type="submit" variant="default" size="icon-sm" disabled={busy || !body.trim()} aria-label={parentId ? t("discussion.reply") : t("discussion.send")} aria-keyshortcuts="Control+Enter Meta+Enter">
+                          {busy ? <Spinner /> : <ArrowUpIcon />}
+                        </InputGroupButton>
+                      </TooltipTrigger>
+                      <TooltipContent>{parentId ? t("discussion.reply") : t("discussion.send")} <Kbd>⌘↵</Kbd></TooltipContent>
+                    </Tooltip>
+                  </div>
                 </InputGroupAddon>
               </InputGroup>
             </PopoverAnchor>
@@ -151,7 +148,7 @@ export function Composer({ caseId, parentId, names, autoFocus, onDone, onCancel,
               </Command>
             </PopoverContent>
           </Popover>
-          {problem ? <FieldError>{problem}</FieldError> : <FieldDescription className="text-xs">{t("discussion.composerHelp")}</FieldDescription>}
+          {problem && <FieldError>{problem}</FieldError>}
         </Field>
       </FieldGroup>
     </form>

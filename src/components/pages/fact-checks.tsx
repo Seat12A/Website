@@ -29,7 +29,8 @@ export function FactChecksPage(props: Props) {
 }
 
 const idFromPath = () => location.pathname.match(/^\/fact-checks\/([0-9a-f-]{8,36})\/?$/i)?.[1]?.toLowerCase() ?? null
-const tabFromHash = (): Tab => { const h = location.hash.slice(1).split("/")[0] as Tab; return TABS.includes(h) ? h : "overview" }
+/* no tab in the address: "auto" (the detail pane picks: Instruction for the team on a fact-check in progress, else Aperçu) */
+const tabFromHash = (): Tab => { const h = location.hash.slice(1).split("/")[0] as Tab; return TABS.includes(h) ? h : "auto" }
 const isEditable = (el: EventTarget | null) => el instanceof HTMLElement && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))
 
 function Workspace({ initialId, filters: initialFilters, list: initialList, detail: seed }: Props) {
@@ -38,7 +39,7 @@ function Workspace({ initialId, filters: initialFilters, list: initialList, deta
   const staff = has("cases:read")
   const [id, setId] = React.useState(initialId)
   const [filters, setFilters] = React.useState(initialFilters)
-  const [tab, setTab] = React.useState<Tab>("overview")
+  const [tab, setTab] = React.useState<Tab>("auto")
   const searchRef = React.useRef<HTMLInputElement>(null)
   const listRef = React.useRef<HTMLDivElement>(null)
 
@@ -47,7 +48,7 @@ function Workspace({ initialId, filters: initialFilters, list: initialList, deta
 
   const latest = React.useRef({ id, filters, tab })
   latest.current = { id, filters, tab }
-  const href = (nid: string | null, f: Filters, tb: Tab) => `/fact-checks${nid ? `/${nid}` : ""}${filtersToSearch(f)}${tb === "overview" ? "" : `#${tb}`}`
+  const href = (nid: string | null, f: Filters, tb: Tab) => `/fact-checks${nid ? `/${nid}` : ""}${filtersToSearch(f)}${tb === "auto" ? "" : `#${tb}`}`
 
   React.useEffect(() => { setTab(tabFromHash()) }, [])
   React.useEffect(() => {
@@ -83,9 +84,6 @@ function Workspace({ initialId, filters: initialFilters, list: initialList, deta
   const onHover = React.useCallback((nid: string) => prefetchCase(nid, locale, staff), [locale, staff])
 
   const items = list.items
-  const index = id ? items.findIndex((c) => c.short_id === id) : -1
-  const prev = index > 0 ? items[index - 1].short_id : null
-  const next = index >= 0 && index < items.length - 1 ? items[index + 1].short_id : null
 
   /* keep the selected row in view; follow the details into the row (team actions) */
   React.useEffect(() => { if (id) document.getElementById(`case-${id}`)?.scrollIntoView({ block: "nearest" }) }, [id, items.length])
@@ -132,8 +130,8 @@ function Workspace({ initialId, filters: initialFilters, list: initialList, deta
         </ResizablePanel>
         <ResizableHandle className="max-lg:hidden" />
         <ResizablePanel id="detail" defaultSize="75%" minSize="40%" className={cn(!id && "hide-m")}>
-          <CaseDetailPane id={id} state={detail} tab={tab} onTab={onTab} prev={prev} next={next}
-            onSelect={(nid) => open(nid)} onBack={() => open(null)} onChanged={onChanged}
+          <CaseDetailPane id={id} state={detail} tab={tab} onTab={onTab}
+            onBack={() => open(null)} onChanged={onChanged}
             onRequest={() => { location.href = "/demander" }} onRetry={reload} />
         </ResizablePanel>
       </ResizablePanelGroup>

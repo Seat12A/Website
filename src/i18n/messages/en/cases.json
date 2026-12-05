@@ -3,8 +3,7 @@
   "metaDescription": "The posts checked by Seat 12A: a verdict, the context the post leaves out and the sources, for each one.",
   "list": {
     "untitled": "Untitled ({id})",
-    "statusLabel": "Status",
-    "statusAll": "All",
+    "statusAll": "All statuses",
     "label": "List of fact-checks",
     "failedTitle": "The list could not be loaded",
     "failedDescription": "The service that provides the fact-checks is not answering. Try again in a few minutes.",
@@ -15,19 +14,11 @@
     "loadMore": "Load more",
     "searchPlaceholder": "Search",
     "searchLabel": "Search a claim or paste an X link",
-    "clearSearch": "Clear the search",
-    "filters": "Filters",
-    "verdict": "Verdict",
-    "context": "Context",
-    "contextAny": "Any",
-    "claimType": "Claim type",
-    "sort": "Sort",
     "sorts": {
       "newest": "Newest first",
       "oldest": "Oldest first",
       "relevance": "Most relevant"
     },
-    "activeFilters": "Active filters",
     "removeFilter": "Remove the filter {label}"
   },
   "detail": {
@@ -38,8 +29,6 @@
     "failedTitle": "This fact-check is not available",
     "failedDescription": "The service that provides the fact-checks is not answering.",
     "back": "Back to the list",
-    "prev": "Previous fact-check",
-    "next": "Next fact-check",
     "copyId": "Copy the identifier",
     "idCopied": "Identifier copied",
     "linkCopied": "Link copied",
@@ -50,7 +39,6 @@
     "tabs": {
       "overview": "Overview",
       "sheet": "Detailed sheet",
-      "sources": "Sources",
       "post": "Post",
       "discussion": "Discussion",
       "history": "History",
@@ -84,36 +72,13 @@
     "corrections": "Corrections",
     "correctionTitle": "{kind} of {date}",
     "allCorrections": "All corrections",
-    "timeline": "Timeline",
     "timelineBy": "by {actor}",
     "properties": "Properties",
-    "sourcesCount": {
-      "one": "{count} source",
-      "other": "{count} sources"
-    },
-    "messagesCount": {
-      "zero": "No messages",
-      "one": "{count} message",
-      "other": "{count} messages"
-    },
-    "correctionsCount": {
-      "one": "{count} correction",
-      "other": "{count} corrections"
-    },
-    "sheetLink": "Detailed sheet",
-    "postLink": "The post",
-    "historyLink": "History",
-    "facts": "Key facts",
-    "notePublic": "Public note",
-    "staffHistory": "Team log",
-    "noSheet": "No detailed sheet.",
-    "postsCountShort": "Posts"
+    "noSheet": "No detailed sheet."
   },
   "props": {
     "status": "Status",
-    "verdict": "Verdict",
-    "context": "Context",
-    "claimType": "Claim type",
+    "claimType": "Type",
     "subject": "Subject",
     "place": "Place",
     "jurisdictions": {
@@ -123,7 +88,7 @@
     "language": "Language",
     "period": "Period",
     "periodRange": "from {start} to {end}",
-    "posts": "Posts with the same claim",
+    "posts": "Posts",
     "created": "Created",
     "published": "Published",
     "priority": "Priority",
@@ -131,10 +96,12 @@
     "openedBy": "Opened by",
     "confidence": "Confidence",
     "level": "Level",
-    "verdictStatus": "Verdict state",
-    "version": "Version",
-    "discord": "Discord thread",
-    "copy": "Copy"
+    "groups": {
+      "claim": "Claim",
+      "dates": "Dates",
+      "team": "Team"
+    },
+    "postsHelp": "Number of posts making the same claim"
   },
   "post": {
     "metaTitle": "A post · Seat 12A",
@@ -164,5 +131,25 @@
     "inheritedSame": "The same claim has already been checked in another post.",
     "seeOrigin": "See the original post",
     "postTitle": "The post"
+  },
+  "search": {
+    "placeholder": "Search or filter",
+    "clear": "Clear search and filters",
+    "filterBy": "Filter by",
+    "noValue": "No matching value",
+    "keys": {
+      "verdict": "verdict",
+      "type": "type",
+      "context": "context",
+      "status": "status",
+      "sort": "sort"
+    },
+    "help": {
+      "verdict": "false, misleading, true…",
+      "type": "statistic, quote…",
+      "context": "useful, necessary…",
+      "status": "published, investigating…",
+      "sort": "newest, oldest"
+    }
   }
 }

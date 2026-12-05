@@ -56,7 +56,7 @@ export function AppShell({
               <SidebarInset className={cn(fill && "min-h-0 overflow-hidden")}>
                 <header className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
                   <SidebarTrigger className="-ml-1" />
-                  <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4" />
+                  <Separator orientation="vertical" className="mr-2 data-vertical:h-4 data-vertical:self-center" />
                   <Breadcrumb className="min-w-0 flex-1">
                     <BreadcrumbList className="flex-nowrap">
                       {breadcrumb.map((c, i) => {
