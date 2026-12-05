@@ -36,11 +36,14 @@ float bay(vec2 fc){ return (B[int(mod(fc.y, 4.)) * 4 + int(mod(fc.x, 4.))] + .5)
    (vertical edges in the cloud tops, diagonal lines in the fog). Integers are exact everywhere. p * 8 keeps callers
    that pass a fractional offset as a seed (stars: c + .37, c + 9.1) apart from the neighbouring lattice points. */
 float h(vec2 p){
-  uvec2 v = uvec2(ivec2(floor(p * 8.)));
+  /* Kept portable on purpose: the int is made positive before the uint conversion (some drivers clamp negative ints
+     to 0), and only 24 bits reach the float conversion (some convert uint to float as a signed int, so values above
+     2^31 came out negative and the clouds vanished). */
+  uvec2 v = uvec2(ivec2(floor(p * 8.)) + 1073741824);
   v = v * 1664525u + 1013904223u;
   v.x += v.y * 1664525u; v.y += v.x * 1664525u; v ^= v >> 16u;
   v.x += v.y * 1664525u; v.y += v.x * 1664525u; v ^= v >> 16u;
-  return float(v.x ^ v.y) * (1. / 4294967296.);
+  return float((v.x ^ v.y) >> 8u) * (1. / 16777216.);
 }
 float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
   return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
