@@ -54,10 +54,11 @@ sait pas.
 ## Vérifier
 
 ```bash
-npm install && npm run build            # d'abord : les captures utilisent dist/
-node tools/captures.js                  # vol complet en 11 images, dans tools/captures/
-node tools/captures.js 0.16 0.18 0.2    # zoom sur un passage
-LARGEUR=390 HAUTEUR=844 node tools/captures.js 0 0.55 1   # téléphone
+npm install && npm run build            # vérifie que tout compile
+npx astro dev --port 4406 &             # l'accueil n'est plus dans dist/ (output: 'server') : captures sur le serveur de dev
+PORT=4406 node tools/captures.js        # vol complet en 11 images, dans tools/captures/
+PORT=4406 node tools/captures.js 0.16 0.18 0.2    # zoom sur un passage
+PORT=4406 MOBILE=1 DPR=2.5 LARGEUR=360 HAUTEUR=800 node tools/captures.js 0 0.55 1   # téléphone
 node tools/pages.js                     # pages de l'application (faux Tower local ; REEL=1 pour la vraie API)
 STAFF=1 SOMBRE=1 LANGUE=en node tools/pages.js /file   # toutes les permissions, sombre, anglais
 node tools/filtres.js                   # clique dans les filtres en chips de /fact-checks
@@ -65,4 +66,5 @@ node tools/participation.js             # connecté (faux Tower) : discussion, s
 ```
 
 Playwright et Chromium sont nécessaires (`require('playwright')`). Le rendu passe par SwiftShader : lent mais fidèle.
-Les captures ne montrent ni la fluidité ni le son : demander à Jules de vérifier à l'œil et à l'oreille.
+SwiftShader calcule exactement : un défaut propre aux cartes graphiques de téléphone (arrondis, fusion d'opérations)
+n'y apparaît pas. Les captures ne montrent ni la fluidité ni le son : demander à Jules de vérifier à l'œil et à l'oreille.

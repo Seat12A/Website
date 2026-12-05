@@ -23,6 +23,19 @@ export function createScroll({ track, sections, reducedMotion }) {
   layout();
   addEventListener('resize', layout);
 
+  /* Texts leaving through the top fade out before they reach the floating header: on a phone the gap above the header
+     would otherwise show a strip of text sliding behind it. */
+  const nav = document.querySelector('.nav');
+  let navBottom = 0;
+  const heights = sections.map(() => 0);
+  function measure() {
+    navBottom = nav ? nav.getBoundingClientRect().bottom : 0;
+    sections.forEach((el, i) => { heights[i] = el.offsetHeight; });
+  }
+  measure();
+  addEventListener('resize', measure);
+  if (document.fonts) document.fonts.ready.then(measure);
+
   /** Each section is centred when the scroll reaches sOf(--f), shifted by data-y (fraction of the screen). */
   function placeTexts(sc) {
     sections.forEach((el, i) => {
@@ -30,6 +43,8 @@ export function createScroll({ track, sections, reducedMotion }) {
       const tx = el.classList.contains('left') && innerWidth > 760 ? '0' : '-50%';
       el.style.transform = `translate(${tx}, calc(-50% + ${y.toFixed(1)}px))`;
       el.style.visibility = Math.abs(y) > H * 1.2 ? 'hidden' : 'visible';
+      const top = H / 2 + y - heights[i] / 2;
+      el.style.opacity = y < 0 ? String(clamp((top - navBottom + 8) / 64)) : '';
     });
   }
 

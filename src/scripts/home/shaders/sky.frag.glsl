@@ -31,7 +31,17 @@ uniform float uZoom;                                     /* > 1 on portrait scre
 const float F = 1.2;                                     /* focal length of the camera (screen height = 1) */
 const float B[16] = float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.);
 float bay(vec2 fc){ return (B[int(mod(fc.y, 4.)) * 4 + int(mod(fc.x, 4.))] + .5) / 16.; }
-float h(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+/* Integer hash. The usual fract(p * K) float hash breaks on phone GPUs: their compilers fuse (i + 1) * K into one
+   multiply-add, so the same lattice point gets a different value from each side and the noise shows straight seams
+   (vertical edges in the cloud tops, diagonal lines in the fog). Integers are exact everywhere. p * 8 keeps callers
+   that pass a fractional offset as a seed (stars: c + .37, c + 9.1) apart from the neighbouring lattice points. */
+float h(vec2 p){
+  uvec2 v = uvec2(ivec2(floor(p * 8.)));
+  v = v * 1664525u + 1013904223u;
+  v.x += v.y * 1664525u; v.y += v.x * 1664525u; v ^= v >> 16u;
+  v.x += v.y * 1664525u; v.y += v.x * 1664525u; v ^= v >> 16u;
+  return float(v.x ^ v.y) * (1. / 4294967296.);
+}
 float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
   return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
 float fbm(vec2 p){ float a = .5, s = 0.; mat2 m = mat2(1.6, 1.2, -1.2, 1.6);
