@@ -251,3 +251,11 @@ Tous les textes de l'accueil et de la 404 sont dans `src/i18n/messages/{fr,en}/h
 (`createT(Astro.locals.locale)` dans le `.astro`). Le bouton son lit ses deux libellés dans `data-on` / `data-off`.
 L'accueil passe `forceDark` à `Base.astro`. Liens de la barre : `/fact-checks`, `/demander`, `/corrections`,
 `/connexion` (libellés de `nav.json`). Les apostrophes des textes français sont typographiques (’).
+
+## Bruit du shader et téléphones (05/12/2026)
+
+`h()` dans `sky.frag.glsl` est un hachage en entiers. L'ancien hachage en flottants (`fract(p * K)`) donnait sur les
+téléphones des coutures droites dans les nuages (bords verticaux du sommet de la mer de nuages, lignes diagonales dans
+le brouillard) : leurs compilateurs fusionnent `(i + 1) * K` en une seule opération, et un même point de la grille du
+bruit recevait deux valeurs selon le côté. SwiftShader (les captures) ne le montre pas : à vérifier sur un vrai
+téléphone. Les textes s'effacent aussi avant de passer sous l'en-tête flottant (`scroll.js`).
