@@ -293,7 +293,8 @@
     "submitChanges": "Request changes",
     "approved": "Approval recorded",
     "changesRequested": "Changes requested",
-    "whyAuthor": "You are the author of the draft."
+    "whyAuthor": "You are the author of the draft.",
+    "toReview": "The verdict to review"
   },
   "validation": {
     "title": "Validation",
@@ -675,8 +676,7 @@
     "metaDescription": "The sheets of official figures used by verdicts."
   },
   "nav": {
-    "label": "Instruction topics",
-    "overview": "Overview",
+    "label": "Instruction steps",
     "framing": "Framing",
     "elements": "Evidence",
     "notes": "Notes",
@@ -714,8 +714,10 @@
     "by": "by {who}",
     "youInvestigate": "You are the investigator",
     "investigator": "Investigator: {who}",
-    "noInvestigator": "No investigator yet",
-    "hint": "Choose a topic above to see it in detail.",
-    "done": "Done"
+    "noInvestigator": "No investigator yet"
+  },
+  "steps": {
+    "yourTurn": "Your turn",
+    "next": "Your next step: {step}"
   }
 }

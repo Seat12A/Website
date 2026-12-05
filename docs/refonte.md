@@ -98,3 +98,25 @@ arrive, une vue d'ensemble ; après, si on le souhaite, on appuie sur Discussion
 - Les propriétés vont dans une colonne latérale quand la place le permet, sinon dans un onglet dédié, jamais en gros
   bloc au milieu du contenu.
 - La navigation choisie est dans l'adresse (hash ou paramètre) : un lien partagé ouvre le même onglet.
+
+## Le détail d'un fact-check (Jules, 05/12/2026, après la deuxième version)
+
+« Les sous-sous-onglets, c'est compliqué à comprendre et pas intuitif. » Règles qui en découlent, valables pour tout
+écran de détail :
+
+- **Un seul rang d'onglets horizontaux.** Si un onglet a lui-même plusieurs sujets, ils deviennent une **liste
+  verticale à gauche** (comme les paramètres), jamais un deuxième rang d'onglets ou de boutons. Sur un panneau étroit,
+  cette liste devient un `Select`.
+- **Pas de « Vue d'ensemble » en double** : la liste verticale porte l'état de chaque sujet (icône, une ligne d'état,
+  « À vous » ou le nombre à décider). Elle est la vue d'ensemble.
+- **On arrive sur ce qu'il y a à faire** : l'équipe ouvre un fact-check en cours sur Instruction, et l'instruction sur
+  l'étape où la personne a une action (d'abord celles de la phase en cours : en relecture, la relecture). Ailleurs,
+  un encadré « Prochaine étape pour vous » mène à cette action.
+- **Une information à un seul endroit** : le verdict est dans la ligne sous l'affirmation, pas aussi dans la barre
+  d'outils et la colonne. La colonne des propriétés est rangée en groupes (Affirmation, Dates, Équipe) ; les
+  identifiants techniques sont dans le menu « … ».
+- **Ce qu'on lit pour agir est à côté de l'action** : le verdict soumis s'affiche dans les étapes Relecture et
+  Validation.
+- Un état d'avertissement court (verdict périmé, remplacé) est une pastille dans la ligne du verdict ; son explication
+  complète est dans l'Aperçu.
+

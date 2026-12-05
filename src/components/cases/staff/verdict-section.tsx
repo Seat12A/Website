@@ -136,6 +136,20 @@ function DraftForm({ ctx, initial, onDone }: { ctx: Ctx; initial: VerdictOut | n
   )
 }
 
+/** The submitted verdict, shown where it is read before acting on it (review and validation), in a light tint. */
+function VerdictToReview({ ctx }: { ctx: Ctx }) {
+  const { t } = useI18n()
+  const { has } = useSession()
+  const { open } = ctx.verdict
+  if (!open || open.status !== "submitted") return null
+  return (
+    <div className="flex flex-col gap-3 rounded-xl bg-muted/50 p-4">
+      <h4 className="text-sm font-medium">{t("staff.reviews.toReview")}</h4>
+      <VerdictSummary v={open} who={has("cases:review") ? open.drafted_by : null} />
+    </div>
+  )
+}
+
 /* ---------- Reviews ---------- */
 
 export function ReviewsSection({ ctx }: { ctx: Ctx }) {
@@ -149,7 +163,8 @@ export function ReviewsSection({ ctx }: { ctx: Ctx }) {
   const [writing, setWriting] = React.useState(false)
   return (
     <Section title={t("staff.reviews.title")} description={t("staff.reviews.description")}
-      actions={can("cases:review") && reviewing && !writing ? <WithWhy why={authorWhy}><Button variant="outline" size="sm" onClick={() => setWriting(true)}>{t("staff.reviews.write")}</Button></WithWhy> : undefined}>
+      actions={can("cases:review") && reviewing && !writing ? <WithWhy why={authorWhy}><Button size="sm" onClick={() => setWriting(true)}>{t("staff.reviews.write")}</Button></WithWhy> : undefined}>
+      {reviewing && <VerdictToReview ctx={ctx} />}
       {reviewing && ctx.verdict.premortem_suggested && (
         <Alert><AlertTitle>{t("staff.reviews.premortemTitle")}</AlertTitle><AlertDescription>{t("staff.reviews.premortemDescription")}</AlertDescription></Alert>
       )}
@@ -304,6 +319,7 @@ export function ValidationSection({ ctx }: { ctx: Ctx }) {
         )
       ) : undefined}>
       <p className="text-sm text-muted-foreground">{t("staff.validation.rule")}</p>
+      {ctx.kase.status === "reviewing" && <VerdictToReview ctx={ctx} />}
     </Section>
   )
 }

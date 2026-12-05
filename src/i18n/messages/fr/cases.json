@@ -50,7 +50,6 @@
     "tabs": {
       "overview": "Aperçu",
       "sheet": "Fiche détaillée",
-      "sources": "Sources",
       "post": "Post",
       "discussion": "Discussion",
       "history": "Historique",
@@ -84,35 +83,12 @@
     "corrections": "Corrections",
     "correctionTitle": "{kind} du {date}",
     "allCorrections": "Toutes les corrections",
-    "timeline": "Chronologie",
     "timelineBy": "par {actor}",
     "properties": "Propriétés",
-    "sourcesCount": {
-      "one": "{count} source",
-      "other": "{count} sources"
-    },
-    "messagesCount": {
-      "zero": "Aucun message",
-      "one": "{count} message",
-      "other": "{count} messages"
-    },
-    "correctionsCount": {
-      "one": "{count} correction",
-      "other": "{count} corrections"
-    },
-    "sheetLink": "Fiche détaillée",
-    "postLink": "Le post",
-    "historyLink": "Historique",
-    "facts": "Repères",
-    "notePublic": "Note publique",
-    "staffHistory": "Journal de l'équipe",
-    "noSheet": "Aucune fiche détaillée.",
-    "postsCountShort": "Posts"
+    "noSheet": "Aucune fiche détaillée."
   },
   "props": {
     "status": "Statut",
-    "verdict": "Verdict",
-    "context": "Contexte",
     "claimType": "Type d’affirmation",
     "subject": "Sujet",
     "place": "Lieu",
@@ -131,10 +107,11 @@
     "openedBy": "Ouvert par",
     "confidence": "Confiance",
     "level": "Niveau",
-    "verdictStatus": "État du verdict",
-    "version": "Version",
-    "discord": "Fil Discord",
-    "copy": "Copier"
+    "groups": {
+      "claim": "Affirmation",
+      "dates": "Dates",
+      "team": "Équipe"
+    }
   },
   "post": {
     "metaTitle": "Un post · Seat 12A",

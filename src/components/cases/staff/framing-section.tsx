@@ -25,7 +25,7 @@ export function FramingSection({ ctx, defaultEditing = false }: { ctx: Ctx; defa
     <Section title={t("staff.framing.title")} description={t("staff.framing.description")}
       actions={canEdit && !editing ? (
         <WithWhy why={why}>
-          <Button variant="outline" size="sm" onClick={() => setEditing(true)}>
+          <Button variant={framing ? "outline" : "default"} size="sm" onClick={() => setEditing(true)}>
             <PencilIcon data-icon="inline-start" />{framing ? t("staff.framing.edit") : t("staff.framing.write")}
           </Button>
         </WithWhy>

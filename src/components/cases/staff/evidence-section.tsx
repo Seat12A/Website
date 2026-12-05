@@ -130,7 +130,7 @@ export function EvidenceSection({ ctx, defaultOpen = false }: { ctx: Ctx; defaul
   return (
     <Section title={t("staff.evidence.title")} description={t("staff.evidence.description")}
       actions={canAdd ? <WithWhy why={why}><AddEvidence ctx={ctx} defaultOpen={defaultOpen} /></WithWhy> : undefined}>
-      <div className="grid gap-x-8 gap-y-6 md:grid-cols-2">
+      <div className="grid gap-x-8 gap-y-6 @lg/step:grid-cols-2">
         {SIDES.map((side) => {
           const list = items.filter((e) => e.side === side)
           return (

@@ -50,7 +50,6 @@
     "tabs": {
       "overview": "Overview",
       "sheet": "Detailed sheet",
-      "sources": "Sources",
       "post": "Post",
       "discussion": "Discussion",
       "history": "History",
@@ -84,35 +83,12 @@
     "corrections": "Corrections",
     "correctionTitle": "{kind} of {date}",
     "allCorrections": "All corrections",
-    "timeline": "Timeline",
     "timelineBy": "by {actor}",
     "properties": "Properties",
-    "sourcesCount": {
-      "one": "{count} source",
-      "other": "{count} sources"
-    },
-    "messagesCount": {
-      "zero": "No messages",
-      "one": "{count} message",
-      "other": "{count} messages"
-    },
-    "correctionsCount": {
-      "one": "{count} correction",
-      "other": "{count} corrections"
-    },
-    "sheetLink": "Detailed sheet",
-    "postLink": "The post",
-    "historyLink": "History",
-    "facts": "Key facts",
-    "notePublic": "Public note",
-    "staffHistory": "Team log",
-    "noSheet": "No detailed sheet.",
-    "postsCountShort": "Posts"
+    "noSheet": "No detailed sheet."
   },
   "props": {
     "status": "Status",
-    "verdict": "Verdict",
-    "context": "Context",
     "claimType": "Claim type",
     "subject": "Subject",
     "place": "Place",
@@ -131,10 +107,11 @@
     "openedBy": "Opened by",
     "confidence": "Confidence",
     "level": "Level",
-    "verdictStatus": "Verdict state",
-    "version": "Version",
-    "discord": "Discord thread",
-    "copy": "Copy"
+    "groups": {
+      "claim": "Claim",
+      "dates": "Dates",
+      "team": "Team"
+    }
   },
   "post": {
     "metaTitle": "A post · Seat 12A",

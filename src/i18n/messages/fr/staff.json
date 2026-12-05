@@ -293,7 +293,8 @@
     "submitChanges": "Demander des modifications",
     "approved": "Avis favorable enregistré",
     "changesRequested": "Modifications demandées",
-    "whyAuthor": "Vous êtes l’auteur du brouillon."
+    "whyAuthor": "Vous êtes l’auteur du brouillon.",
+    "toReview": "Le verdict à relire"
   },
   "validation": {
     "title": "Validation",
@@ -675,8 +676,7 @@
     "metaDescription": "Les fiches de chiffres officiels utilisées par les verdicts."
   },
   "nav": {
-    "label": "Sujets de l’instruction",
-    "overview": "Vue d’ensemble",
+    "label": "Étapes de l’instruction",
     "framing": "Cadrage",
     "elements": "Éléments",
     "notes": "Notes",
@@ -714,8 +714,10 @@
     "by": "par {who}",
     "youInvestigate": "Vous êtes l’enquêteur",
     "investigator": "Enquêteur : {who}",
-    "noInvestigator": "Pas encore d’enquêteur",
-    "hint": "Choisissez un sujet ci-dessus pour le voir en détail.",
-    "done": "Terminé"
+    "noInvestigator": "Pas encore d’enquêteur"
+  },
+  "steps": {
+    "yourTurn": "À vous",
+    "next": "Prochaine étape pour vous : {step}"
   }
 }
