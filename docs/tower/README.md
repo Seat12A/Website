@@ -3,7 +3,7 @@
 Copie des pages de documentation de **12A Tower** (dépôt `seat12a/tower`, dossier `docs/`)
 utiles pour implémenter la refonte côté site : connexion et comptes, rôles et
 permissions, nouveau circuit des cases, discussions, quotas, erreurs. Copiées le
-2026-12-04 depuis `main` (commit `fdbfda1`). **La source de vérité reste le dépôt Tower** :
+2026-12-05 depuis `main` (commit `96edd5e`). **La source de vérité reste le dépôt Tower** :
 en cas de doute ou de différence, c'est sa version qui compte. Les liens vers des pages
 non copiées ici renvoient à `seat12a/tower/docs/`.
 
