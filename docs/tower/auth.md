@@ -270,10 +270,18 @@ OAuth 2.1, clients publics seulement, PKCE `S256` obligatoire, paramètre `resou
   spécification mais encore utilisé ; 10 puis 1 par minute et par IP). URI de retour :
   HTTPS, `http` sur l'adresse de bouclage (port libre) ou schéma privé, jamais de
   fragment.
+- **Métadonnées client** (document ou enregistrement) : client public
+  (`token_endpoint_auth_method=none`), `response_types=[code]`, `grant_types` contenant
+  `authorization_code` ; les autres types déclarés (par exemple le `jwt-bearer` du
+  document de Claude) sont ignorés, seuls `authorization_code` et `refresh_token` étant
+  acceptés par `/oauth/token`.
 - **Autorisation** : `GET /oauth/authorize`. Un client ou une URI de retour inconnus
   affichent une page d'erreur (jamais de redirection vers une URI non vérifiée). Sans
   session, la page propose de se connecter ; avec une session, page de consentement
-  (protégée contre l'intégration en cadre) qui poste vers `/oauth/authorize/decision`.
+  (protégée contre l'intégration en cadre, `Referrer-Policy: same-origin` pour que le
+  navigateur garde l'en-tête `Origin` vérifié au POST ; `form-action` admet l'origine de
+  l'URI de retour, car il s'applique aussi à la redirection qui suit le formulaire ; en cas
+  de refus, la page d'erreur affiche l'origine reçue) qui poste vers `/oauth/authorize/decision`.
   Le retour porte `code`, `state` et `iss` (RFC 9207). Code valable 60 s, usage unique,
   consommé même par un essai raté.
 - **Jetons** : `POST /oauth/token` (`authorization_code`, `refresh_token`). Jeton

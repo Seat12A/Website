@@ -23,10 +23,10 @@ requested ──▶ investigating ──▶ reviewing ──▶ published
 | requested → investigating | `cases:review` | — | `POST /transitions` : prendre le case (l'acteur devient l'enquêteur, `investigator_id`) |
 | investigating → requested | `cases:review` (l'enquêteur) ou `queue:manage` | oui | `POST /transitions` : rendre le case |
 | investigating → reviewing | `cases:review` (l'enquêteur) | — | `POST /verdict/submit` uniquement |
-| reviewing → investigating | `cases:review` | oui | relecture « modifications demandées » ou `POST /transitions` |
-| reviewing → published | `cases:decide` | — | `POST /validate` uniquement |
+| reviewing → investigating | `cases:review` | oui | relecture « modifications demandées » ou `POST /transitions` ; dans les deux cas, le verdict soumis repasse en `draft` (pour `POST /transitions`, l'historique note `verdict_reverted_to_draft` avec sa version) |
+| reviewing → published | `cases:decide` | — | `POST /validate`, ou relecture `approve` avec `publish` par un éditeur |
 | requested → closed | `queue:manage` | oui | retirer de la file |
-| investigating / reviewing → closed | `cases:decide` | oui | classer |
+| investigating / reviewing → closed | `cases:decide` | oui | classer (depuis `reviewing`, le verdict soumis repasse en `draft`) |
 | closed → requested | `queue:manage` | oui | rouvrir |
 
 - Le graphe et les permissions sont définis dans `core/domain/cases.py` (`WORKFLOWS`,
@@ -96,12 +96,22 @@ modification exige une raison (`TWR-DOS-012`) : `revisions` augmente et l'histor
 (requested/investigating/reviewing), texte de 1 à `NOTE_MAX_CHARS` (liens exclus), langue
 sur 2 lettres, 10 liens http(s) au plus. Même décision que pour les preuves.
 
+**Corriger ou retirer sa contribution.** L'auteur (même compte, ou même libellé pour une
+contribution sans compte), et lui seul (`TWR-DOS-028`), corrige son élément
+(`PATCH …/evidence/{id}`) ou sa note (`PATCH …/notes/{id}`), ou la retire
+(`POST …/withdraw`, motif facultatif). Un élément accepté corrigé par quelqu'un d'autre que
+l'enquêteur repasse `proposed`. Un retrait passe la contribution en `rejected`, motif
+« Withdrawn by its contributor[: motif] ». Une contribution rejetée ou retirée ne change
+plus. L'historique ne garde que les noms des champs modifiés (`step` = `edit` ou
+`withdraw`). Événements `case.evidence_edited`, `case.note_edited`,
+`case.evidence_withdrawn`, `case.note_withdrawn`.
+
 **Visibilité.** Lecture : `cases:read`. Les contributions rejetées et l'identité des
 contributeurs (`contributed_by`, `contributor_account_id`, `decided_by`) ne sont servies
 qu'aux titulaires de `cases:review` (sinon `null`) ; les autres voient les contributions
 acceptées et les leurs (`mine: true`).
 
-**Demande IA.** `factcheck:ai_request` + quota ; case requested/investigating avec un
+**Demande IA.** Refusée (`TWR-FCK-051`) tant que `TOWER_FC_AI_INVESTIGATIONS` vaut `false` (défaut). `factcheck:ai_request` + quota ; case requested/investigating avec un
 contenu (`content_id` ou `x_post_id`), sinon `TWR-DOS-027`. Même file que
 `POST /v1/factcheck/requests` (dédoublonnée). Si le contenu a déjà un case ouvert,
 le brouillon qui en résulte ne crée pas de case : il rattache le groupe d'affirmations,
@@ -112,13 +122,17 @@ fixe `verdict_id` s'il est vide et ajoute une note proposée `ai_assisted` (aute
 
 Code : `core/usecases/case_verdicts.py`. Toute écriture publie son événement et ajoute une ligne d'historique (`verdict`, `review`, `correction`) dans la même transaction. Le verdict proposé reste masqué jusqu'à la validation : ni les événements ni l'historique ne portent la véracité d'un brouillon.
 
-**Brouillon** (`PUT /v1/cases/{id}/verdict`). L'enquêteur, sur un case `investigating` dont le cadrage existe (`TWR-DOS-010` sinon), écrit ou remplace l'unique ligne `draft` (version = 1 + dernière version du case). Règles de `parse_verdict` (quatre verdicts, cohérence véracité/contexte, note, « ce qui changerait », vocabulaire d'incertitude) ; langue de la note sur 2 lettres ; 10 liens http(s) au plus ; fiche ≤ 20 000 caractères. Les six tests d'orientation peuvent être partiels. Une ligne `submitted` ne se modifie pas.
+**Brouillon** (`PUT /v1/cases/{id}/verdict`). L'enquêteur, sur un case `investigating` dont le cadrage existe (`TWR-DOS-010` sinon), écrit ou remplace l'unique ligne `draft` (version = 1 + dernière version du case). Règles de `parse_verdict` (quatre verdicts, cohérence véracité/contexte, note, « ce qui changerait », vocabulaire d'incertitude) ; langue de la note sur 2 lettres ; 10 liens http(s) au plus ; fiche ≤ 20 000 caractères. Les six tests d'orientation peuvent être partiels ; `orientation_notes` porte la réponse écrite à chaque test (1 000 caractères au plus, réservée à l'équipe), et la vérification à blanc avertit d'un test coché sans réponse. Une ligne `submitted` ne se modifie pas. Toutes les erreurs de méthode sont renvoyées d'un coup (`details.problems` : `field`, `message`, `allowed` pour une valeur fermée ; `verdict_problems` dans `core/domain/methodology.py`). Chaque enregistrement ajoute une ligne d'historique `verdict` avec `revision` (1, 2…, par version) et `changed` (noms des champs modifiés, jamais leurs valeurs).
+
+**Vérification à blanc** (`POST /verdict/check`, `cases:review` ; MCP `check_verdict_readiness`). Rien n'est écrit (`core/usecases/case_readiness.py`). Sur les champs donnés ou le brouillon enregistré : rôle (seul l'enquêteur soumet), statut, cadrage, règles du verdict, six tests, preuve pour `true` / `false` → `blocking` (tous les points) et `ready`. Avertissements non bloquants : condition « vrai si » ou « faux si » qui répète l'affirmation (mots communs ≥ 70 %) ; trou chronologique (aucun élément daté dans les 3 jours avant le post : chercher de J-15 à J+3, date du post lue sur le contenu ou dans l'identifiant X) ; éléments acceptés qui vont dans l'autre sens que le verdict. La même liste de contrôle nourrit `you` dans l'outil MCP `get_case` (rôle, prochaine étape, étiquette de l'enquête automatique liée).
 
 **Soumission** (`POST /verdict/submit`). Les six tests cochés (`TWR-DOS-016`) ; pour `true` et `false`, preuve suffisante sur les éléments **acceptés** : une source primaire ou deux sources indépendantes (`TWR-DOS-017`). La ligne passe à `submitted`, le case à `reviewing`.
 
-**Relecture** (`POST /reviews`, `cases:review`). Jamais l'auteur du verdict (`TWR-DOS-018`). Dans les deux cas, la meilleure objection est écrite (test 6, `TWR-DOS-019`). `approve` : les six tests vérifiés et une réponse à l'objection. `request_changes` : commentaire obligatoire ; la ligne revient en `draft`, le case en `investigating`. Si le risque du case n'est pas `none`, `premortem_suggested` vaut `true` (texte du pré-mortem facultatif).
+**Relecture** (`POST /reviews`, `cases:review`). Jamais l'auteur du verdict (`TWR-DOS-018`). Dans les deux cas, la meilleure objection est écrite (test 6, `TWR-DOS-019`). `approve` : les six tests vérifiés et une réponse à l'objection ; `confirm_orientation: true` coche les six tests d'un coup (le relecteur confirme les cases cochées et les réponses écrites de l'auteur, `orientation` est alors ignoré). `request_changes` : commentaire obligatoire ; la ligne revient en `draft`, le case en `investigating`. Si le risque du case n'est pas `none`, `premortem_suggested` vaut `true` (texte du pré-mortem facultatif).
 
-**Validation** (`POST /validate`, `cases:decide`). Exige une relecture `approve` de la version soumise, par un compte autre que l'auteur ; le valideur n'est pas l'auteur (`TWR-DOS-020`/`018`). Une approbation antérieure à un renvoi puis une nouvelle soumission ne compte plus. La ligne passe à `published`, la précédente à `superseded`, le case à `published`. **Passerelle vers l'API publique** : si le case est lié à un groupe d'affirmations (`case_claim_groups`, ou `cases.verdict_id` → groupe), un `Verdict` actif est créé pour ce groupe comme à la validation d'un brouillon (précédent remplacé, groupe `verified`, note validée avec sa traduction, `verdict.published`), et son id est conservé dans `case_verdicts.verdict_id`. Sans groupe, pas de passerelle : le verdict reste public via les routes du case. « Exact » est publié comme les autres.
+**Approuver et publier en une action** (`publish: true`, avec `approve` seulement, sinon `TWR-DOS-019` ; `cases:decide`, sinon `TWR-AUTH-005`, vérifiés avant toute écriture). Le relecteur éditeur est aussi le valideur : dans la même transaction, la relecture est enregistrée (`case.reviewed`), puis le verdict est publié exactement comme par `POST /validate` (ligne `published`, passerelle, historique `verdict` étape `validate`, transition vers `published` ; `reason` facultative). Les quatre yeux restent réels : le relecteur n'est jamais l'auteur. Une relecture par un vérificateur sans `cases:decide` attend toujours la validation d'un éditeur.
+
+**Validation** (`POST /validate`, `cases:decide`). Nécessaire seulement quand la relecture n'a pas publié (relecteur sans `cases:decide`). Exige une relecture `approve` de la version soumise, par un compte autre que l'auteur ; le valideur n'est pas l'auteur (`TWR-DOS-020`/`018`). Une approbation antérieure à un renvoi puis une nouvelle soumission ne compte plus. La ligne passe à `published`, la précédente à `superseded`, le case à `published`. **Passerelle vers l'API publique** : si le case est lié à un groupe d'affirmations (`case_claim_groups`, ou `cases.verdict_id` → groupe), un `Verdict` actif est créé pour ce groupe comme à la validation d'un brouillon (précédent remplacé, groupe `verified`, note validée avec sa traduction, `verdict.published`), et son id est conservé dans `case_verdicts.verdict_id`. Sans groupe, pas de passerelle : le verdict reste public via les routes du case. « Exact » est publié comme les autres.
 
 **Corrections** (`POST /corrections`, `cases:decide`). Dossier publié, raison obligatoire (`TWR-DOS-022`), `kind` ∈ `clarification | substantive | verdict_change` ; `verdict_change` exige une véracité différente, les autres la même (`TWR-DOS-026`). Nouvelle ligne `published` (version + 1, `correction_of_id`), précédente `superseded`, passerelle rejouée. Journal public : `GET /v1/corrections`.
 
